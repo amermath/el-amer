@@ -44,6 +44,7 @@
     if(el) el.style.display='block';
   }
   function booted(){ var a=document.getElementById('app'); return a && a.children.length>0; }
+  window.__bootFailShow = show;
   setTimeout(function(){ if(!booted()) show(); }, 7000);
   window.addEventListener('error', function(e){
     if(!booted() && e && e.message) show();
