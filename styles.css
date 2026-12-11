@@ -304,6 +304,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- interactive exams ---------- */
 .sec--teal .sec__icon{background:#E3F2EE;color:#0E7C6B}
+.sec--slate .sec__icon{background:#EAEFF7;color:#35507E}
 .sec--indigo .sec__icon{background:#ECEAFB;color:#4B3F9E}
 .doc__icon--exam{background:#E3F2EE;color:#0E7C6B;border-color:#CFE7E1;align-items:center;padding-bottom:0}
 .exam{padding:12px 16px 0}

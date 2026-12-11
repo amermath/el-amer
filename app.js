@@ -10,6 +10,8 @@
       hint: 'من إعداد مستر عامر' },
     { id: 'exams', name: 'امتحانات تفاعلية', short: 'امتحانات', tone: 'teal', icon: 'exam',
       hint: 'حل واعرف درجتك على طول' },
+    { id: 'models', name: 'نماذج امتحانات', short: 'نماذج', tone: 'slate', icon: 'note',
+      hint: 'نماذج الإدارات والاسترشادية' },
     { id: 'summaries', name: 'التلخيصات', short: 'التلخيصات', tone: 'indigo', icon: 'summary',
       hint: 'تلخيص كل درس' },
     { id: 'ministry', name: 'كتب الوزارة', short: 'كتب الوزارة', tone: 'green', icon: 'book',
@@ -27,6 +29,7 @@
   ];
 
   var EMPTY_COPY = {
+    models: 'نماذج امتحانات الصف ده لسه ما نزلتش. أول ما مستر عامر يرفعها هتظهر هنا.',
     exams: 'امتحانات الصف ده لسه ما نزلتش. أول ما مستر عامر يضيف امتحان هيظهر هنا على طول.',
     summaries: 'تلخيصات الصف ده لسه ما نزلتش. أول ما مستر عامر يرفعها هتظهر هنا لكل الدروس.',
     notes: 'مذكرات مستر عامر للصف ده لسه ما اترفعتش. أول ما الملفات تتضاف هتظهر هنا أوتوماتيك لكل الطلاب.',
@@ -398,7 +401,7 @@
   /* ---------------- views ---------------- */
   function renderHome() {
     var totalDocs = D.docs.length;
-    var localDocs = D.docs.filter(function (d) { return !!d.file; }).length;
+    var localDocs = D.docs.filter(function (d) { return !!d.file && d.section === 'notes'; }).length;
     var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
 
     var html = topbar();

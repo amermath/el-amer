@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.2.0',
+  version: '3.3.0',
   updated: '2026-12-11',
   grades: [
     {
@@ -158,7 +158,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p1-notes-amthanat-2027-20-models",
       "grade": "p1",
-      "section": "notes",
+      "section": "models",
       "group": null,
       "groupLabel": null,
       "title": "نماذج امتحانات الإدارات — الترم الأول (٢٠ نموذج)",
@@ -202,7 +202,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p2-notes-exams-2prep-12-models",
       "grade": "p2",
-      "section": "notes",
+      "section": "models",
       "group": null,
       "groupLabel": null,
       "title": "نماذج امتحانات الإدارات — الترم الأول (١٢ نموذج)",
@@ -246,7 +246,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p3-notes-estishadiya-9",
       "grade": "p3",
-      "section": "notes",
+      "section": "models",
       "group": null,
       "groupLabel": null,
       "title": "النماذج الاسترشادية — الترم الأول (٩ نماذج)",
