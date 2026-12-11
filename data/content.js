@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.5.0',
+  version: '3.5.1',
   updated: '2026-12-11',
   grades: [
     {
@@ -172,7 +172,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p1-notes-revision-laylat-alemtehan",
       "grade": "p1",
-      "section": "notes",
+      "section": "sharh",
       "group": null,
       "groupLabel": null,
       "title": "مراجعة ليلة الامتحان — الترم الأول (20 صفحة)",
@@ -216,7 +216,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p2-notes-term1-full",
       "grade": "p2",
-      "section": "notes",
+      "section": "sharh",
       "group": null,
       "groupLabel": null,
       "title": "مذكرة الشرح والواجبات — الترم الأول (177 صفحة)",
@@ -470,7 +470,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p3-notes-revision-memo",
       "grade": "p3",
-      "section": "notes",
+      "section": "sharh",
       "group": null,
       "groupLabel": null,
       "title": "مذكرة المراجعة — الترم الأول (40 صفحة)",
@@ -484,7 +484,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p3-notes-term1-full",
       "grade": "p3",
-      "section": "notes",
+      "section": "sharh",
       "group": null,
       "groupLabel": null,
       "title": "مذكرة الشرح والواجبات — الترم الأول (192 صفحة)",
@@ -530,7 +530,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "s1-notes-term1",
       "grade": "s1",
-      "section": "notes",
+      "section": "sharh",
       "group": null,
       "groupLabel": null,
       "title": "مذكرة الرياضيات — الترم الأول (67 صفحة)",

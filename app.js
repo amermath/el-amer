@@ -6,8 +6,6 @@
   var AR = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
   var SECTIONS = [
-    { id: 'notes', name: 'مذكرات مستر عامر', short: 'مذكرات', tone: 'gold', icon: 'note',
-      hint: 'من إعداد مستر عامر' },
     { id: 'summaries', name: 'التلخيصات', short: 'التلخيصات', tone: 'indigo', icon: 'summary',
       hint: 'تلخيص كل درس' },
     { id: 'reviews', name: 'المراجعات', short: 'المراجعات', tone: 'rose', icon: 'note',
@@ -520,7 +518,7 @@
   /* ---------------- views ---------------- */
   function renderHome() {
     var totalDocs = D.docs.length;
-    var localDocs = D.docs.filter(function (d) { return !!d.file && d.section === 'notes'; }).length;
+    var localDocs = D.docs.filter(function (d) { return !!d.file && d.section === 'sharh'; }).length;
     var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
 
     var html = topbar();
