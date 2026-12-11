@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.1',
+  version: '3.4.2',
   updated: '2026-12-11',
   grades: [
     {
@@ -253,6 +253,48 @@ window.ELAMER_CONTENT = {
       "file": "content/p3/notes/p3-estishadiya-9-models.pdf",
       "size": 11295270,
       "pages": 62,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p4-models-adarat-1",
+      "grade": "p4",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "امتحانات الإدارات — رابع ابتدائي — ترم أول (5 نماذج)",
+      "file": "content/p4/models/امتحانات-الإدارات-رابع-ابتدائي-ترم-أول.pdf",
+      "size": 671149,
+      "pages": 12,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p5-models-adarat-1",
+      "grade": "p5",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "امتحانات الإدارات — خامس ابتدائي — ترم أول (6 نماذج)",
+      "file": "content/p5/models/امتحانات-الإدارات-خامس-ابتدائي-ترم-أول.pdf",
+      "size": 732709,
+      "pages": 14,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p6-models-adarat-1",
+      "grade": "p6",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "امتحانات الإدارات — سادس ابتدائي — ترم أول (3 نماذج)",
+      "file": "content/p6/models/امتحانات-الإدارات-سادس-ابتدائي-ترم-أول.pdf",
+      "size": 595014,
+      "pages": 8,
       "added": "2026-12-11",
       "stream": null,
       "week": null
