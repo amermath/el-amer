@@ -116,22 +116,6 @@
 
   function fmtSize2(n) { return fmtSize(n); }
 
-  /* بانر بسيط لما النت يقطع */
-  function netBanner() {
-    var el = document.getElementById('netBanner');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'netBanner';
-      el.className = 'netbanner';
-      el.textContent = 'مفيش نت دلوقتي — بتشتغل من النسخة المحفوظة على تليفونك';
-      document.body.appendChild(el);
-    }
-    function paint() { el.hidden = navigator.onLine !== false; }
-    paint();
-    window.addEventListener('online', paint);
-    window.addEventListener('offline', paint);
-  }
-
   function mth(str) {
     var t = esc(str);
     return t.replace(/[0-9A-Za-z(&\u221a\u2b1c][0-9A-Za-z\s,.:\/\u00d7\u00f7+=\u221a\u00b0()\[\]{}\-\u2212|<>\u2264\u2265\u00b2\u00b3\u2b1c&;]*/g, function (m) {
@@ -1017,7 +1001,6 @@
   }
 
   function bindChrome() {
-    netBanner();
     var installBtn = document.getElementById('installBtn');
     if (installBtn) {
       if (deferredPrompt || /iPad|iPhone|iPod/.test(navigator.userAgent)) installBtn.hidden = false;
@@ -1075,7 +1058,7 @@
     var el = document.createElement('div');
     el.id = 'offlineBar';
     el.className = 'offline-bar';
-    el.textContent = 'مفيش إنترنت · الملفات اللي فتحتها قبل كده شغالة عادي.';
+    el.textContent = 'مفيش نت دلوقتي · بتشتغل من النسخة المحفوظة على تليفونك';
     document.body.insertBefore(el, document.body.firstChild);
   }
   window.addEventListener('online', onlineState);
