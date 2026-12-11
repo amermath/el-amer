@@ -1,5 +1,5 @@
 {
-  "version": 38,
+  "version": 39,
   "exams": [
     {
       "id": "p1-trial-01",
@@ -1300,6 +1300,33 @@
       "file": "exams/p1-u3-l3.json",
       "group": "p1-u3",
       "groupLabel": "الوحدة الثالثة: الإحصاء"
+    },
+    {
+      "id": "p1-u4-l1",
+      "grade": "p1",
+      "title": "امتحان درس: أنواع الزوايا والعلاقات بين الزوايا · أولى إعدادي",
+      "count": 10,
+      "file": "exams/p1-u4-l1.json",
+      "group": "p1-u4",
+      "groupLabel": "الوحدة الرابعة: الهندسة والقياس"
+    },
+    {
+      "id": "p1-u4-l2",
+      "grade": "p1",
+      "title": "امتحان درس: التوازي · أولى إعدادي",
+      "count": 10,
+      "file": "exams/p1-u4-l2.json",
+      "group": "p1-u4",
+      "groupLabel": "الوحدة الرابعة: الهندسة والقياس"
+    },
+    {
+      "id": "p1-u4-l3",
+      "grade": "p1",
+      "title": "امتحان درس: المثلث · أولى إعدادي",
+      "count": 10,
+      "file": "exams/p1-u4-l3.json",
+      "group": "p1-u4",
+      "groupLabel": "الوحدة الرابعة: الهندسة والقياس"
     }
   ]
 }
