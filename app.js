@@ -66,6 +66,17 @@
 
   /* ---------------- helpers ---------------- */
   function ar(n) { return String(n); }
+
+  /* الأرقام والتعبيرات الرياضية لازم تتقري من الشمال لليمين جوه النص العربي */
+  function mth(str) {
+    var t = esc(str);
+    return t.replace(/[0-9A-Za-z(&\u221a\u2b1c][0-9A-Za-z\s,.:\/\u00d7\u00f7+=\u221a\u00b0()\[\]{}\-\u2212|<>\u2264\u2265\u00b2\u00b3\u2b1c&;]*/g, function (m) {
+      if (!/[0-9=\u00d7\u00f7+\u221a]/.test(m)) return m;
+      return '<bdi dir="ltr">' + m.replace(/\s+$/, '') + '</bdi>' + (/\s$/.test(m) ? ' ' : '');
+    });
+  }
+
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -289,7 +300,7 @@
       '<div class="exam__track"><i style="width:' + Math.round(X.i / n * 100) + '%"></i></div>' +
       '<div class="qcard">' +
         '<span class="qtag">' + (q.type === 'tf' ? 'صح أو غلط' : 'اختيار من متعدد') + '</span>' +
-        '<p class="qtext">' + esc(q.q) + '</p>' +
+        '<p class="qtext">' + mth(q.q) + '</p>' +
         (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="رسم السؤال">' : '') +
         '<div class="opts">';
     q.options.forEach(function (op, idx) {
@@ -300,15 +311,15 @@
         else cls += ' opt--dim';
       }
       html += '<button class="' + cls + '" type="button" data-opt="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
-        '<span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + esc(op) + '</span></button>';
+        '<span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + mth(op) + '</span></button>';
     });
     html += '</div>';
     if (answered) {
       var ok = pick === correct;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '">' +
         '<strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
-        (ok ? '' : '<span>الإجابة الصح: ' + esc(q.options[correct]) + '</span>') +
-        (q.explain ? '<p>' + esc(q.explain) + '</p>' : '') +
+        (ok ? '' : '<span>الإجابة الصح: ' + mth(q.options[correct]) + '</span>') +
+        (q.explain ? '<p>' + mth(q.explain) + '</p>' : '') +
         '</div>';
     }
     html += '</div><div class="exam__foot">' +
@@ -359,10 +370,10 @@
       html += '<div class="rev ' + (ok ? 'rev--ok' : 'rev--bad') + '">' +
         '<div class="rev__head"><span class="rev__n">' + ar(i + 1) + '</span>' +
         '<span class="rev__mark">' + (ok ? '✓' : '✕') + '</span>' +
-        '<span class="rev__q">' + esc(q.q) + '</span></div>' +
+        '<span class="rev__q">' + mth(q.q) + '</span></div>' +
         '<div class="rev__a"><span>إجابتك: <b>' + esc(X.picks[i] == null ? 'ماحلّتش' : q.options[X.picks[i]]) + '</b></span>' +
         (ok ? '' : '<span>الصح: <b>' + esc(q.options[q.answer]) + '</b></span>') + '</div>' +
-        (q.explain ? '<p class="rev__ex">' + esc(q.explain) + '</p>' : '') +
+        (q.explain ? '<p class="rev__ex">' + mth(q.explain) + '</p>' : '') +
         '</div>';
     });
     html += '</div>';
