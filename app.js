@@ -269,14 +269,29 @@
       html += '<div class="empty" style="margin-top:16px"><div class="empty__icon">' + ICONS.folder + '</div>' +
         '<strong>لسه مفيش امتحانات</strong><p>' + esc(EMPTY_COPY.exams) + '</p></div>';
     } else {
-      html += '<div class="list" style="padding-top:14px">';
+      var grpKeys = [], grpMap = {};
       mine.forEach(function (x) {
-        var r = examResults()[x.id];
-        html += '<a class="doc" href="#/x/' + esc(x.id) + '">' +
-          '<span class="doc__icon doc__icon--exam">' + ICONS.exam + '</span>' +
-          '<span class="doc__text"><strong>' + esc(x.title) + '</strong>' +
-          '<small>' + esc((x.count ? ar(x.count) + ' أسئلة' : '') + (r ? ' · آخر نتيجة ' + ar(r.score) + ' من ' + ar(r.total) : ' · صحّح لنفسك على طول')) + '</small></span>' +
-          '<span class="chev">' + ICONS.chev + '</span></a>';
+        var k = x.group || '_';
+        if (!grpMap[k]) { grpMap[k] = { key: k, label: x.groupLabel || '', items: [] }; grpKeys.push(k); }
+        grpMap[k].items.push(x);
+      });
+      var showHeads = grpKeys.length > 1;
+      html += '<div style="padding-top:14px">';
+      grpKeys.forEach(function (k) {
+        var grp = grpMap[k];
+        if (showHeads && grp.label) {
+          html += '<div class="subhead">' + esc(grp.label) + ' · ' + ar(grp.items.length) + '</div>';
+        }
+        html += '<div class="list">';
+        grp.items.forEach(function (x) {
+          var r = examResults()[x.id];
+          html += '<a class="doc" href="#/x/' + esc(x.id) + '">' +
+            '<span class="doc__icon doc__icon--exam">' + ICONS.exam + '</span>' +
+            '<span class="doc__text"><strong>' + esc(x.title) + '</strong>' +
+            '<small>' + esc((x.count ? ar(x.count) + ' أسئلة' : '') + (r ? ' · آخر نتيجة ' + ar(r.score) + ' من ' + ar(r.total) : ' · صحّح لنفسك على طول')) + '</small></span>' +
+            '<span class="chev">' + ICONS.chev + '</span></a>';
+        });
+        html += '</div>';
       });
       html += '</div>';
       html += '<div class="note">بعد كل سؤال بتعرف صح ولا غلط على طول مع سبب الإجابة، وفي الآخر درجة ومراجعة لكل الأسئلة.</div>';

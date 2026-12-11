@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "exams": [
     {
       "id": "p1-trial-01",
@@ -55,56 +55,72 @@
       "grade": "p4",
       "title": "امتحان درس: الأعداد الكبيرة · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l1.json"
+      "file": "exams/p4-u1-l1.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     },
     {
       "id": "p4-u1-l2",
       "grade": "p4",
       "title": "امتحان درس: تغيير القيم المكانية · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l2.json"
+      "file": "exams/p4-u1-l2.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     },
     {
       "id": "p4-u1-l3",
       "grade": "p4",
       "title": "امتحان درس: صيغ متنوعة لكتابة الأعداد · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l3.json"
+      "file": "exams/p4-u1-l3.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     },
     {
       "id": "p4-u1-l4",
       "grade": "p4",
       "title": "امتحان درس: تكوين الأعداد وتحليلها · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l4.json"
+      "file": "exams/p4-u1-l4.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     },
     {
       "id": "p4-u1-l5",
       "grade": "p4",
       "title": "امتحان درس: مقارنة الأعداد الكبيرة · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l5.json"
+      "file": "exams/p4-u1-l5.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     },
     {
       "id": "p4-u1-l6",
       "grade": "p4",
       "title": "امتحان درس: مقارنة الأعداد في صيغ مختلفة · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l6.json"
+      "file": "exams/p4-u1-l6.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     },
     {
       "id": "p4-u1-l7",
       "grade": "p4",
       "title": "امتحان درس: ترتيب الأعداد · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l7.json"
+      "file": "exams/p4-u1-l7.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     },
     {
       "id": "p4-u1-l8",
       "grade": "p4",
       "title": "امتحان درس: قواعد التقريب · رابع ابتدائي",
       "count": 10,
-      "file": "exams/p4-u1-l8.json"
+      "file": "exams/p4-u1-l8.json",
+      "group": "p4-u1",
+      "groupLabel": "الوحدة الأولى: الحس العددي والعمليات"
     }
   ]
 }
