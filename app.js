@@ -869,7 +869,7 @@
       shareBtn.addEventListener('click', function () {
         var url = location.origin + location.pathname;
         if (navigator.share) {
-          navigator.share({ title: 'El amer · سلسلة العامر', text: 'مكتبة رياضيات من الرابع الابتدائي للثالث الثانوي', url: url }).catch(function () {});
+          navigator.share({ title: 'مستر عامر', text: 'مكتبة رياضيات من الرابع الابتدائي للثالث الثانوي · سلسلة العامر', url: url }).catch(function () {});
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(url).then(function () { toast('اتنسخ اللينك'); }, function () { toast(url); });
         } else {
