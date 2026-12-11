@@ -7,6 +7,48 @@
       "title": "امتحان تجريبي · أولى إعدادي",
       "count": 10,
       "file": "exams/p1-trial-01.json"
+    },
+    {
+      "id": "p4-questions-01",
+      "grade": "p4",
+      "title": "امتحان مذكرة الأسئلة · رابع ابتدائي",
+      "count": 6,
+      "file": "exams/p4-questions-01.json"
+    },
+    {
+      "id": "p5-questions-01",
+      "grade": "p5",
+      "title": "امتحان مذكرة الأسئلة · خامس ابتدائي",
+      "count": 6,
+      "file": "exams/p5-questions-01.json"
+    },
+    {
+      "id": "p6-questions-01",
+      "grade": "p6",
+      "title": "امتحان مذكرة الأسئلة · سادس ابتدائي",
+      "count": 6,
+      "file": "exams/p6-questions-01.json"
+    },
+    {
+      "id": "p1-questions-01",
+      "grade": "p1",
+      "title": "امتحان مذكرة الأسئلة · أولى إعدادي",
+      "count": 6,
+      "file": "exams/p1-questions-01.json"
+    },
+    {
+      "id": "p2-questions-01",
+      "grade": "p2",
+      "title": "امتحان مذكرة الأسئلة · تانية إعدادي",
+      "count": 6,
+      "file": "exams/p2-questions-01.json"
+    },
+    {
+      "id": "p3-questions-01",
+      "grade": "p3",
+      "title": "امتحان مذكرة الأسئلة · تالتة إعدادي",
+      "count": 6,
+      "file": "exams/p3-questions-01.json"
     }
   ]
 }
