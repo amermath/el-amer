@@ -1,0 +1,76 @@
+/* El amer · service worker */
+const CACHE = 'elamer-v2';
+const SHELL = [
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './data/content.js',
+  './manifest.webmanifest',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js',
+  './fonts/cairo-arabic.woff2',
+  './fonts/cairo-latin.woff2',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.allSettled(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' }))));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  // PDFs: cache first so opened files keep working offline
+  if (url.pathname.includes('/content/')) {
+    e.respondWith((async () => {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        const len = Number(res.headers.get('content-length') || 0);
+        // keep phones light: cache opened PDFs only when under 20 MB
+        if (res.ok && len > 0 && len < 20 * 1024 * 1024) {
+          (await caches.open(CACHE)).put(req, res.clone());
+        }
+        return res;
+      } catch (err) {
+        return new Response('offline', { status: 503 });
+      }
+    })());
+    return;
+  }
+
+  // App shell: cache first, then network
+  e.respondWith((async () => {
+    const hit = await caches.match(req);
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res.ok && res.type === 'basic') (await caches.open(CACHE)).put(req, res.clone());
+      return res;
+    } catch (err) {
+      if (req.mode === 'navigate') {
+        const shell = await caches.match('./index.html');
+        if (shell) return shell;
+      }
+      return new Response('offline', { status: 503 });
+    }
+  })());
+});

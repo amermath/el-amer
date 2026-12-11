@@ -1,0 +1,616 @@
+/* El amer · تطبيق مكتبة الرياضيات (RTL / PWA) */
+(function () {
+  'use strict';
+
+  var D = window.ELAMER_CONTENT || { grades: [], docs: [] };
+  var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+  var SECTIONS = [
+    { id: 'notes', name: 'مذكرات مستر عامر', short: 'مذكرات', tone: 'gold', icon: 'note',
+      hint: 'من إعداد مستر عامر' },
+    { id: 'ministry', name: 'كتب الوزارة', short: 'كتب الوزارة', tone: 'green', icon: 'book',
+      hint: 'كتب الوزارة الرسمية' },
+    { id: 'assessments', name: 'كتب التقييمات', short: 'التقييمات', tone: 'blue', icon: 'chart',
+      hint: 'الأداءات والتقييمات' },
+    { id: 'baccalaureate', name: 'كتب البكالوريا', short: 'البكالوريا', tone: 'plum', icon: 'star',
+      hint: 'منهج البكالوريا · نظام جديد' }
+  ];
+
+  var STAGES = [
+    { id: 'primary', name: 'المرحلة الابتدائية' },
+    { id: 'prep', name: 'المرحلة الإعدادية' },
+    { id: 'secondary', name: 'المرحلة الثانوية' }
+  ];
+
+  var EMPTY_COPY = {
+    notes: 'مذكرات مستر عامر للصف ده لسه ما اترفعتش. أول ما الملفات تتضاف هتظهر هنا أوتوماتيك لكل الطلاب.',
+    ministry: 'كتب الوزارة للصف ده لسه ما اتحمّلتش. هتظهر هنا أوتوماتيك أول ما تتضاف.',
+    assessments: 'كتب التقييمات للصف ده لسه ما اتحمّلتش. هتظهر هنا أوتوماتيك أول ما تتضاف.',
+    baccalaureate: 'كتب البكالوريا لسه ما اتحمّلتش.'
+  };
+
+  var ICONS = {
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
+    chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg>',
+    note: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg>',
+    book: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M19 18v3H6.5"/></svg>',
+    chart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3.4" height="5"/><rect x="13" y="8" width="3.4" height="9"/></svg>',
+    star: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg>',
+    folder: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h6a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    open: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>'
+  };
+
+  /* ---------------- helpers ---------------- */
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtSize(b) {
+    if (!b) return '';
+    if (b < 1024 * 1024) return ar(Math.max(1, Math.round(b / 1024))) + ' ك.ب';
+    return ar((b / (1024 * 1024)).toFixed(1)).replace('.', '٫') + ' م.ب';
+  }
+
+  var gradeById = {}, sectionById = {}, docById = {}, docsByGrade = {};
+  D.grades.forEach(function (g) { gradeById[g.id] = g; });
+  SECTIONS.forEach(function (s) { sectionById[s.id] = s; });
+  D.docs.forEach(function (d) {
+    docById[d.id] = d;
+    (docsByGrade[d.grade] = docsByGrade[d.grade] || []).push(d);
+  });
+
+  function docsIn(gradeId, sectionId) {
+    return (docsByGrade[gradeId] || []).filter(function (d) {
+      return !sectionId || d.section === sectionId;
+    });
+  }
+
+  var store = {
+    get: function (k, def) {
+      try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+  };
+
+  var app = document.getElementById('app');
+
+  /* ---------------- chrome ---------------- */
+  function topbar() {
+    return '' +
+      '<header class="topbar">' +
+        '<div class="topbar__brand">' +
+          '<span class="mark">م</span>' +
+          '<span class="topbar__name"><strong>El amer</strong><small>سلسلة العامر · رياضيات</small></span>' +
+        '</div>' +
+        '<button class="install-btn" id="installBtn" type="button" hidden>تثبيت</button>' +
+      '</header>';
+  }
+
+  function subbar(title, sub, backHash) {
+    return '' +
+      '<div class="subbar">' +
+        '<button class="subbar__back" type="button" data-nav="' + esc(backHash) + '" aria-label="رجوع">' + ICONS.back + '</button>' +
+        '<div class="subbar__text"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></div>' +
+      '</div>';
+  }
+
+  function footer() {
+    return '' +
+      '<div class="foot">' +
+        '<strong>سلسلة العامر · مستر عامر للرياضيات</strong>' +
+        '<small>من الرابع الابتدائي للثالث الثانوي</small>' +
+        '<div class="foot__row">' +
+          '<a class="btn" href="https://wa.me/201100245303" target="_blank" rel="noopener">كلّم مستر عامر</a>' +
+          '<button class="btn" id="shareBtn" type="button">شارك التطبيق</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- views ---------------- */
+  function renderHome() {
+    var totalDocs = D.docs.length;
+    var localDocs = D.docs.filter(function (d) { return !!d.file; }).length;
+    var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
+
+    var html = topbar();
+    html += '<div class="hero">' +
+      '<h1>مكتبة الرياضيات كاملة</h1>' +
+      '<p>مذكرات مستر عامر، كتب الوزارة، وكتب التقييمات، كلها في مكان واحد.</p>' +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + ar(D.grades.length) + '</b><span>صفوف</span></div>' +
+        '<div class="stat"><b>' + ar(totalDocs) + '</b><span>ملف</span></div>' +
+        '<div class="stat"><b>' + ar(localDocs) + '</b><span>مذكرات</span></div>' +
+      '</div>' +
+    '</div>';
+
+    html += '<div class="searchwrap"><div class="search">' + ICONS.search +
+      '<input id="q" type="search" placeholder="دوّر على مذكرة أو كتاب…" autocomplete="off" enterkeyhint="search">' +
+      '<button class="search__clear" id="qClear" type="button" hidden>✕</button></div></div>';
+
+    html += '<div id="searchResults"></div>';
+
+    if (recents.length) {
+      html += '<div class="grouphead" id="recentHead">آخر اللي فتحته</div><div class="list" id="recentList">';
+      recents.forEach(function (r) {
+        var d = docById[r.id];
+        html += docRow(d, r.page ? 'كمّل من صفحة ' + ar(r.page) : '');
+      });
+      html += '</div>';
+    }
+
+    STAGES.forEach(function (st) {
+      var grades = D.grades.filter(function (g) { return g.stage === st.id; });
+      if (!grades.length) return;
+      html += '<div class="grouphead">' + esc(st.name) + '</div><div class="list">';
+      grades.forEach(function (g) {
+        var n = docsIn(g.id).length;
+        var idx = grades.indexOf(g) + 1;
+        html += '<a class="grade" href="#/g/' + g.id + '">' +
+          '<span class="grade__badge">' + ar(idx) + '</span>' +
+          '<span class="grade__text"><strong>' + esc(g.name) + '</strong>' +
+          '<small>' + ar(sectionsFor(g).length) + ' أقسام · ' + (n ? ar(n) + ' ملف' : 'لسه فاضي') + '</small></span>' +
+          '<span class="chev">' + ICONS.chev + '</span></a>';
+      });
+      html += '</div>';
+    });
+
+    html += footer();
+    app.innerHTML = html;
+    document.title = 'El amer · سلسلة العامر';
+    wireHome();
+  }
+
+  function sectionsFor(g) {
+    return SECTIONS.filter(function (s) {
+      return s.id !== 'baccalaureate' || docsIn(g.id, s.id).length > 0;
+    });
+  }
+
+  function docRow(d, extra) {
+    var g = gradeById[d.grade] || {};
+    var s = sectionById[d.section] || {};
+    var meta = [];
+    if (d.pages) meta.push(ar(d.pages) + ' صفحة');
+    if (d.size) meta.push(fmtSize(d.size));
+    if (d.version) meta.push('نسخة ' + d.version);
+    if (extra) meta.push(extra);
+    return '<a class="doc" href="#/v/' + d.id + '">' +
+      '<span class="doc__icon">PDF</span>' +
+      '<span class="doc__text"><strong>' + esc(d.title) + '</strong>' +
+      '<small>' + esc(meta.join(' · ') || g.name || '') + '</small></span>' +
+      (!d.file && d.src ? '<span class="pill">موقع الوزارة</span>' : d.demo ? '<span class="pill">نموذج</span>' : '<span class="chev">' + ICONS.chev + '</span>') +
+      '</a>';
+  }
+
+  function renderGrade(gradeId) {
+    var g = gradeById[gradeId];
+    if (!g) { location.hash = '#/'; return; }
+    var html = subbar(g.name, 'اختار القسم', '#/');
+    if (g.note) html += '<div class="note note--tight">' + esc(g.note) + '</div>';
+    html += '<div class="list" style="padding-top:' + (g.note ? '10px' : '14px') + '">';
+    sectionsFor(g).forEach(function (s) {
+      var n = docsIn(g.id, s.id).length;
+      html += '<a class="sec sec--' + s.tone + '" href="#/g/' + g.id + '/' + s.id + '">' +
+        '<span class="sec__icon">' + ICONS[s.icon] + '</span>' +
+        '<span class="sec__text"><strong>' + esc(s.name) + '</strong>' +
+        '<small>' + esc(s.hint) + ' · ' + (n ? ar(n) + ' ملف' : 'لسه فاضي') + '</small></span>' +
+        '<span class="chev">' + ICONS.chev + '</span></a>';
+    });
+    html += '</div>';
+    html += '<div class="note">المكتبة بتتحدّث أول بأول: أي ملف جديد بيتضاف للصف ده بيظهر لكل الطلاب على طول من غير تحديث للتطبيق.</div>';
+    html += footer();
+    app.innerHTML = html;
+    document.title = g.name + ' · El amer';
+  }
+
+  function renderSection(gradeId, sectionId) {
+    var g = gradeById[gradeId], s = sectionById[sectionId];
+    if (!g || !s) { location.hash = '#/'; return; }
+    var docs = docsIn(g.id, s.id);
+    var html = subbar(s.name, g.name, '#/g/' + g.id);
+    if (docs.length) {
+      var groups = [];
+      docs.forEach(function (d) {
+        var key = d.group || '_';
+        var g2 = null;
+        for (var i = 0; i < groups.length; i++) { if (groups[i].key === key) { g2 = groups[i]; break; } }
+        if (!g2) { g2 = { key: key, label: d.groupLabel || '', items: [] }; groups.push(g2); }
+        g2.items.push(d);
+      });
+      var multi = groups.length > 1;
+      html += '<div style="padding-top:14px">';
+      groups.forEach(function (grp) {
+        if (multi && grp.label) {
+          html += '<div class="subhead">' + esc(grp.label) + ' · ' + ar(grp.items.length) + '</div>';
+        }
+        html += '<div class="list">';
+        grp.items.forEach(function (d) { html += docRow(d); });
+        html += '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="empty" style="margin-top:16px">' +
+        '<div class="empty__icon">' + ICONS.folder + '</div>' +
+        '<strong>لسه مفيش ملفات هنا</strong>' +
+        '<p>' + esc(EMPTY_COPY[s.id] || '') + '</p></div>';
+    }
+    if (docs.length) {
+      var hasLocal = docs.some(function (d) { return !!d.file; });
+      html += '<div class="note">' + (hasLocal
+        ? 'الملفات بتتحمّل <b>أول ما تفتحها بس</b>، مش كلها مرة واحدة، وبعد كده تفتح أوفلاين.'
+        : 'الكتب دي بتتفتح من <b>موقع الوزارة الرسمي</b> في تاب جديد.') + '</div>';
+    }
+    html += footer();
+    app.innerHTML = html;
+    document.title = s.name + ' · ' + g.name + ' · El amer';
+  }
+
+  /* ---------------- search ---------------- */
+  function wireHome() {
+    var q = document.getElementById('q');
+    var clear = document.getElementById('qClear');
+    var box = document.getElementById('searchResults');
+    if (!q || !box) return;
+
+    function run() {
+      var term = q.value.trim();
+      clear.hidden = !term;
+      var head = document.getElementById('recentHead');
+      var list = document.getElementById('recentList');
+      if (!term) {
+        box.innerHTML = '';
+        if (head) head.hidden = false;
+        if (list) list.hidden = false;
+        return;
+      }
+      if (head) head.hidden = true;
+      if (list) list.hidden = true;
+      var norm = term.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+      var hits = D.docs.filter(function (d) {
+        var g = gradeById[d.grade] || {}, s = sectionById[d.section] || {};
+        var hay = (d.title + ' ' + (d.groupLabel || '') + ' ' + g.name + ' ' + s.name).replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+        return hay.indexOf(norm) !== -1;
+      });
+      if (!hits.length) {
+        box.innerHTML = '<div class="empty" style="margin-top:12px"><div class="empty__icon">' + ICONS.folder +
+          '</div><strong>مفيش نتايج</strong><p>جرّب اسم الصف أو اسم القسم، زي «الثالث الإعدادي» أو «تقييمات».</p></div>';
+        return;
+      }
+      box.innerHTML = '<div class="grouphead">نتايج البحث · ' + ar(hits.length) + '</div><div class="list">' +
+        hits.map(function (d) {
+          var gg = gradeById[d.grade] || {}, ss = sectionById[d.section] || {};
+          return docRow(d, gg.name + ' · ' + ss.short);
+        }).join('') + '</div>';
+    }
+    q.addEventListener('input', run);
+    clear.addEventListener('click', function () { q.value = ''; q.focus(); run(); });
+  }
+
+  /* ---------------- viewer ---------------- */
+  var V = { pdf: null, doc: null, page: 1, total: 0, zoom: 1, task: null, lib: null, token: 0, off: null };
+
+  function openExternal(d, g, s) {
+    document.body.classList.add('viewer-open');
+    app.innerHTML = '' +
+      '<div class="viewer">' +
+        '<div class="viewer__bar">' +
+          '<button type="button" id="vBack" aria-label="رجوع">' + ICONS.back + '</button>' +
+          '<div class="viewer__title">' + esc(d.title) + '<small>' + esc(g.name + ' · ' + s.name) + '</small></div>' +
+          '<span style="width:38px"></span>' +
+        '</div>' +
+        '<div class="extcard">' +
+          '<span class="doc__icon">PDF</span>' +
+          '<h2>الكتاب ده على موقع الوزارة</h2>' +
+          '<p>وزارة التربية والتعليم منزّلة الكتاب على موقعها الرسمي، والتطبيق بيفتحه من هناك على طول عشان يفضل محدّث. هيتفتح في تاب جديد.</p>' +
+          (d.pages ? '<p class="extmeta">' + ar(d.pages) + ' صفحة' + (d.size ? ' · ' + fmtSize(d.size) : '') + '</p>' : '') +
+          '<a class="btn btn--gold btn--block" href="' + esc(d.src) + '" target="_blank" rel="noopener">افتح الكتاب من موقع الوزارة</a>' +
+        '</div>' +
+      '</div>';
+    document.getElementById('vBack').addEventListener('click', function () {
+      closeViewer();
+      location.hash = '#/g/' + d.grade + '/' + d.section;
+    });
+    document.title = d.title + ' · El amer';
+  }
+
+  function openViewer(docId) {
+    var d = docById[docId];
+    if (!d) { location.hash = '#/'; return; }
+    var g = gradeById[d.grade] || {}, s = sectionById[d.section] || {};
+    if (!d.file && d.src) { openExternal(d, g, s); return; }
+    document.body.classList.add('viewer-open');
+    app.innerHTML = '' +
+      '<div class="viewer">' +
+        '<div class="viewer__bar">' +
+          '<button type="button" id="vBack" aria-label="رجوع">' + ICONS.back + '</button>' +
+          '<div class="viewer__title">' + esc(d.title) + '<small>' + esc(g.name + ' · ' + s.name) + '</small></div>' +
+          '<a id="vOpen" href="' + esc(d.src || d.file) + '" target="_blank" rel="noopener" aria-label="فتح الملف الأصلي">' + ICONS.open + '</a>' +
+        '</div>' +
+        '<div class="viewer__progress"><i id="vProg"></i></div>' +
+        '<div class="viewer__stage" id="vStage">' +
+          '<canvas id="vCanvas"></canvas>' +
+          '<div class="spinner" id="vSpin"><i></i><span>بيفتح الملف…' + (d.size ? ' ' + fmtSize(d.size) : '') + '</span></div>' +
+        '</div>' +
+        '<div class="viewer__bottom">' +
+          '<button class="nav-btn" id="vPrev" type="button">السابق</button>' +
+          '<div class="pager"><span>صفحة</span><input id="vPage" inputmode="numeric" value="1"><span id="vTotal">من ١</span></div>' +
+          '<button class="nav-btn" id="vNext" type="button">التالي</button>' +
+          '<div class="zoom"><button id="vZoomOut" type="button" aria-label="تصغير">−</button><button id="vZoomIn" type="button" aria-label="تكبير">+</button></div>' +
+        '</div>' +
+      '</div>';
+
+    V.doc = d; V.page = 1; V.total = 0; V.zoom = 1; V.pdf = null;
+    var saved = store.get('elamer.pages', {})[d.id];
+    document.title = d.title + ' · El amer';
+
+    document.getElementById('vBack').addEventListener('click', function () {
+      closeViewer();
+      location.hash = '#/g/' + d.grade + '/' + d.section;
+    });
+    document.getElementById('vPrev').addEventListener('click', function () { goPage(-1); });
+    document.getElementById('vNext').addEventListener('click', function () { goPage(1); });
+    document.getElementById('vZoomIn').addEventListener('click', function () { setZoom(0.25); });
+    document.getElementById('vZoomOut').addEventListener('click', function () { setZoom(-0.25); });
+    var pi = document.getElementById('vPage');
+    pi.addEventListener('change', function () {
+      var n = parseInt(String(pi.value).replace(/[٠-٩]/g, function (c) { return AR.indexOf(c); }), 10);
+      if (n >= 1 && n <= V.total) { V.page = n; draw(); }
+      else { pi.value = V.page; }
+    });
+
+    var sx = 0, sy = 0;
+    var stage = document.getElementById('vStage');
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (e.touches.length) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) goPage(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    loadLib(function (err) {
+      if (err) { fail('مش قادر يفتح العارض على الجهاز ده'); return; }
+      var task = V.lib.getDocument({ url: d.file, disableAutoFetch: false });
+      task.onProgress = function (p) {
+        var spin = document.getElementById('vSpin');
+        if (!spin || spin.hidden || !p || !p.total) return;
+        var txt = spin.querySelector('span');
+        if (txt) txt.textContent = 'بيحمّل الملف… ' + ar(Math.min(100, Math.round(p.loaded / p.total * 100))) + '٪';
+      };
+      task.promise.then(function (pdf) {
+        V.pdf = pdf; V.total = pdf.numPages;
+        document.getElementById('vTotal').textContent = 'من ' + ar(V.total);
+        V.page = Math.min(Math.max(1, saved || 1), V.total);
+        draw();
+      }).catch(function () { fail('الملف مش موجود أو حصلت مشكلة في تحميله'); });
+    });
+
+    function fail(msg) {
+      var spin = document.getElementById('vSpin');
+      if (spin) spin.innerHTML = '<span>' + esc(msg) + ' · جرّب «فتح الملف الأصلي» فوق.</span>';
+    }
+  }
+
+  function closeViewer() {
+    document.body.classList.remove('viewer-open');
+    if (V.task) { try { V.task.cancel(); } catch (e) {} V.task = null; }
+    if (V.pdf) { try { V.pdf.destroy(); } catch (e) {} V.pdf = null; }
+    V.doc = null;
+  }
+
+  function loadLib(cb) {
+    if (V.lib) return cb();
+    if (!window.pdfjsLib) {
+      var s = document.createElement('script');
+      s.src = 'vendor/pdf.min.js';
+      s.onload = function () {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+        V.lib = window.pdfjsLib;
+        cb();
+      };
+      s.onerror = function () { cb(new Error('lib')); };
+      document.head.appendChild(s);
+      return;
+    }
+    V.lib = window.pdfjsLib;
+    cb();
+  }
+
+  function goPage(delta) {
+    if (!V.pdf) return;
+    var n = V.page + delta;
+    if (n < 1 || n > V.total) return;
+    V.page = n;
+    draw();
+  }
+
+  function setZoom(delta) {
+    if (!V.pdf) return;
+    V.zoom = Math.min(2.5, Math.max(0.75, +(V.zoom + delta).toFixed(2)));
+    draw();
+  }
+
+  function draw() {
+    if (!V.pdf || !V.doc) return;
+    var canvas = document.getElementById('vCanvas');
+    var stage = document.getElementById('vStage');
+    var spin = document.getElementById('vSpin');
+    if (!canvas || !stage) return;
+    if (spin) spin.hidden = false;
+
+    if (V.task) { try { V.task.cancel(); } catch (e) {} V.task = null; }
+    var token = ++V.token;
+
+    V.pdf.getPage(V.page).then(function (page) {
+      var availW = Math.max(240, stage.clientWidth - 16);
+      var base = page.getViewport({ scale: 1 });
+      var fit = availW / base.width;
+      var scale = fit * V.zoom;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var vp = page.getViewport({ scale: scale * dpr });
+      var w = Math.floor(vp.width), h = Math.floor(vp.height);
+      /* نرسم الصفحة على كانفس مخفي الأول، وبعدين ننسخها على اللي على الشاشة:
+         الرسم مباشرة على كانفس ظاهر بيكسر تشكيل الحروف العربية في كروم */
+      if (!V.off) V.off = document.createElement('canvas');
+      var off = V.off;
+      off.width = w; off.height = h;
+      var octx = off.getContext('2d', { alpha: false });
+      var task = page.render({ canvasContext: octx, viewport: vp });
+      V.task = task;
+      return task.promise.then(function () {
+        if (token !== V.token) return;
+        canvas.width = w;
+        canvas.height = h;
+        canvas.style.width = Math.floor(w / dpr) + 'px';
+        canvas.style.height = Math.floor(h / dpr) + 'px';
+        canvas.getContext('2d', { alpha: false }).drawImage(off, 0, 0);
+        if (spin) spin.hidden = true;
+        var pi = document.getElementById('vPage');
+        if (pi) pi.value = ar(V.page);
+        var prog = document.getElementById('vProg');
+        if (prog) prog.style.width = (V.page / V.total * 100) + '%';
+        document.getElementById('vPrev').disabled = V.page <= 1;
+        document.getElementById('vNext').disabled = V.page >= V.total;
+        var pages = store.get('elamer.pages', {});
+        pages[V.doc.id] = V.page;
+        store.set('elamer.pages', pages);
+        var recent = store.get('elamer.recent', []).filter(function (r) { return r.id !== V.doc.id; });
+        recent.unshift({ id: V.doc.id, page: V.page, at: Date.now() });
+        store.set('elamer.recent', recent.slice(0, 8));
+        stage.scrollTop = 0;
+      });
+    }).catch(function (e) {
+      if (e && e.name === 'RenderingCancelledException') return;
+    });
+  }
+
+  /* ---------------- router ---------------- */
+  function route() {
+    var h = location.hash.replace(/^#/, '') || '/';
+    closeViewer();
+    var m;
+    if ((m = h.match(/^\/v\/([\w-]+)$/))) { openViewer(m[1]); return; }
+    if ((m = h.match(/^\/g\/([\w-]+)\/([\w-]+)$/))) { renderSection(m[1], m[2]); return; }
+    if ((m = h.match(/^\/g\/([\w-]+)$/))) { renderGrade(m[1]); return; }
+    renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- global events ---------------- */
+  document.addEventListener('click', function (e) {
+    var nav = e.target.closest && e.target.closest('[data-nav]');
+    if (nav) { location.hash = nav.getAttribute('data-nav'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!V.pdf) return;
+    if (e.key === 'ArrowLeft') { goPage(1); }
+    else if (e.key === 'ArrowRight') { goPage(-1); }
+  });
+
+  window.addEventListener('resize', function () {
+    if (V.pdf) { clearTimeout(window.__rz); window.__rz = setTimeout(draw, 180); }
+  });
+
+  /* install + share + toast */
+  var deferredPrompt = null;
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+  }
+
+  function bindChrome() {
+    var installBtn = document.getElementById('installBtn');
+    if (installBtn) {
+      if (deferredPrompt || /iPad|iPhone|iPod/.test(navigator.userAgent)) installBtn.hidden = false;
+      installBtn.addEventListener('click', function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        } else {
+          var sheet = document.getElementById('installSheet');
+          if (sheet) sheet.hidden = false;
+        }
+      });
+    }
+    var shareBtn = document.getElementById('shareBtn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        var url = location.origin + location.pathname;
+        if (navigator.share) {
+          navigator.share({ title: 'El amer · سلسلة العامر', text: 'مكتبة رياضيات من الرابع الابتدائي للثالث الثانوي', url: url }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(function () { toast('اتنسخ اللينك'); }, function () { toast(url); });
+        } else {
+          toast(url);
+        }
+      });
+    }
+  }
+
+  var sheetClose = document.getElementById('sheetClose');
+  if (sheetClose) {
+    sheetClose.addEventListener('click', function () {
+      document.getElementById('installSheet').hidden = true;
+    });
+  }
+  var sheet = document.getElementById('installSheet');
+  if (sheet) {
+    sheet.addEventListener('click', function (e) {
+      if (e.target === sheet) sheet.hidden = true;
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var b = document.getElementById('installBtn');
+    if (b) b.hidden = false;
+  });
+
+  /* offline banner */
+  function onlineState() {
+    var bar = document.getElementById('offlineBar');
+    if (navigator.onLine) { if (bar) bar.remove(); return; }
+    if (bar) return;
+    var el = document.createElement('div');
+    el.id = 'offlineBar';
+    el.className = 'offline-bar';
+    el.textContent = 'مفيش إنترنت · الملفات اللي فتحتها قبل كده شغالة عادي.';
+    document.body.insertBefore(el, document.body.firstChild);
+  }
+  window.addEventListener('online', onlineState);
+  window.addEventListener('offline', onlineState);
+
+  /* service worker */
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  /* boot */
+  var origRenderHome = renderHome, origRenderGrade = renderGrade, origRenderSection = renderSection;
+  renderHome = function () { origRenderHome(); bindChrome(); };
+  renderGrade = function (id) { origRenderGrade(id); bindChrome(); };
+  renderSection = function (a, b) { origRenderSection(a, b); bindChrome(); };
+
+  window.addEventListener('hashchange', route);
+  route();
+  onlineState();
+})();
