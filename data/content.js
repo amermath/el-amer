@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.9',
+  version: '3.5.0',
   updated: '2026-12-11',
   grades: [
     {
@@ -267,6 +267,21 @@ window.ELAMER_CONTENT = {
       "file": "content/p1/reviews/final-revision-p1-t1.pdf",
       "size": 504130,
       "pages": 6,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },
+    {
+      "id": "p6-sharh-1",
+      "grade": "p6",
+      "section": "sharh",
+      "group": null,
+      "groupLabel": null,
+      "title": "شرح العامر — سادس ابتدائي — ترم أول",
+      "file": "content/p6/sharh/sharh-p6-t1.pdf",
+      "size": 4665150,
+      "pages": 73,
       "added": "2026-12-11",
       "stream": null,
       "week": null,
