@@ -25,6 +25,44 @@
 </head>
 <body>
 <div id="app" class="app"></div>
+<!-- شبكة أمان: لو التطبيق ما اشتغلش (نسخة قديمة محفوظة أو مشكلة على الجهاز) نعرض زرار إصلاح بدل شاشة فاضية -->
+<div id="bootFail" style="display:none;position:fixed;inset:0;z-index:9999;background:#F7F3E9;padding:28px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;direction:rtl">
+  <div style="max-width:420px;margin:12vh auto 0;background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 30px rgba(14,30,58,.12)">
+    <div style="font-size:34px;line-height:1">⚠️</div>
+    <h2 style="margin:10px 0 6px;color:#14213d;font-size:19px">التطبيق محتاج يتحدّث</h2>
+    <p style="margin:0 0 16px;color:#5a6272;font-size:14px;line-height:1.7">النسخة المحفوظة على تليفونك قديمة. اضغط الزرار وهيتحدّث ويشتغل على طول.</p>
+    <button id="bootFix" type="button" style="width:100%;border:0;border-radius:12px;background:#14213d;color:#fff;font-size:16px;padding:14px;cursor:pointer">حدّث وافتح التطبيق</button>
+    <p id="bootFixMsg" style="margin:12px 0 0;color:#1b7a3e;font-size:13px"></p>
+  </div>
+</div>
+<script>
+(function(){
+  var shown=false;
+  function show(){
+    if(shown) return; shown=true;
+    var el=document.getElementById('bootFail');
+    if(el) el.style.display='block';
+  }
+  function booted(){ var a=document.getElementById('app'); return a && a.children.length>0; }
+  setTimeout(function(){ if(!booted()) show(); }, 7000);
+  window.addEventListener('error', function(e){
+    if(!booted() && e && e.message) show();
+  });
+  document.getElementById('bootFix').addEventListener('click', async function(){
+    var msg=document.getElementById('bootFixMsg');
+    msg.textContent='بنجهّز النسخة الجديدة…';
+    try{
+      if('serviceWorker' in navigator){
+        var regs=await navigator.serviceWorker.getRegistrations();
+        for(var i=0;i<regs.length;i++){ try{ await regs[i].unregister(); }catch(e){} }
+      }
+      if(window.caches){ var ks=await caches.keys(); for(var j=0;j<ks.length;j++){ try{ await caches.delete(ks[j]); }catch(e){} } }
+      try{ localStorage.removeItem('elamer.exams'); }catch(e){}
+    }catch(e){}
+    location.replace(location.pathname+'?fix='+Date.now());
+  });
+})();
+</script>
 
 <div class="sheet" id="installSheet" hidden>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
