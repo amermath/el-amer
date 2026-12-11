@@ -627,6 +627,52 @@
   }
 
   /* ---------------- search ---------------- */
+  var AR_DIGITS = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  var TASHKEEL = /[\u064B-\u0652\u0670\u0653-\u0655\u0640]/g;
+
+  function normAr(str) {
+    var t = String(str || '');
+    t = t.replace(TASHKEEL, '');
+    t = t.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627');
+    t = t.replace(/\u0649/g, '\u064A').replace(/\u0626/g, '\u064A');
+    t = t.replace(/\u0629/g, '\u0647').replace(/\u0624/g, '\u0648');
+    t = t.replace(/[\u0660-\u0669]/g, function (c) { return String(AR_DIGITS.indexOf(c)); });
+    t = t.replace(/[\u200C-\u200F\u202A-\u202E]/g, '');
+    t = t.replace(/\s+/g, ' ').trim().toLowerCase();
+    return t;
+  }
+
+  var SIDX = null;
+  function searchIndex() {
+    if (SIDX) return SIDX;
+    SIDX = [];
+    D.docs.forEach(function (d) {
+      var g = gradeById[d.grade] || {}, s = sectionById[d.section] || {};
+      SIDX.push({
+        kind: 'doc', ref: d,
+        hay: normAr([d.title, d.groupLabel || '', g.name, s.name].join(' '))
+      });
+    });
+    (EXAMS.list || []).forEach(function (x) {
+      var g = gradeById[x.grade] || {};
+      SIDX.push({
+        kind: 'exam', ref: x,
+        hay: normAr([x.title, g.name, 'امتحان', 'اختبار', 'تفاعلي'].join(' '))
+      });
+    });
+    return SIDX;
+  }
+
+  function examRow(x) {
+    var g = gradeById[x.grade] || {};
+    var r = examResults()[x.id];
+    return '<a class="doc doc--exam" href="#/x/' + esc(x.id) + '">' +
+      '<span class="doc__icon doc__icon--exam">' + ICONS.exam + '</span>' +
+      '<span class="doc__text"><strong>' + esc(x.title) + '</strong>' +
+      '<small>' + esc(g.name || '') + ' · ' + ar(x.count || 0) + ' سؤال' + (r ? ' · آخر نتيجة ' + ar(r.score) + ' من ' + ar(r.total) : '') + '</small></span>' +
+      '<span class="chev">' + ICONS.chev + '</span></a>';
+  }
+
   function wireHome() {
     var q = document.getElementById('q');
     var clear = document.getElementById('qClear');
@@ -646,22 +692,30 @@
       }
       if (head) head.hidden = true;
       if (list) list.hidden = true;
-      var norm = term.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
-      var hits = D.docs.filter(function (d) {
-        var g = gradeById[d.grade] || {}, s = sectionById[d.section] || {};
-        var hay = (d.title + ' ' + (d.groupLabel || '') + ' ' + g.name + ' ' + s.name).replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
-        return hay.indexOf(norm) !== -1;
+      var words = normAr(term).split(' ').filter(Boolean);
+      var hits = searchIndex().filter(function (it) {
+        return words.every(function (w) { return it.hay.indexOf(w) !== -1; });
       });
       if (!hits.length) {
         box.innerHTML = '<div class="empty" style="margin-top:12px"><div class="empty__icon">' + ICONS.folder +
-          '</div><strong>مفيش نتايج</strong><p>جرّب اسم الصف أو اسم القسم، زي «الثالث الإعدادي» أو «تقييمات».</p></div>';
+          '</div><strong>مفيش نتايج</strong><p>جرّب اسم الصف أو اسم القسم أو اسم المذكرة، زي «تالتة إعدادي» أو «تلخيصات» أو «امتحانات».</p></div>';
         return;
       }
-      box.innerHTML = '<div class="grouphead">نتايج البحث · ' + ar(hits.length) + '</div><div class="list">' +
-        hits.map(function (d) {
-          var gg = gradeById[d.grade] || {}, ss = sectionById[d.section] || {};
-          return docRow(d, gg.name + ' · ' + ss.short);
-        }).join('') + '</div>';
+      var docs = hits.filter(function (h) { return h.kind === 'doc'; });
+      var exams = hits.filter(function (h) { return h.kind === 'exam'; });
+      var html = '';
+      if (docs.length) {
+        html += '<div class="grouphead">ملفات · ' + ar(docs.length) + '</div><div class="list">' +
+          docs.map(function (h) {
+            var d = h.ref, gg = gradeById[d.grade] || {}, ss = sectionById[d.section] || {};
+            return docRow(d, gg.name + ' · ' + ss.short);
+          }).join('') + '</div>';
+      }
+      if (exams.length) {
+        html += '<div class="grouphead">امتحانات تفاعلية · ' + ar(exams.length) + '</div><div class="list">' +
+          exams.map(function (h) { return examRow(h.ref); }).join('') + '</div>';
+      }
+      box.innerHTML = html;
     }
     q.addEventListener('input', run);
     clear.addEventListener('click', function () { q.value = ''; q.focus(); run(); });
