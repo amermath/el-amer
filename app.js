@@ -238,7 +238,8 @@
     document.title = 'El amer · سلسلة العامر';
     wireHome();
     DROP.paint();
-    DROP.refresh();
+    DROP.refresh(!DROP.booted);   /* أول فتح للتطبيق بيجيب القايمة على طول */
+    DROP.booted = true;
   }
 
   function sectionsFor(g) {
