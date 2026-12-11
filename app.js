@@ -71,7 +71,7 @@
   /* ---------------- أوفلاين: تخزين الملفات اللي الطالب بيحمّلها ---------------- */
   var OFF = { cache: 'elamer-files', busy: false };
 
-  function fileUrl(d) { return new URL(d.file, location.href).href; }
+  function fileUrl(d) { return new URL(d.file + (d.v ? '?v=' + d.v : ''), location.href).href; }
 
   function offCache() { return caches.open(OFF.cache); }
 

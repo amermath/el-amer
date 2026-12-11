@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.2',
+  version: '3.4.3',
   updated: '2026-12-11',
   grades: [
     {
@@ -265,11 +265,12 @@ window.ELAMER_CONTENT = {
       "groupLabel": null,
       "title": "امتحانات الإدارات — رابع ابتدائي — ترم أول (5 نماذج)",
       "file": "content/p4/models/امتحانات-الإدارات-رابع-ابتدائي-ترم-أول.pdf",
-      "size": 671149,
+      "size": 679662,
       "pages": 12,
       "added": "2026-12-11",
       "stream": null,
-      "week": null
+      "week": null,
+      "v": 2
     },
     {
       "id": "p5-models-adarat-1",
@@ -279,11 +280,12 @@ window.ELAMER_CONTENT = {
       "groupLabel": null,
       "title": "امتحانات الإدارات — خامس ابتدائي — ترم أول (6 نماذج)",
       "file": "content/p5/models/امتحانات-الإدارات-خامس-ابتدائي-ترم-أول.pdf",
-      "size": 732709,
+      "size": 740279,
       "pages": 14,
       "added": "2026-12-11",
       "stream": null,
-      "week": null
+      "week": null,
+      "v": 2
     },
     {
       "id": "p6-models-adarat-1",
@@ -293,12 +295,58 @@ window.ELAMER_CONTENT = {
       "groupLabel": null,
       "title": "امتحانات الإدارات — سادس ابتدائي — ترم أول (3 نماذج)",
       "file": "content/p6/models/امتحانات-الإدارات-سادس-ابتدائي-ترم-أول.pdf",
-      "size": 595014,
+      "size": 607257,
       "pages": 8,
       "added": "2026-12-11",
       "stream": null,
-      "week": null
+      "week": null,
+      "v": 2
     },
+    {
+      "id": "p1-models-adarat-1",
+      "grade": "p1",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "اختبارات الإدارات — الأول الإعدادي — ترم أول (3 نماذج)",
+      "file": "content/p1/models/اختبارات-الإدارات-اول-اعدادي-ترم-أول.pdf",
+      "size": 570164,
+      "pages": 8,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },
+    {
+      "id": "p2-models-adarat-1",
+      "grade": "p2",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "اختبارات الإدارات — الثاني الإعدادي — ترم أول (3 نماذج)",
+      "file": "content/p2/models/اختبارات-الإدارات-تانية-اعدادي-ترم-أول.pdf",
+      "size": 632919,
+      "pages": 8,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },
+    {
+      "id": "p3-models-adarat-1",
+      "grade": "p3",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "اختبارات الإدارات — الثالث الإعدادي — ترم أول (3 نماذج)",
+      "file": "content/p3/models/اختبارات-الإدارات-تالتة-اعدادي-ترم-أول.pdf",
+      "size": 541262,
+      "pages": 8,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },,
     {
       "id": "p3-notes-revision-memo",
       "grade": "p3",
