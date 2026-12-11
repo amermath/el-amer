@@ -1,5 +1,5 @@
 {
-  "version": 45,
+  "version": 46,
   "exams": [
     {
       "id": "p1-trial-01",
@@ -1507,6 +1507,24 @@
       "file": "exams/p2-u4-l2.json",
       "group": "p2-u4",
       "groupLabel": "الوحدة الرابعة: الإحصاء"
+    },
+    {
+      "id": "p3-u1-l1",
+      "grade": "p3",
+      "title": "امتحان درس: قوى القوى · تالتة إعدادي",
+      "count": 10,
+      "file": "exams/p3-u1-l1.json",
+      "group": "p3-u1",
+      "groupLabel": "الوحدة الأولى: الأعداد والعمليات عليها"
+    },
+    {
+      "id": "p3-u1-l2",
+      "grade": "p3",
+      "title": "امتحان درس: المعادلات الأسية · تالتة إعدادي",
+      "count": 10,
+      "file": "exams/p3-u1-l2.json",
+      "group": "p3-u1",
+      "groupLabel": "الوحدة الأولى: الأعداد والعمليات عليها"
     }
   ]
 }
