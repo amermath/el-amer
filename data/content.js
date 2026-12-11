@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.0',
+  version: '3.4.1',
   updated: '2026-12-11',
   grades: [
     {
@@ -1296,6 +1296,20 @@ window.ELAMER_CONTENT = {
       "file": "content/p3/summaries/تلخيصات-العامر-تالتة-إعدادي-جبر-ترم-أول.pdf",
       "size": 6608049,
       "pages": 53,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p3-summaries-2",
+      "grade": "p3",
+      "section": "summaries",
+      "group": null,
+      "groupLabel": null,
+      "title": "تلخيصات العامر تالتة إعدادي هندسة وإحصاء ترم أول",
+      "file": "content/p3/summaries/تلخيصات-العامر-تالتة-إعدادي-هندسة-ترم-أول.pdf",
+      "size": 4187802,
+      "pages": 55,
       "added": "2026-12-11",
       "stream": null,
       "week": null
