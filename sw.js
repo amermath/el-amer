@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v9';
+const CACHE = 'elamer-v10';
 const SHELL = [
   './',
   './index.html',
@@ -75,20 +75,25 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // App shell: cache first, then network
+  // App shell: serve from cache, but always refresh it in the background
+  // so a new content.js / app.js shows up on the next open without a version bump
   e.respondWith((async () => {
-    const hit = await caches.match(req);
-    if (hit) return hit;
-    try {
-      const res = await fetch(req);
-      if (res.ok && res.type === 'basic') (await caches.open(CACHE)).put(req, res.clone());
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req);
+    const network = fetch(req).then((res) => {
+      if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
       return res;
-    } catch (err) {
-      if (req.mode === 'navigate') {
-        const shell = await caches.match('./index.html');
-        if (shell) return shell;
-      }
-      return new Response('offline', { status: 503 });
+    }).catch(() => null);
+    if (hit) {
+      e.waitUntil(network.catch(() => {}));
+      return hit;
     }
+    const res = await network;
+    if (res) return res;
+    if (req.mode === 'navigate') {
+      const shell = await cache.match('./index.html');
+      if (shell) return shell;
+    }
+    return new Response('offline', { status: 503 });
   })());
 });
