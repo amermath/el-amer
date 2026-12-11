@@ -1,5 +1,5 @@
 {
-  "version": 37,
+  "version": 38,
   "exams": [
     {
       "id": "p1-trial-01",
@@ -1273,6 +1273,33 @@
       "file": "exams/p1-u2-l2.json",
       "group": "p1-u2",
       "groupLabel": "الوحدة الثانية: الجبر"
+    },
+    {
+      "id": "p1-u3-l1",
+      "grade": "p1",
+      "title": "امتحان درس: تنظيم البيانات · أولى إعدادي",
+      "count": 10,
+      "file": "exams/p1-u3-l1.json",
+      "group": "p1-u3",
+      "groupLabel": "الوحدة الثالثة: الإحصاء"
+    },
+    {
+      "id": "p1-u3-l2",
+      "grade": "p1",
+      "title": "امتحان درس: الوسط الحسابي · أولى إعدادي",
+      "count": 10,
+      "file": "exams/p1-u3-l2.json",
+      "group": "p1-u3",
+      "groupLabel": "الوحدة الثالثة: الإحصاء"
+    },
+    {
+      "id": "p1-u3-l3",
+      "grade": "p1",
+      "title": "امتحان درس: القطاعات الدائرية · أولى إعدادي",
+      "count": 10,
+      "file": "exams/p1-u3-l3.json",
+      "group": "p1-u3",
+      "groupLabel": "الوحدة الثالثة: الإحصاء"
     }
   ]
 }
