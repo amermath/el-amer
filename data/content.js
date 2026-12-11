@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.5',
+  version: '3.4.6',
   updated: '2026-12-11',
   grades: [
     {
@@ -258,6 +258,21 @@ window.ELAMER_CONTENT = {
       "week": null
     },
     {
+      "id": "p1-reviews-final-1",
+      "grade": "p1",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة نهائية — الأول الإعدادي — ترم أول",
+      "file": "content/p1/reviews/final-revision-p1-t1.pdf",
+      "size": 504130,
+      "pages": 6,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },
+    {
       "id": "p4-reviews-final-1",
       "grade": "p4",
       "section": "reviews",
@@ -355,12 +370,12 @@ window.ELAMER_CONTENT = {
       "groupLabel": null,
       "title": "اختبارات الإدارات — الأول الإعدادي — ترم أول (3 نماذج)",
       "file": "content/p1/models/اختبارات-الإدارات-اول-اعدادي-ترم-أول.pdf",
-      "size": 570164,
+      "size": 570165,
       "pages": 8,
       "added": "2026-12-11",
       "stream": null,
       "week": null,
-      "v": 1
+      "v": 2
     },
     {
       "id": "p2-models-adarat-1",
@@ -370,12 +385,12 @@ window.ELAMER_CONTENT = {
       "groupLabel": null,
       "title": "اختبارات الإدارات — الثاني الإعدادي — ترم أول (3 نماذج)",
       "file": "content/p2/models/اختبارات-الإدارات-تانية-اعدادي-ترم-أول.pdf",
-      "size": 632919,
+      "size": 630912,
       "pages": 8,
       "added": "2026-12-11",
       "stream": null,
       "week": null,
-      "v": 1
+      "v": 2
     },
     {
       "id": "p3-models-adarat-1",
