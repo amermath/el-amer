@@ -15,5 +15,33 @@
       if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data || {});
     } catch (e) {}
   };
-  window.addEventListener('appinstalled', function () { window.elamerTrack('تثبيت التطبيق'); });
+
+  /* حدث واحد لكل جهاز: عشان الرقم ميتعدّش مرتين */
+  function once(key) {
+    try {
+      if (localStorage.getItem(key)) return false;
+      localStorage.setItem(key, '1');
+      return true;
+    } catch (e) { return true; }
+  }
+
+  /* نستنى سكريبت التحليلات يجهز قبل ما نبعت الحدث */
+  function sendWhenReady(name, data, tries) {
+    tries = tries || 0;
+    if (window.umami && typeof window.umami.track === 'function') { window.elamerTrack(name, data); return; }
+    if (tries > 12) return;
+    setTimeout(function () { sendWhenReady(name, data, tries + 1); }, 500);
+  }
+
+  window.addEventListener('appinstalled', function () {
+    if (once('elamer.ev.installed')) sendWhenReady('تثبيت التطبيق');
+  });
+
+  /* التطبيق مفتوح كتطبيق مثبت (أندرويد أو آيفون) */
+  try {
+    var standalone = false;
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) standalone = true;
+    if (window.navigator.standalone === true) standalone = true;
+    if (standalone && once('elamer.ev.standalone')) sendWhenReady('فتح التطبيق المثبت');
+  } catch (e) {}
 })();
