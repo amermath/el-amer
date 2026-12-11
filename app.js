@@ -59,6 +59,11 @@
     share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>'
   };
 
+  /* ---------------- analytics (اختياري: بيشتغل بس لو السكربت اتحمّل) ---------------- */
+  function track(name, data) {
+    if (typeof window.elamerTrack === 'function') window.elamerTrack(name, data);
+  }
+
   /* ---------------- helpers ---------------- */
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function esc(s) {
@@ -503,6 +508,7 @@
     html += footer();
     app.innerHTML = html;
     document.title = g.name + ' · El amer';
+    track('فتح صف', { grade: g.id });
   }
 
   function renderSection(gradeId, sectionId) {
@@ -546,6 +552,7 @@
     html += footer();
     app.innerHTML = html;
     document.title = s.name + ' · ' + g.name + ' · El amer';
+    track('فتح قسم', { grade: g.id, section: s.id });
   }
 
   /* ---------------- search ---------------- */
@@ -643,6 +650,7 @@
       '</div>';
 
     V.doc = d; V.page = 1; V.total = 0; V.zoom = 1; V.pdf = null;
+    track('فتح مذكرة', { title: d.title, grade: d.grade, section: d.section });
     var saved = store.get('elamer.pages', {})[d.id];
     document.title = d.title + ' · El amer';
 
