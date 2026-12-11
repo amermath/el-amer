@@ -456,6 +456,36 @@
       '</div>';
   }
 
+  /* ---------------- QR cards for printing ---------------- */
+  function renderQr() {
+    var data = window.ELAMER_QR || {};
+    var order = ['p4', 'p5', 'p6', 'p1', 'p2', 'p3', 's1', 's2', 's3'];
+    var html = subbar('كروت QR', 'اطبعها وحطها على المذكرات', '#/');
+    html += '<div class="note note--tight">الكود بيفتح التطبيق على طول على صف معيّن. اطبع الصفحة دي والصق الكود على المذكرة المطبوعة أو على السبورة.</div>';
+    html += '<div class="qr__actions"><button class="btn btn--gold" id="qrPrint" type="button">اطبع الصفحة</button></div>';
+    html += '<div class="qrgrid">';
+    if (data.app) {
+      html += '<div class="qrcard qrcard--app">' +
+        '<div class="qrcard__qr">' + data.app.svg + '</div>' +
+        '<div class="qrcard__txt"><strong>' + esc(data.app.title) + '</strong>' +
+        '<small>امسح الكود يفتح التطبيق</small></div></div>';
+    }
+    order.forEach(function (gid) {
+      var it = data[gid];
+      if (!it) return;
+      html += '<div class="qrcard">' +
+        '<div class="qrcard__qr">' + it.svg + '</div>' +
+        '<div class="qrcard__txt"><strong>' + esc(it.title) + '</strong>' +
+        '<small>يفتح صفحة الصف</small></div></div>';
+    });
+    html += '</div>';
+    html += footer();
+    app.innerHTML = html;
+    document.title = 'كروت QR · El amer';
+    var btn = document.getElementById('qrPrint');
+    if (btn) btn.addEventListener('click', function () { window.print(); });
+  }
+
   function footer() {
     return '' +
       '<div class="foot">' +
@@ -464,6 +494,7 @@
         '<div class="foot__row">' +
           '<a class="btn" href="https://wa.me/201100245303" target="_blank" rel="noopener">كلّم مستر عامر</a>' +
           '<button class="btn" id="shareBtn" type="button">شارك التطبيق</button>' +
+          '<a class="btn" href="#/qr">كروت QR للطبع</a>' +
         '</div>' +
       '</div>';
   }
@@ -1017,6 +1048,7 @@
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
     var m;
+    if (h === '/qr') { renderQr(); return; }
     if ((m = h.match(/^\/x\/([\w-]+)$/))) { startExam(m[1]); return; }
     if ((m = h.match(/^\/d\/([\w-]+)$/))) { openDropDoc(m[1]); return; }
     if ((m = h.match(/^\/v\/([\w-]+)$/))) { openViewer(m[1]); return; }
