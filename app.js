@@ -218,7 +218,22 @@
   function startExam(id) {
     var meta = null;
     for (var i = 0; i < EXAMS.list.length; i++) if (EXAMS.list[i].id === id) { meta = EXAMS.list[i]; break; }
-    if (!meta) { location.hash = '#/'; return; }
+    if (!meta) {
+      /* لينك مباشر لامتحان قبل ما القايمة توصل: نستنى التحميل بدل ما نرجع للرئيسية */
+      if (!EXAMS.ready) {
+        app.innerHTML = '<div class="empty" style="margin-top:24px"><div class="empty__icon">' + ICONS.folder + '</div><strong>بيحمّل الامتحان…</strong></div>';
+        EXAMS.loadIndex(true);
+        var tries = 0;
+        var timer = setInterval(function () {
+          tries++;
+          if (EXAMS.ready) { clearInterval(timer); startExam(id); }
+          else if (tries > 40) { clearInterval(timer); location.hash = '#/'; }
+        }, 250);
+        return;
+      }
+      location.hash = '#/';
+      return;
+    }
     app.innerHTML = '<div class="empty" style="margin-top:24px"><div class="empty__icon">' + ICONS.folder + '</div><strong>بيحمّل الامتحان…</strong></div>';
     fetch(meta.file + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
