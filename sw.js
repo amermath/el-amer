@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v2';
+const CACHE = 'elamer-v3';
 const SHELL = [
   './',
   './index.html',
@@ -12,7 +12,9 @@ const SHELL = [
   './fonts/cairo-arabic.woff2',
   './fonts/cairo-latin.woff2',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon-180.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -51,6 +53,22 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       } catch (err) {
+        return new Response('offline', { status: 503 });
+      }
+    })());
+    return;
+  }
+
+  // drop folder: network first so any new upload shows up straight away
+  if (url.pathname.includes('/drop/')) {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
+        return res;
+      } catch (err) {
+        const hit = await caches.match(req);
+        if (hit) return hit;
         return new Response('offline', { status: 503 });
       }
     })());

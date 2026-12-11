@@ -80,12 +80,84 @@
 
   var app = document.getElementById('app');
 
+  /* ---------------- drop folder (ملفات مستر عامر اللي بيرفعها بنفسه) ---------------- */
+  var DROP = { repo: 'amermath/el-amer', key: 'elamer.drop.v1', items: [], at: 0, busy: false };
+
+  function dropTitle(n) {
+    return String(n).replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function dropIsPdf(n) { return /\.pdf$/i.test(n); }
+
+  DROP.load = function () {
+    var saved = store.get(DROP.key, null);
+    if (saved && saved.items && saved.items.length) {
+      DROP.items = saved.items.filter(function (it) { return it && it.name && it.url; });
+      DROP.at = saved.at || 0;
+    }
+  };
+
+  DROP.paint = function () {
+    var box = document.getElementById('dropBox');
+    if (!box) return;
+    if (!DROP.items.length) {
+      box.innerHTML = '<div class="note note--tight">قسم «اللي أنا ضافه» لسه فاضي · أي ملف يتحط في فولدر <b>drop</b> في الريبو بيظهر هنا لوحده.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="grouphead">اللي أنا ضافه · ' + ar(DROP.items.length) + '</div><div class="list">' +
+      DROP.items.map(function (it) {
+        var pdf = dropIsPdf(it.name);
+        var meta = [];
+        if (it.size) meta.push(fmtSize(it.size));
+        meta.push(pdf ? 'يتفتح جوه التطبيق' : 'ملف');
+        return '<a class="doc" href="' + esc(pdf ? '#/d/' + it.id : it.url) + '"' +
+          (pdf ? '' : ' target="_blank" rel="noopener"') + '>' +
+          '<span class="doc__icon">' + (pdf ? 'PDF' : esc(String(it.name.split('.').pop() || 'ملف').toUpperCase().slice(0, 4))) + '</span>' +
+          '<span class="doc__text"><strong>' + esc(dropTitle(it.name)) + '</strong>' +
+          '<small>' + esc(meta.join(' · ')) + '</small></span>' +
+          (pdf ? '<span class="chev">' + ICONS.chev + '</span>' : '<span class="pill">فتح</span>') +
+          '</a>';
+      }).join('') + '</div>';
+  };
+
+  DROP.refresh = function (force) {
+    if (DROP.busy) return;
+    if (!force && DROP.at && Date.now() - DROP.at < 60000) return;
+    DROP.busy = true;
+    var url = 'https://api.github.com/repos/' + DROP.repo + '/contents/drop?ref=main&t=' + Date.now();
+    fetch(url, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list)) throw new Error('bad payload');
+        var items = list.filter(function (e) {
+          return e && e.type === 'file' && !/^readme\.md$/i.test(e.name) && !/^\./.test(e.name);
+        }).map(function (e) {
+          return {
+            id: String(e.sha || e.name).replace(/[^\w-]/g, '').slice(0, 12) || ('x' + e.name.length),
+            name: e.name,
+            size: e.size || 0,
+            url: './drop/' + encodeURIComponent(e.name)
+          };
+        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
+        DROP.items = items;
+        DROP.at = Date.now();
+        store.set(DROP.key, { at: DROP.at, items: items });
+        DROP.paint();
+      })
+      .catch(function () {
+        var box = document.getElementById('dropBox');
+        if (box && !DROP.items.length) {
+          box.innerHTML = '<div class="note note--tight">مش قادر يجيب قايمة «اللي أنا ضافه» دلوقتي · هنجرب تاني أول ما تفتح التطبيق.</div>';
+        }
+      })
+      .then(function () { DROP.busy = false; });
+  };
+
   /* ---------------- chrome ---------------- */
   function topbar() {
     return '' +
       '<header class="topbar">' +
         '<div class="topbar__brand">' +
-          '<span class="mark">م</span>' +
+          '<img class="mark" src="icons/icon-192.png" alt="" width="38" height="38">' +
           '<span class="topbar__name"><strong>El amer</strong><small>سلسلة العامر · رياضيات</small></span>' +
         '</div>' +
         '<button class="install-btn" id="installBtn" type="button" hidden>تثبيت</button>' +
@@ -134,6 +206,7 @@
       '<button class="search__clear" id="qClear" type="button" hidden>✕</button></div></div>';
 
     html += '<div id="searchResults"></div>';
+    html += '<div id="dropBox"></div>';
 
     if (recents.length) {
       html += '<div class="grouphead" id="recentHead">آخر اللي فتحته</div><div class="list" id="recentList">';
@@ -164,6 +237,8 @@
     app.innerHTML = html;
     document.title = 'El amer · سلسلة العامر';
     wireHome();
+    DROP.paint();
+    DROP.refresh();
   }
 
   function sectionsFor(g) {
@@ -314,7 +389,7 @@
       '</div>';
     document.getElementById('vBack').addEventListener('click', function () {
       closeViewer();
-      location.hash = '#/g/' + d.grade + '/' + d.section;
+      location.hash = d.grade === 'drop' ? '#/' : '#/g/' + d.grade + '/' + d.section;
     });
     document.title = d.title + ' · El amer';
   }
@@ -351,7 +426,7 @@
 
     document.getElementById('vBack').addEventListener('click', function () {
       closeViewer();
-      location.hash = '#/g/' + d.grade + '/' + d.section;
+      location.hash = d.grade === 'drop' ? '#/' : '#/g/' + d.grade + '/' + d.section;
     });
     document.getElementById('vPrev').addEventListener('click', function () { goPage(-1); });
     document.getElementById('vNext').addEventListener('click', function () { goPage(1); });
@@ -493,11 +568,29 @@
     });
   }
 
+  /* ---------------- drop viewer ---------------- */
+  function openDropDoc(id) {
+    var it = null;
+    for (var i = 0; i < DROP.items.length; i++) {
+      if (DROP.items[i].id === id) { it = DROP.items[i]; break; }
+    }
+    if (!it) { location.hash = '#/'; return; }
+    var doc = {
+      id: 'drop-' + it.id, title: dropTitle(it.name), file: it.url,
+      size: it.size, grade: 'drop', section: 'drop'
+    };
+    gradeById.drop = { id: 'drop', name: 'اللي أنا ضافه' };
+    sectionById.drop = { id: 'drop', name: 'من فولدر drop', short: 'drop' };
+    docById[doc.id] = doc;
+    openViewer(doc.id);
+  }
+
   /* ---------------- router ---------------- */
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
     var m;
+    if ((m = h.match(/^\/d\/([\w-]+)$/))) { openDropDoc(m[1]); return; }
     if ((m = h.match(/^\/v\/([\w-]+)$/))) { openViewer(m[1]); return; }
     if ((m = h.match(/^\/g\/([\w-]+)\/([\w-]+)$/))) { renderSection(m[1], m[2]); return; }
     if ((m = h.match(/^\/g\/([\w-]+)$/))) { renderGrade(m[1]); return; }
@@ -611,6 +704,7 @@
   renderSection = function (a, b) { origRenderSection(a, b); bindChrome(); };
 
   window.addEventListener('hashchange', route);
+  DROP.load();
   route();
   onlineState();
 })();
