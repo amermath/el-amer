@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.4',
+  version: '3.4.5',
   updated: '2026-12-11',
   grades: [
     {
@@ -264,7 +264,7 @@ window.ELAMER_CONTENT = {
       "group": null,
       "groupLabel": null,
       "title": "مراجعة نهائية — رابع ابتدائي — ترم أول",
-      "file": "content/p4/reviews/مراجعة-نهائية-رابع-ابتدائي-ترم-أول.pdf",
+      "file": "content/p4/reviews/final-revision-p4-t1.pdf",
       "size": 415708,
       "pages": 6,
       "added": "2026-12-11",
@@ -391,7 +391,22 @@ window.ELAMER_CONTENT = {
       "stream": null,
       "week": null,
       "v": 1
-    },,
+    },
+    {
+      "id": "p3-models-geometry-1",
+      "grade": "p3",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "اختبارات الإدارات — هندسة — الثالث الإعدادي — ترم أول",
+      "file": "content/p3/models/adarat-geometry-p3-t1.pdf",
+      "size": 695815,
+      "pages": 14,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },,,
     {
       "id": "p3-notes-revision-memo",
       "grade": "p3",
