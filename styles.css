@@ -373,3 +373,30 @@ h1,h2,h3,p{margin:0}
 .rev__ex{margin:8px 0 0;font-size:12px;font-weight:600;color:#4A5268;line-height:1.8;background:#FAF8F1;border-radius:10px;padding:8px 10px}
 .result__acts{margin:18px 16px 0;display:flex;flex-direction:column;gap:10px}
 .result__acts .btn{margin-top:0}
+
+/* ---------- سلسلة العامر: هوية الاختبارات التفاعلية (نفس المذكرات) ---------- */
+@font-face{font-family:'Kufi Ar';src:url('fonts/kufi-reg.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:'Kufi Ar';src:url('fonts/kufi-bold.woff') format('woff');font-weight:700 900;font-display:swap}
+@font-face{font-family:'Sans Ar';src:url('fonts/sans-reg.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:'Sans Ar';src:url('fonts/sans-bold.woff') format('woff');font-weight:700 900;font-display:swap}
+
+.examintro h2,.ring b,.exam .qtext,.subbar__text strong{font-family:'Kufi Ar','Cairo',sans-serif}
+.exam .qtext,.opt__t,.qfeed,.rev,.examintro p{font-family:'Sans Ar','Cairo',sans-serif}
+
+/* نص السؤال أحمر زي المذكرة */
+.qtext{color:#c0392b}
+/* سبب الحل / القاعدة أخضر */
+.qfeed p,.qfeed span{color:#1b7a3e}
+.qfeed--ok{background:#EAF6EE;border-color:#BFE0C9}
+.qfeed--ok strong{color:#1b7a3e}
+.qfeed--bad{background:#FBEAEA;border-color:#EFC7C4}
+.qfeed--bad strong{color:#c0392b}
+.opt--ok{background:#EAF6EE;border-color:#1b7a3e}
+.opt--ok .opt__k{background:#1b7a3e}
+.opt--bad{background:#FBEAEA;border-color:#c0392b}
+.opt--bad .opt__k{background:#c0392b}
+.rev--ok{border-right-color:#1b7a3e}
+.rev--bad{border-right-color:#c0392b}
+.examintro__badge{background:#14213d;color:#c9a227}
+.exam__track i{background:#c9a227}
+.ring b{color:#14213d}

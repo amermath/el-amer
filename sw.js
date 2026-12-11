@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v15';
+const CACHE = 'elamer-v16';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,10 @@ const SHELL = [
   './vendor/pdf.worker.min.js',
   './fonts/cairo-arabic.woff2',
   './fonts/cairo-latin.woff2',
+  './fonts/kufi-reg.woff',
+  './fonts/kufi-bold.woff',
+  './fonts/sans-reg.woff',
+  './fonts/sans-bold.woff',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

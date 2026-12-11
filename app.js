@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.ELAMER_CONTENT || { grades: [], docs: [] };
-  var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  var AR = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
   var SECTIONS = [
     { id: 'notes', name: 'مذكرات مستر عامر', short: 'مذكرات', tone: 'gold', icon: 'note',
@@ -65,7 +65,7 @@
   }
 
   /* ---------------- helpers ---------------- */
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function ar(n) { return String(n); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -74,7 +74,7 @@
   function fmtSize(b) {
     if (!b) return '';
     if (b < 1024 * 1024) return ar(Math.max(1, Math.round(b / 1024))) + ' ك.ب';
-    return ar((b / (1024 * 1024)).toFixed(1)).replace('.', '٫') + ' م.ب';
+    return ar((b / (1024 * 1024)).toFixed(1)).replace('.', '.') + ' م.ب';
   }
 
   var gradeById = {}, sectionById = {}, docById = {}, docsByGrade = {};
@@ -350,7 +350,7 @@
     var html = subbar(ex.title, 'النتيجة', '#/g/' + ex.grade + '/exams');
     html += '<div class="result">' +
       '<div class="ring"><b>' + ar(score) + '</b><span>من ' + ar(n) + '</span></div>' +
-      '<p class="result__pct">' + ar(pct) + '٪</p>' +
+      '<p class="result__pct">' + ar(pct) + '%</p>' +
       '<p class="result__msg">' + esc(msg) + '</p>' +
       '</div>';
     html += '<div class="grouphead">مراجعة الإجابات</div><div class="review">';
@@ -655,7 +655,7 @@
         '</div>' +
         '<div class="viewer__bottom">' +
           '<button class="nav-btn" id="vPrev" type="button">السابق</button>' +
-          '<div class="pager"><span>صفحة</span><input id="vPage" inputmode="numeric" value="1"><span id="vTotal">من ١</span></div>' +
+          '<div class="pager"><span>صفحة</span><input id="vPage" inputmode="numeric" value="1"><span id="vTotal">من 1</span></div>' +
           '<button class="nav-btn" id="vNext" type="button">التالي</button>' +
           '<div class="zoom"><button id="vZoomOut" type="button" aria-label="تصغير">−</button><button id="vZoomIn" type="button" aria-label="تكبير">+</button></div>' +
         '</div>' +
@@ -676,7 +676,7 @@
     document.getElementById('vZoomOut').addEventListener('click', function () { setZoom(-0.25); });
     var pi = document.getElementById('vPage');
     pi.addEventListener('change', function () {
-      var n = parseInt(String(pi.value).replace(/[٠-٩]/g, function (c) { return AR.indexOf(c); }), 10);
+      var n = parseInt(String(pi.value).replace(/[0-9]/g, function (c) { return AR.indexOf(c); }), 10);
       if (n >= 1 && n <= V.total) { V.page = n; draw(); }
       else { pi.value = V.page; }
     });
@@ -710,7 +710,7 @@
     loadLib(function (err) {
       if (err) { fail('مش قادر يفتح العارض على الجهاز ده'); return; }
       /* الملفات الكبيرة: نجيب أول صفحة بس ونكمل باقي الصفحات وقت الحاجة
-         (النت على الموبايل بيبقى بطيء، والملف ٦٠ ميجا كان بيخلي الشاشة فاضية دقايق) */
+         (النت على الموبايل بيبقى بطيء، والملف 60 ميجا كان بيخلي الشاشة فاضية دقايق) */
       var bigOnline = (d.size || 0) > 15 * 1024 * 1024 && navigator.onLine !== false;
       var task = bigOnline
         ? V.lib.getDocument({ url: d.file, disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 })
@@ -720,7 +720,7 @@
         var spin = document.getElementById('vSpin');
         if (!spin || spin.hidden || !p || !p.total) return;
         var txt = spin.querySelector('span');
-        if (txt) txt.textContent = 'بيحمّل الملف… ' + ar(Math.min(100, Math.round(p.loaded / p.total * 100))) + '٪';
+        if (txt) txt.textContent = 'بيحمّل الملف… ' + ar(Math.min(100, Math.round(p.loaded / p.total * 100))) + '%';
       };
       task.promise.then(function (pdf) {
         V.pdf = pdf; V.total = pdf.numPages;
