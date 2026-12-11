@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v18';
+const CACHE = 'elamer-v19';
 const SHELL = [
   './',
   './index.html',
@@ -47,20 +47,14 @@ self.addEventListener('fetch', (e) => {
      عشان الملفات الكبيرة تفتح من أول صفحة من غير ما تتحمّل كلها */
   if (req.headers.get('range')) return;
 
-  // PDFs: cache first so opened files keep working offline
+  // PDFs: من الشبكة على طول، ولو مفيش نت نخدم من الكاش المحفوظ
   if (url.pathname.includes('/content/')) {
     e.respondWith((async () => {
-      const hit = await caches.match(req);
-      if (hit) return hit;
       try {
-        const res = await fetch(req);
-        const len = Number(res.headers.get('content-length') || 0);
-        // keep phones light: cache opened PDFs only when under 20 MB
-        if (res.ok && len > 0 && len < 20 * 1024 * 1024) {
-          (await caches.open(CACHE)).put(req, res.clone());
-        }
-        return res;
+        return await fetch(req);
       } catch (err) {
+        const hit = await caches.match(req);
+        if (hit) return hit;
         return new Response('offline', { status: 503 });
       }
     })());

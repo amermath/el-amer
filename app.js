@@ -68,6 +68,70 @@
   function ar(n) { return String(n); }
 
   /* الأرقام والتعبيرات الرياضية لازم تتقري من الشمال لليمين جوه النص العربي */
+  /* ---------------- أوفلاين: تخزين الملفات اللي الطالب بيحمّلها ---------------- */
+  var OFF = { cache: 'elamer-files', busy: false };
+
+  function fileUrl(d) { return new URL(d.file, location.href).href; }
+
+  function offCache() { return caches.open(OFF.cache); }
+
+  function isSaved(d) {
+    if (!('caches' in window)) return Promise.resolve(false);
+    return offCache().then(function (c) { return c.match(fileUrl(d)); }).then(function (r) { return !!r; })
+      .catch(function () { return false; });
+  }
+
+  function saveForOffline(d, onProgress) {
+    var url = fileUrl(d);
+    return offCache().then(function (cache) {
+      return fetch(url, { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('http ' + res.status);
+        var total = Number(res.headers.get('content-length') || d.size || 0);
+        if (!res.body || !res.body.getReader) {
+          return res.clone().blob().then(function (b) { return cache.put(url, new Response(b)); });
+        }
+        var reader = res.body.getReader();
+        var chunks = [];
+        var got = 0;
+        function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) return;
+            chunks.push(r.value);
+            got += r.value.length;
+            if (onProgress && total) onProgress(Math.min(100, Math.round(got / total * 100)));
+            return pump();
+          });
+        }
+        return pump().then(function () {
+          var blob = new Blob(chunks, { type: 'application/pdf' });
+          return cache.put(url, new Response(blob, { headers: { 'content-type': 'application/pdf' } }));
+        });
+      });
+    });
+  }
+
+  function dropSaved(d) {
+    return offCache().then(function (c) { return c.delete(fileUrl(d)); });
+  }
+
+  function fmtSize2(n) { return fmtSize(n); }
+
+  /* بانر بسيط لما النت يقطع */
+  function netBanner() {
+    var el = document.getElementById('netBanner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'netBanner';
+      el.className = 'netbanner';
+      el.textContent = 'مفيش نت دلوقتي — بتشتغل من النسخة المحفوظة على تليفونك';
+      document.body.appendChild(el);
+    }
+    function paint() { el.hidden = navigator.onLine !== false; }
+    paint();
+    window.addEventListener('online', paint);
+    window.addEventListener('offline', paint);
+  }
+
   function mth(str) {
     var t = esc(str);
     return t.replace(/[0-9A-Za-z(&\u221a\u2b1c][0-9A-Za-z\s,.:\/\u00d7\u00f7+=\u221a\u00b0()\[\]{}\-\u2212|<>\u2264\u2265\u00b2\u00b3\u2b1c&;]*/g, function (m) {
@@ -660,6 +724,10 @@
           '<a id="vOpen" href="' + esc(d.src || d.file) + '" target="_blank" rel="noopener" aria-label="فتح الملف الأصلي">' + ICONS.open + '</a>' +
         '</div>' +
         '<div class="viewer__progress"><i id="vProg"></i></div>' +
+        '<div class="vbar" id="vBar"><span class="vbar__state" id="vState">بيتأكد من النسخة المحفوظة…</span>' +
+          '<button class="vbar__btn" id="vSave" type="button" hidden>حمّل للاستخدام من غير نت</button>' +
+          '<button class="vbar__btn vbar__btn--off" id="vDrop" type="button" hidden>امسح المحفوظ</button>' +
+        '</div>' +
         '<div class="viewer__stage" id="vStage">' +
           '<canvas id="vCanvas"></canvas>' +
           '<div class="spinner" id="vSpin"><i></i><span>بيفتح الملف…' + (d.size ? ' ' + fmtSize(d.size) : '') + '</span></div>' +
@@ -718,14 +786,58 @@
       spin.appendChild(a);
     }, 7000);
 
+    function updateBar(saved) {
+      var st = document.getElementById('vState');
+      var save = document.getElementById('vSave');
+      var drop = document.getElementById('vDrop');
+      if (!st || !save || !drop) return;
+      if (saved) {
+        st.textContent = 'محفوظ للأوفلاين على تليفونك';
+        st.className = 'vbar__state vbar__state--ok';
+        save.hidden = true;
+        drop.hidden = false;
+      } else {
+        st.textContent = d.size ? ('مش محفوظ · ' + fmtSize(d.size)) : 'مش محفوظ للأوفلاين';
+        st.className = 'vbar__state';
+        save.hidden = false;
+        drop.hidden = true;
+      }
+    }
+
+    V.ready = isSaved(d).then(function (saved) { V.saved = saved; updateBar(saved); });
+
+    document.getElementById('vSave').addEventListener('click', function () {
+      var btn = this;
+      if (OFF.busy) return;
+      OFF.busy = true;
+      btn.disabled = true;
+      btn.textContent = 'بيحمّل… 0%';
+      saveForOffline(d, function (p) { btn.textContent = 'بيحمّل… ' + p + '%'; })
+        .then(function () { OFF.busy = false; btn.disabled = false; V.saved = true; updateBar(true); toast('الملف اتخزن — هيفتح من غير نت'); })
+        .catch(function () { OFF.busy = false; btn.disabled = false; btn.textContent = 'حمّل للاستخدام من غير نت'; toast('التحميل ما كملش، جرّب تاني'); });
+    });
+
+    document.getElementById('vDrop').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      dropSaved(d).then(function () { btn.disabled = false; V.saved = false; updateBar(false); toast('اتمسح المحفوظ'); });
+    });
+
     loadLib(function (err) {
       if (err) { fail('مش قادر يفتح العارض على الجهاز ده'); return; }
       /* الملفات الكبيرة: نجيب أول صفحة بس ونكمل باقي الصفحات وقت الحاجة
          (النت على الموبايل بيبقى بطيء، والملف 60 ميجا كان بيخلي الشاشة فاضية دقايق) */
+      V.ready.then(function () {
       var bigOnline = (d.size || 0) > 15 * 1024 * 1024 && navigator.onLine !== false;
-      var task = bigOnline
-        ? V.lib.getDocument({ url: d.file, disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 })
-        : V.lib.getDocument({ url: d.file, disableAutoFetch: false });
+      var task;
+      if (V.saved) {
+        /* الملف محفوظ: نقراه من الكاش على طول، وده اللي بيخليه يفتح من غير نت */
+        task = V.lib.getDocument({ url: fileUrl(d) });
+      } else if (bigOnline) {
+        task = V.lib.getDocument({ url: d.file, disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 });
+      } else {
+        task = V.lib.getDocument({ url: d.file, disableAutoFetch: false });
+      }
       V.task = task;
       task.onProgress = function (p) {
         var spin = document.getElementById('vSpin');
@@ -735,10 +847,15 @@
       };
       task.promise.then(function (pdf) {
         V.pdf = pdf; V.total = pdf.numPages;
+        /* الملفات الصغيرة بتتحفظ لوحدها أول ما تفتح (من غير ما نزعّج الطالب) */
+        if (!V.saved && (d.size || 0) > 0 && d.size <= 20 * 1024 * 1024 && navigator.onLine !== false) {
+          saveForOffline(d).then(function () { V.saved = true; updateBar(true); }).catch(function () {});
+        }
         document.getElementById('vTotal').textContent = 'من ' + ar(V.total);
         V.page = Math.min(Math.max(1, saved || 1), V.total);
         draw();
       }).catch(function () { fail('الملف مش موجود أو حصلت مشكلة في تحميله'); });
+      });
     });
 
     function fail(msg) {
@@ -900,6 +1017,7 @@
   }
 
   function bindChrome() {
+    netBanner();
     var installBtn = document.getElementById('installBtn');
     if (installBtn) {
       if (deferredPrompt || /iPad|iPhone|iPod/.test(navigator.userAgent)) installBtn.hidden = false;
