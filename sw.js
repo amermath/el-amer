@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v14';
+const CACHE = 'elamer-v15';
 const SHELL = [
   './',
   './index.html',
@@ -39,6 +39,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  /* طلبات الأجزاء (Range) بتاعة عارض الـPDF: نسيبها للشبكة على طول
+     عشان الملفات الكبيرة تفتح من أول صفحة من غير ما تتحمّل كلها */
+  if (req.headers.get('range')) return;
 
   // PDFs: cache first so opened files keep working offline
   if (url.pathname.includes('/content/')) {
@@ -76,8 +79,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // App shell: serve from cache, but always refresh it in the background
-  // so a new content.js / app.js shows up on the next open without a version bump
+  // App shell: network first (بسرعة)، ولو النت بطيء أو مقطوع نخدم من الكاش.
+  // كده محدش يفضل شغّال على نسخة قديمة من app.js/content.js ويعيش يقول الأيقونات مش بتفتح
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req);
@@ -86,6 +89,11 @@ self.addEventListener('fetch', (e) => {
       return res;
     }).catch(() => null);
     if (hit) {
+      const race = await Promise.race([
+        network,
+        new Promise((r) => setTimeout(() => r(null), 2500))
+      ]);
+      if (race) return race;
       e.waitUntil(network.catch(() => {}));
       return hit;
     }

@@ -694,9 +694,28 @@
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) goPage(dx < 0 ? 1 : -1);
     }, { passive: true });
 
+    setTimeout(function () {
+      var spin = document.getElementById('vSpin');
+      if (!spin || spin.hidden) return;
+      if (spin.querySelector('.viewer__alt')) return;
+      var a = document.createElement('a');
+      a.className = 'viewer__alt';
+      a.href = d.file;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'الملف كبير؟ افتحه في تاب جديد';
+      spin.appendChild(a);
+    }, 7000);
+
     loadLib(function (err) {
       if (err) { fail('مش قادر يفتح العارض على الجهاز ده'); return; }
-      var task = V.lib.getDocument({ url: d.file, disableAutoFetch: false });
+      /* الملفات الكبيرة: نجيب أول صفحة بس ونكمل باقي الصفحات وقت الحاجة
+         (النت على الموبايل بيبقى بطيء، والملف ٦٠ ميجا كان بيخلي الشاشة فاضية دقايق) */
+      var bigOnline = (d.size || 0) > 15 * 1024 * 1024 && navigator.onLine !== false;
+      var task = bigOnline
+        ? V.lib.getDocument({ url: d.file, disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 })
+        : V.lib.getDocument({ url: d.file, disableAutoFetch: false });
+      V.task = task;
       task.onProgress = function (p) {
         var spin = document.getElementById('vSpin');
         if (!spin || spin.hidden || !p || !p.total) return;
