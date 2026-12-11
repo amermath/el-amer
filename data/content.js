@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.8',
+  version: '3.4.9',
   updated: '2026-12-11',
   grades: [
     {
@@ -280,12 +280,12 @@ window.ELAMER_CONTENT = {
       "groupLabel": null,
       "title": "شرح العامر — خامس ابتدائي — ترم أول",
       "file": "content/p5/sharh/sharh-p5-t1.pdf",
-      "size": 4189966,
+      "size": 4229593,
       "pages": 127,
       "added": "2026-12-11",
       "stream": null,
       "week": null,
-      "v": 1
+      "v": 2
     },
     {
       "id": "p4-sharh-1",
