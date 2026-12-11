@@ -39,7 +39,6 @@
     sharh: 'شرح الصف ده لسه ما نزلش. أول ما مستر عامر يرفعه هيتحط هنا على طول.',
     questions: 'مذكرات أسئلة الصف ده لسه ما نزلتش. أول ما مستر عامر يرفعها هتظهر هنا.',
     summaries: 'تلخيصات الصف ده لسه ما نزلتش. أول ما مستر عامر يرفعها هتظهر هنا لكل الدروس.',
-    notes: 'مذكرات مستر عامر للصف ده لسه ما اترفعتش. أول ما الملفات تتضاف هتظهر هنا أوتوماتيك لكل الطلاب.',
     ministry: 'كتب الوزارة للصف ده لسه ما اتحمّلتش. هتظهر هنا أوتوماتيك أول ما تتضاف.',
     assessments: 'كتب التقييمات للصف ده لسه ما اتحمّلتش. هتظهر هنا أوتوماتيك أول ما تتضاف.',
     baccalaureate: 'كتب البكالوريا لسه ما اتحمّلتش.'
@@ -524,7 +523,7 @@
     var html = topbar();
     html += '<div class="hero">' +
       '<h1>مكتبة الرياضيات كاملة</h1>' +
-      '<p>مذكرات مستر عامر، كتب الوزارة، وكتب التقييمات، كلها في مكان واحد.</p>' +
+      '<p>شرح مستر عامر، كتب الوزارة، وكتب التقييمات، كلها في مكان واحد.</p>' +
       '<div class="stats">' +
         '<div class="stat"><b>' + ar(D.grades.length) + '</b><span>صفوف</span></div>' +
         '<div class="stat"><b>' + ar(totalDocs) + '</b><span>ملف</span></div>' +
@@ -533,7 +532,7 @@
     '</div>';
 
     html += '<div class="searchwrap"><div class="search">' + ICONS.search +
-      '<input id="q" type="search" placeholder="دوّر على مذكرة أو كتاب…" autocomplete="off" enterkeyhint="search">' +
+      '<input id="q" type="search" placeholder="دوّر على شرح أو كتاب…" autocomplete="off" enterkeyhint="search">' +
       '<button class="search__clear" id="qClear" type="button" hidden>✕</button></div></div>';
 
     html += '<div id="searchResults"></div>';
