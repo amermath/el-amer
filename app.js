@@ -193,7 +193,7 @@
         EXAMS.ready = true;
         store.set(EXAMS.key, { at: EXAMS.at, list: EXAMS.list });
         EXAMS.busy = false;
-        if (/\/exams$/.test(location.hash)) route();
+        if (/\/exams$/.test(location.hash) || /^#\/g\/[^/]+$/.test(location.hash)) route();
       })
       .catch(function () { EXAMS.busy = false; EXAMS.ready = true; });
   };
@@ -495,12 +495,24 @@
     var html = subbar(g.name, 'اختار القسم', '#/');
     if (g.note) html += '<div class="note note--tight">' + esc(g.note) + '</div>';
     html += '<div class="list" style="padding-top:' + (g.note ? '10px' : '14px') + '">';
+    EXAMS.loadIndex();
     sectionsFor(g).forEach(function (s) {
       var n = docsIn(g.id, s.id).length;
+      var examNote = '';
+      if (s.id === 'exams' && EXAMS.ready) {
+        var mineEx = EXAMS.list.filter(function (x) { return x.grade === g.id; });
+        if (mineEx.length) {
+          var qs = 0;
+          mineEx.forEach(function (x) { qs += (+x.count || 0); });
+          examNote = mineEx.length === 1
+            ? 'امتحان واحد · ' + ar(qs) + ' سؤال'
+            : ar(mineEx.length) + ' امتحانات · ' + ar(qs) + ' سؤال';
+        }
+      }
       html += '<a class="sec sec--' + s.tone + '" href="#/g/' + g.id + '/' + s.id + '">' +
         '<span class="sec__icon">' + ICONS[s.icon] + '</span>' +
         '<span class="sec__text"><strong>' + esc(s.name) + '</strong>' +
-        '<small>' + esc(s.hint) + ' · ' + (n ? ar(n) + ' ملف' : 'لسه فاضي') + '</small></span>' +
+        '<small>' + esc(s.hint) + ' · ' + (examNote || (n ? ar(n) + ' ملف' : 'لسه فاضي')) + '</small></span>' +
         '<span class="chev">' + ICONS.chev + '</span></a>';
     });
     html += '</div>';
