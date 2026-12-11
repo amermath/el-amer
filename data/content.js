@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.4.3',
+  version: '3.4.4',
   updated: '2026-12-11',
   grades: [
     {
@@ -256,6 +256,51 @@ window.ELAMER_CONTENT = {
       "added": "2026-12-11",
       "stream": null,
       "week": null
+    },
+    {
+      "id": "p4-reviews-final-1",
+      "grade": "p4",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة نهائية — رابع ابتدائي — ترم أول",
+      "file": "content/p4/reviews/مراجعة-نهائية-رابع-ابتدائي-ترم-أول.pdf",
+      "size": 415708,
+      "pages": 6,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },
+    {
+      "id": "p5-reviews-final-1",
+      "grade": "p5",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة نهائية — خامس ابتدائي — ترم أول",
+      "file": "content/p5/reviews/مراجعة-نهائية-خامس-ابتدائي-ترم-أول.pdf",
+      "size": 438112,
+      "pages": 6,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
+    },
+    {
+      "id": "p6-reviews-final-1",
+      "grade": "p6",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة نهائية — سادس ابتدائي — ترم أول",
+      "file": "content/p6/reviews/مراجعة-نهائية-سادس-ابتدائي-ترم-أول.pdf",
+      "size": 424992,
+      "pages": 6,
+      "added": "2026-12-11",
+      "stream": null,
+      "week": null,
+      "v": 1
     },
     {
       "id": "p4-models-adarat-1",
