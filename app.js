@@ -528,7 +528,7 @@
       '<div class="stats">' +
         '<div class="stat"><b>' + ar(D.grades.length) + '</b><span>صفوف</span></div>' +
         '<div class="stat"><b>' + ar(totalDocs) + '</b><span>ملف</span></div>' +
-        '<div class="stat"><b>' + ar(localDocs) + '</b><span>مذكرات</span></div>' +
+        '<div class="stat"><b>' + ar(localDocs) + '</b><span>شرح</span></div>' +
       '</div>' +
     '</div>';
 
