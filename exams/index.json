@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 8,
   "exams": [
     {
       "id": "p1-trial-01",
@@ -166,6 +166,51 @@
       "file": "exams/p4-u2-l5.json",
       "group": "p4-u2",
       "groupLabel": "الوحدة الثانية: استراتيجيات الجمع والطرح"
+    },
+    {
+      "id": "p4-u3-l1",
+      "grade": "p4",
+      "title": "امتحان درس: قياس الطول · رابع ابتدائي",
+      "count": 10,
+      "file": "exams/p4-u3-l1.json",
+      "group": "p4-u3",
+      "groupLabel": "الوحدة الثالثة: مفاهيم القياس"
+    },
+    {
+      "id": "p4-u3-l2",
+      "grade": "p4",
+      "title": "امتحان درس: قياس الكتلة · رابع ابتدائي",
+      "count": 10,
+      "file": "exams/p4-u3-l2.json",
+      "group": "p4-u3",
+      "groupLabel": "الوحدة الثالثة: مفاهيم القياس"
+    },
+    {
+      "id": "p4-u3-l3",
+      "grade": "p4",
+      "title": "امتحان درس: وحدات قياس السعة · رابع ابتدائي",
+      "count": 10,
+      "file": "exams/p4-u3-l3.json",
+      "group": "p4-u3",
+      "groupLabel": "الوحدة الثالثة: مفاهيم القياس"
+    },
+    {
+      "id": "p4-u3-l4",
+      "grade": "p4",
+      "title": "امتحان درس: وحدات قياس الوقت · رابع ابتدائي",
+      "count": 10,
+      "file": "exams/p4-u3-l4.json",
+      "group": "p4-u3",
+      "groupLabel": "الوحدة الثالثة: مفاهيم القياس"
+    },
+    {
+      "id": "p4-u3-l5",
+      "grade": "p4",
+      "title": "امتحان درس: الوقت المنقضي · رابع ابتدائي",
+      "count": 10,
+      "file": "exams/p4-u3-l5.json",
+      "group": "p4-u3",
+      "groupLabel": "الوحدة الثالثة: مفاهيم القياس"
     }
   ]
 }
