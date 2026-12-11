@@ -434,8 +434,8 @@
         '<div class="rev__head"><span class="rev__n">' + ar(i + 1) + '</span>' +
         '<span class="rev__mark">' + (ok ? '✓' : '✕') + '</span>' +
         '<span class="rev__q">' + mth(q.q) + '</span></div>' +
-        '<div class="rev__a"><span>إجابتك: <b>' + esc(X.picks[i] == null ? 'ماحلّتش' : q.options[X.picks[i]]) + '</b></span>' +
-        (ok ? '' : '<span>الصح: <b>' + esc(q.options[q.answer]) + '</b></span>') + '</div>' +
+        '<div class="rev__a"><span>إجابتك: <b>' + (X.picks[i] == null ? 'ماحلّتش' : mth(q.options[X.picks[i]])) + '</b></span>' +
+        (ok ? '' : '<span>الصح: <b>' + mth(q.options[q.answer]) + '</b></span>') + '</div>' +
         (q.explain ? '<p class="rev__ex">' + mth(q.explain) + '</p>' : '') +
         '</div>';
     });
