@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "exams": [
+    {
+      "id": "p1-trial-01",
+      "grade": "p1",
+      "title": "امتحان تجريبي · أولى إعدادي",
+      "count": 10,
+      "file": "exams/p1-trial-01.json"
+    }
+  ]
+}

@@ -8,6 +8,10 @@
   var SECTIONS = [
     { id: 'notes', name: 'مذكرات مستر عامر', short: 'مذكرات', tone: 'gold', icon: 'note',
       hint: 'من إعداد مستر عامر' },
+    { id: 'exams', name: 'امتحانات تفاعلية', short: 'امتحانات', tone: 'teal', icon: 'exam',
+      hint: 'حل واعرف درجتك على طول' },
+    { id: 'summaries', name: 'التلخيصات', short: 'التلخيصات', tone: 'indigo', icon: 'summary',
+      hint: 'تلخيص كل درس' },
     { id: 'ministry', name: 'كتب الوزارة', short: 'كتب الوزارة', tone: 'green', icon: 'book',
       hint: 'كتب الوزارة الرسمية' },
     { id: 'assessments', name: 'كتب التقييمات', short: 'التقييمات', tone: 'blue', icon: 'chart',
@@ -23,6 +27,8 @@
   ];
 
   var EMPTY_COPY = {
+    exams: 'امتحانات الصف ده لسه ما نزلتش. أول ما مستر عامر يضيف امتحان هيظهر هنا على طول.',
+    summaries: 'تلخيصات الصف ده لسه ما نزلتش. أول ما مستر عامر يرفعها هتظهر هنا لكل الدروس.',
     notes: 'مذكرات مستر عامر للصف ده لسه ما اترفعتش. أول ما الملفات تتضاف هتظهر هنا أوتوماتيك لكل الطلاب.',
     ministry: 'كتب الوزارة للصف ده لسه ما اتحمّلتش. هتظهر هنا أوتوماتيك أول ما تتضاف.',
     assessments: 'كتب التقييمات للصف ده لسه ما اتحمّلتش. هتظهر هنا أوتوماتيك أول ما تتضاف.',
@@ -39,6 +45,8 @@
     star: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg>',
     folder: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h6a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
     open: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    exam: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v2H8V4a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 14 2 2 4-4"/></svg>',
+    summary: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 5h16"/><path d="M4 10h11"/><path d="M4 15h16"/><path d="M4 20h8"/></svg>',
     share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>'
   };
 
@@ -151,6 +159,194 @@
       })
       .then(function () { DROP.busy = false; });
   };
+
+  /* ---------------- interactive exams ---------------- */
+  var EXAMS = { list: [], at: 0, ready: false, busy: false, key: 'elamer.exams.index' };
+
+  EXAMS.loadIndex = function (force) {
+    var saved = store.get(EXAMS.key, null);
+    if (saved && saved.list && !EXAMS.ready) {
+      EXAMS.list = saved.list; EXAMS.at = saved.at || 0; EXAMS.ready = true;
+    }
+    if (EXAMS.busy) return;
+    if (!force && EXAMS.at && Date.now() - EXAMS.at < 60000) return;
+    EXAMS.busy = true;
+    fetch('exams/index.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (d) {
+        EXAMS.list = (d && d.exams) || [];
+        EXAMS.at = Date.now();
+        EXAMS.ready = true;
+        store.set(EXAMS.key, { at: EXAMS.at, list: EXAMS.list });
+        EXAMS.busy = false;
+        if (/\/exams$/.test(location.hash)) route();
+      })
+      .catch(function () { EXAMS.busy = false; EXAMS.ready = true; });
+  };
+
+  function examResults() { return store.get('elamer.examresults', {}); }
+
+  function renderExamSection(g) {
+    var s = sectionById.exams;
+    var html = subbar(s.name, g.name, '#/g/' + g.id);
+    var mine = EXAMS.list.filter(function (x) { return x.grade === g.id; });
+    if (!EXAMS.ready) {
+      html += '<div class="empty" style="margin-top:16px"><div class="empty__icon">' + ICONS.folder + '</div><strong>بيحمّل الامتحانات…</strong></div>';
+    } else if (!mine.length) {
+      html += '<div class="empty" style="margin-top:16px"><div class="empty__icon">' + ICONS.folder + '</div>' +
+        '<strong>لسه مفيش امتحانات</strong><p>' + esc(EMPTY_COPY.exams) + '</p></div>';
+    } else {
+      html += '<div class="list" style="padding-top:14px">';
+      mine.forEach(function (x) {
+        var r = examResults()[x.id];
+        html += '<a class="doc" href="#/x/' + esc(x.id) + '">' +
+          '<span class="doc__icon doc__icon--exam">' + ICONS.exam + '</span>' +
+          '<span class="doc__text"><strong>' + esc(x.title) + '</strong>' +
+          '<small>' + esc((x.count ? ar(x.count) + ' أسئلة' : '') + (r ? ' · آخر نتيجة ' + ar(r.score) + ' من ' + ar(r.total) : ' · صحّح لنفسك على طول')) + '</small></span>' +
+          '<span class="chev">' + ICONS.chev + '</span></a>';
+      });
+      html += '</div>';
+      html += '<div class="note">بعد كل سؤال بتعرف صح ولا غلط على طول مع سبب الإجابة، وفي الآخر درجة ومراجعة لكل الأسئلة.</div>';
+    }
+    html += footer();
+    app.innerHTML = html;
+    document.title = 'امتحانات · ' + g.name + ' · El amer';
+  }
+
+  var X = { exam: null, i: 0, picks: [], revealed: false };
+
+  function startExam(id) {
+    var meta = null;
+    for (var i = 0; i < EXAMS.list.length; i++) if (EXAMS.list[i].id === id) { meta = EXAMS.list[i]; break; }
+    if (!meta) { location.hash = '#/'; return; }
+    app.innerHTML = '<div class="empty" style="margin-top:24px"><div class="empty__icon">' + ICONS.folder + '</div><strong>بيحمّل الامتحان…</strong></div>';
+    fetch(meta.file + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (ex) {
+        X.exam = ex; X.i = 0; X.picks = []; X.revealed = false;
+        renderExamIntro();
+      })
+      .catch(function () {
+        app.innerHTML = '<div class="empty" style="margin-top:24px"><div class="empty__icon">' + ICONS.folder +
+          '</div><strong>مش قادر يفتح الامتحان دلوقتي</strong><p>اتأكد إن النت شغال وجرّب تاني.</p>' +
+          '<a class="btn btn--gold btn--block" href="#/g/' + esc(meta.grade) + '/exams">رجوع للامتحانات</a></div>';
+      });
+  }
+
+  function renderExamIntro() {
+    var ex = X.exam, n = ex.questions.length;
+    app.innerHTML = subbar(ex.title, ar(n) + ' أسئلة · تصحيح على طول', '#/g/' + ex.grade + '/exams') +
+      '<div class="examintro">' +
+        '<div class="examintro__badge">' + ICONS.exam + '</div>' +
+        '<h2>' + esc(ex.title) + '</h2>' +
+        '<p>' + esc(ex.source || '') + '</p>' +
+        '<div class="examintro__meta"><span>' + ar(n) + ' سؤال</span><span>تصحيح فوري</span><span>درجة ومراجعة</span></div>' +
+        '<button class="btn btn--gold btn--block" id="xStart" type="button">ابدأ الامتحان</button>' +
+      '</div>' +
+      '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
+    document.title = ex.title + ' · El amer';
+    var b = document.getElementById('xStart');
+    if (b) b.addEventListener('click', function () { X.i = 0; X.picks = []; X.revealed = false; renderQuestion(); });
+    bindChrome();
+  }
+
+  function renderQuestion() {
+    var ex = X.exam, q = ex.questions[X.i], n = ex.questions.length;
+    var pick = X.picks[X.i];
+    var answered = X.revealed;
+    var correct = q.answer;
+    var html = subbar(ex.title, 'سؤال ' + ar(X.i + 1) + ' من ' + ar(n), '#/g/' + ex.grade + '/exams');
+    html += '<div class="exam">' +
+      '<div class="exam__track"><i style="width:' + Math.round(X.i / n * 100) + '%"></i></div>' +
+      '<div class="qcard">' +
+        '<span class="qtag">' + (q.type === 'tf' ? 'صح أو غلط' : 'اختيار من متعدد') + '</span>' +
+        '<p class="qtext">' + esc(q.q) + '</p>' +
+        (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="رسم السؤال">' : '') +
+        '<div class="opts">';
+    q.options.forEach(function (op, idx) {
+      var cls = 'opt';
+      if (answered) {
+        if (idx === correct) cls += ' opt--ok';
+        else if (idx === pick) cls += ' opt--bad';
+        else cls += ' opt--dim';
+      }
+      html += '<button class="' + cls + '" type="button" data-opt="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
+        '<span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + esc(op) + '</span></button>';
+    });
+    html += '</div>';
+    if (answered) {
+      var ok = pick === correct;
+      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '">' +
+        '<strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
+        (ok ? '' : '<span>الإجابة الصح: ' + esc(q.options[correct]) + '</span>') +
+        (q.explain ? '<p>' + esc(q.explain) + '</p>' : '') +
+        '</div>';
+    }
+    html += '</div><div class="exam__foot">' +
+      (answered
+        ? '<button class="btn btn--gold btn--block" id="xNext" type="button">' + (X.i === n - 1 ? 'شوف النتيجة' : 'السؤال اللي بعده') + '</button>'
+        : '<span class="exam__hint">اختار إجابة عشان تعرف الصح على طول</span>') +
+      '</div></div>';
+    app.innerHTML = html;
+    document.title = ex.title + ' · سؤال ' + ar(X.i + 1);
+    var opts = app.querySelectorAll('.opt');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].addEventListener('click', function () {
+        if (X.revealed) return;
+        X.picks[X.i] = +this.getAttribute('data-opt');
+        X.revealed = true;
+        renderQuestion();
+      });
+    }
+    var nx = document.getElementById('xNext');
+    if (nx) nx.addEventListener('click', function () {
+      if (X.i === n - 1) { renderResult(); window.scrollTo(0, 0); return; }
+      X.i += 1; X.revealed = false; renderQuestion();
+      window.scrollTo(0, 0);
+    });
+    bindChrome();
+  }
+
+  function renderResult() {
+    var ex = X.exam, n = ex.questions.length, score = 0;
+    ex.questions.forEach(function (q, i) { if (X.picks[i] === q.answer) score++; });
+    var all = examResults();
+    all[ex.id] = { score: score, total: n, at: Date.now() };
+    store.set('elamer.examresults', all);
+    var pct = Math.round(score / n * 100);
+    var msg = pct >= 90 ? 'ممتاز · جاهز للامتحان'
+      : pct >= 75 ? 'كويس جدًا · راجع الغلط بس'
+      : pct >= 50 ? 'محتاج مراجعة للدروس اللي غلطت فيها'
+      : 'ابدأ من قواعد الدرس وبعدين جرّب تاني';
+    var html = subbar(ex.title, 'النتيجة', '#/g/' + ex.grade + '/exams');
+    html += '<div class="result">' +
+      '<div class="ring"><b>' + ar(score) + '</b><span>من ' + ar(n) + '</span></div>' +
+      '<p class="result__pct">' + ar(pct) + '٪</p>' +
+      '<p class="result__msg">' + esc(msg) + '</p>' +
+      '</div>';
+    html += '<div class="grouphead">مراجعة الإجابات</div><div class="review">';
+    ex.questions.forEach(function (q, i) {
+      var ok = X.picks[i] === q.answer;
+      html += '<div class="rev ' + (ok ? 'rev--ok' : 'rev--bad') + '">' +
+        '<div class="rev__head"><span class="rev__n">' + ar(i + 1) + '</span>' +
+        '<span class="rev__mark">' + (ok ? '✓' : '✕') + '</span>' +
+        '<span class="rev__q">' + esc(q.q) + '</span></div>' +
+        '<div class="rev__a"><span>إجابتك: <b>' + esc(X.picks[i] == null ? 'ماحلّتش' : q.options[X.picks[i]]) + '</b></span>' +
+        (ok ? '' : '<span>الصح: <b>' + esc(q.options[q.answer]) + '</b></span>') + '</div>' +
+        (q.explain ? '<p class="rev__ex">' + esc(q.explain) + '</p>' : '') +
+        '</div>';
+    });
+    html += '</div>';
+    html += '<div class="result__acts">' +
+      '<button class="btn btn--gold btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
+      '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
+      '</div>';
+    app.innerHTML = html;
+    document.title = 'نتيجة ' + ex.title;
+    var again = document.getElementById('xAgain');
+    if (again) again.addEventListener('click', function () { renderExamIntro(); window.scrollTo(0, 0); });
+    bindChrome();
+  }
 
   /* ---------------- chrome ---------------- */
   function topbar() {
@@ -288,6 +484,7 @@
   function renderSection(gradeId, sectionId) {
     var g = gradeById[gradeId], s = sectionById[sectionId];
     if (!g || !s) { location.hash = '#/'; return; }
+    if (s.id === 'exams') { renderExamSection(g); return; }
     var docs = docsIn(g.id, s.id);
     var html = subbar(s.name, g.name, '#/g/' + g.id);
     if (docs.length) {
@@ -591,6 +788,7 @@
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
     var m;
+    if ((m = h.match(/^\/x\/([\w-]+)$/))) { startExam(m[1]); return; }
     if ((m = h.match(/^\/d\/([\w-]+)$/))) { openDropDoc(m[1]); return; }
     if ((m = h.match(/^\/v\/([\w-]+)$/))) { openViewer(m[1]); return; }
     if ((m = h.match(/^\/g\/([\w-]+)\/([\w-]+)$/))) { renderSection(m[1], m[2]); return; }
@@ -706,6 +904,7 @@
 
   window.addEventListener('hashchange', route);
   DROP.load();
+  EXAMS.loadIndex(true);
   route();
   onlineState();
 })();

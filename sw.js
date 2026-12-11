@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v4';
+const CACHE = 'elamer-v5';
 const SHELL = [
   './',
   './index.html',
@@ -59,8 +59,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // drop folder: network first so any new upload shows up straight away
-  if (url.pathname.includes('/drop/')) {
+  // drop folder + exams: network first so anything new shows up straight away
+  if (url.pathname.includes('/drop/') || url.pathname.includes('/exams/')) {
     e.respondWith((async () => {
       try {
         const res = await fetch(req, { cache: 'no-store' });
