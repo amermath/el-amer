@@ -308,6 +308,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- interactive exams ---------- */
 .sec--teal .sec__icon{background:#E3F2EE;color:#0E7C6B}
+.sec--cyan .sec__icon{background:#E4F1FA;color:#14618F}
 .sec--slate .sec__icon{background:#EAEFF7;color:#35507E}
 .sec--rose .sec__icon{background:#FCEBEF;color:#A83A55}
 .sec--amber .sec__icon{background:#FBF0DC;color:#8A5A0B}
