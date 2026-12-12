@@ -277,7 +277,6 @@ fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sm.join('\n') + '\n', 'utf8');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'),
 `User-agent: *
 Allow: /
-Disallow: /el-amer/#/
 
 Sitemap: ${BASE}/sitemap.xml
 `, 'utf8');
