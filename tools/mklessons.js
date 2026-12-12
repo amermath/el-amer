@@ -11,6 +11,9 @@ const IDX = JSON.parse(fs.readFileSync(path.join(ROOT, 'exams/index.json'), 'utf
 
 const GRADES = {};
 D.grades.forEach(g => GRADES[g.id] = g);
+const ALIAS = { p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي', p1: 'أولى إعدادي', p2: 'تانية إعدادي', p3: 'تالتة إعدادي', s1: 'أولى ثانوي', s2: 'تانية ثانوي', s3: 'تالتة ثانوي' };
+const aliasOf = g => ALIAS[g.id] || g.name;
+const YEAR = '2026 / 2027';
 
 const CSS = `
 *{box-sizing:border-box}
@@ -77,14 +80,14 @@ Object.keys(specs).forEach(grade => {
     const prev = lessons[i - 1], next = lessons[i + 1];
     const p = `/${grade}/l/${e.id}/`;
     const pageUrl = url(p);
-    const desc = `${title} — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر، مع امتحان تفاعلي على الدرس.`;
+    const desc = `${title} — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.`;
 
     const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>شرح درس ${esc(title)} · رياضيات ${esc(g.name)} الترم الأول · مستر عامر</title>
+<title>شرح درس ${esc(title)} · رياضيات ${esc(aliasOf(g))} الترم الأول ${esc(YEAR)} · مستر عامر</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${pageUrl}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -92,11 +95,13 @@ Object.keys(specs).forEach(grade => {
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="مستر عامر · سلسلة العامر">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="${esc('شرح درس ' + title + ' · ' + g.name)}">
+<meta property="og:title" content="${esc('شرح درس ' + title + ' · رياضيات ' + aliasOf(g) + ' الترم الأول ' + YEAR)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${pageUrl}">
-<meta property="og:image" content="${BASE}/icons/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${BASE}/icons/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/el-amer/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/el-amer/icons/apple-touch-icon-180.png">
 <style>${CSS}</style>

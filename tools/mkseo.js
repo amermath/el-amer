@@ -39,6 +39,9 @@ const SEC = {};
 SECTIONS.forEach(s => SEC[s.id] = s);
 
 const STAGE = { primary: 'المرحلة الابتدائية', prep: 'المرحلة الإعدادية', secondary: 'المرحلة الثانوية' };
+const ALIAS = { p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي', p1: 'أولى إعدادي', p2: 'تانية إعدادي', p3: 'تالتة إعدادي', s1: 'أولى ثانوي', s2: 'تانية ثانوي', s3: 'تالتة ثانوي' };
+const aliasOf = g => ALIAS[g.id] || g.name;
+const YEAR = '2026 / 2027';
 const docs = D.docs.filter(Boolean);
 const examsByGrade = {};
 EX.exams.forEach(e => { (examsByGrade[e.grade] = examsByGrade[e.grade] || []).push(e); });
@@ -168,7 +171,7 @@ const gradesLinks = D.grades.map(g => {
 }).join('\n');
 
 writePage('grades', page({
-  title: 'كل صفوف الرياضيات · مذكرات وامتحانات مستر عامر',
+  title: `رياضيات لكل الصفوف ${YEAR} · مذكرات وامتحانات مستر عامر`,
   desc: 'مكتبة رياضيات كاملة من الرابع الابتدائي للثالث الثانوي: مذكرات شرح وأسئلة، مراجعات، امتحانات تفاعلية، نماذج إدارات، وكتب الوزارة. إعداد مستر عامر عبدالناصر.',
   path: '/grades/',
   crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف' }]),
@@ -218,8 +221,8 @@ D.grades.forEach(g => {
 
   writePage(g.id, page({
     grade: g.id,
-    title: `رياضيات ${g.name} الترم الأول · مذكرات وامتحانات مستر عامر`,
-    desc: `كل رياضيات ${g.name} الترم الأول في مكان واحد: ${secs.map(s => s.id === 'exams' ? num(exs.length) + ' امتحان تفاعلي' : s.title).join('، ')}. إعداد مستر عامر عبدالناصر.`,
+    title: `مذكرات وامتحانات رياضيات ${aliasOf(g)} الترم الأول ${YEAR} · مستر عامر`,
+    desc: `كل رياضيات ${aliasOf(g)} (${g.name}) الترم الأول ${YEAR} في مكان واحد: ${secs.map(s => s.id === 'exams' ? num(exs.length) + ' امتحان تفاعلي' : s.title).join('، ')}. إعداد مستر عامر عبدالناصر.`,
     path: `/${g.id}/`,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name }]),
     h1: `رياضيات ${g.name} · الترم الأول`,
@@ -261,11 +264,11 @@ ${lessonsBlock(g.id)}
     }
     const desc = s.id === 'exams'
       ? `${num(exs.length)} امتحان تفاعلي في رياضيات ${g.name} الترم الأول (${num(qTotal)} سؤال): احل على الموقع، اعرف درجتك، وشوف الإجابة الصح. إعداد مستر عامر عبدالناصر.`
-      : `${s.lead} رياضيات ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`;
+      : `${s.lead} رياضيات ${aliasOf(g)} (${g.name}) الترم الأول ${YEAR}، إعداد مستر عامر عبدالناصر.`;
 
     writePage(`${g.id}/${s.id}`, page({
       grade: g.id, section: s.id,
-      title: `${s.title} · رياضيات ${g.name} الترم الأول · مستر عامر`,
+      title: `${s.title} · رياضيات ${aliasOf(g)} الترم الأول ${YEAR} · مستر عامر`,
       desc,
       path: `/${g.id}/${s.id}/`,
       crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: s.title }]),
@@ -305,7 +308,7 @@ docs.forEach(d => {
   const sibBlock = siblings.length
     ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docPath(x))}">${esc(x.title)}</a><em>${x.pages ? num(x.pages) + ' صفحة' : ''}${x.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
     : '';
-  const desc = `${d.title} · رياضيات ${g.name}${d.pages ? ' · ' + num(d.pages) + ' صفحة' : ''}. ${sec.hint} — إعداد مستر عامر عبدالناصر.`;
+  const desc = `${d.title} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + num(d.pages) + ' صفحة' : ''}. ${sec.hint} — إعداد مستر عامر عبدالناصر.`;
   const ldDoc = {
     '@type': isLocal ? 'DigitalDocument' : 'WebPage',
     name: d.title,
@@ -320,7 +323,7 @@ docs.forEach(d => {
 
   writePage(`${d.grade}/${d.section}/${docSlug(d)}`, page({
     grade: d.grade, section: d.section,
-    title: `${d.title} · رياضيات ${g.name}${/الترم الأول/.test(d.title) ? '' : ' الترم الأول'} · مستر عامر`,
+    title: `${d.title} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? '' : ' الترم الأول ' + YEAR}`,
     desc,
     path: p,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: sec.title, href: `/el-amer/${g.id}/${sec.id}/` }, { label: d.title }]),
