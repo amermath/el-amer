@@ -301,7 +301,7 @@
     }
     html += footer();
     app.innerHTML = html;
-    document.title = 'امتحانات · ' + g.name + ' · El amer';
+    document.title = 'امتحانات تفاعلية · رياضيات ' + g.name + ' · الترم الأول · مستر عامر';
   }
 
   var X = { exam: null, i: 0, picks: [], revealed: false };
@@ -350,7 +350,7 @@
         '<button class="btn btn--gold btn--block" id="xStart" type="button">ابدأ الامتحان</button>' +
       '</div>' +
       '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
-    document.title = ex.title + ' · El amer';
+    document.title = ex.title + ' · مستر عامر';
     var b = document.getElementById('xStart');
     if (b) b.addEventListener('click', function () { X.i = 0; X.picks = []; X.revealed = false; renderQuestion(); });
     bindChrome();
@@ -394,7 +394,7 @@
         : '<span class="exam__hint">اختار إجابة عشان تعرف الصح على طول</span>') +
       '</div></div>';
     app.innerHTML = html;
-    document.title = ex.title + ' · سؤال ' + ar(X.i + 1);
+    document.title = ex.title + ' · سؤال ' + ar(X.i + 1) + ' · مستر عامر';
     var opts = app.querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
       opts[i].addEventListener('click', function () {
@@ -448,7 +448,7 @@
       '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
       '</div>';
     app.innerHTML = html;
-    document.title = 'نتيجة ' + ex.title;
+    document.title = 'نتيجة ' + ex.title + ' · مستر عامر';
     var again = document.getElementById('xAgain');
     if (again) again.addEventListener('click', function () { renderExamIntro(); window.scrollTo(0, 0); });
     bindChrome();
@@ -499,7 +499,7 @@
     html += '</div>';
     html += footer();
     app.innerHTML = html;
-    document.title = 'كروت QR · El amer';
+    document.title = 'كروت QR · مستر عامر';
     var btn = document.getElementById('qrPrint');
     if (btn) btn.addEventListener('click', function () { window.print(); });
   }
@@ -569,7 +569,7 @@
 
     html += footer();
     app.innerHTML = html;
-    document.title = 'El amer · سلسلة العامر';
+    document.title = 'مستر عامر · رياضيات · مذكرات وامتحانات من الرابع الابتدائي للثالث الثانوي';
     wireHome();
     DROP.paint();
     DROP.refresh(!DROP.booted);   /* أول فتح للتطبيق بيجيب القايمة على طول */
@@ -628,7 +628,7 @@
     html += '<div class="note">المكتبة بتتحدّث أول بأول: أي ملف جديد بيتضاف للصف ده بيظهر لكل الطلاب على طول من غير تحديث للتطبيق.</div>';
     html += footer();
     app.innerHTML = html;
-    document.title = g.name + ' · El amer';
+    document.title = 'رياضيات ' + g.name + ' الترم الأول · مستر عامر';
     track('فتح صف', { grade: g.id });
   }
 
@@ -672,7 +672,7 @@
     }
     html += footer();
     app.innerHTML = html;
-    document.title = s.name + ' · ' + g.name + ' · El amer';
+    document.title = s.name + ' · رياضيات ' + g.name + ' الترم الأول · مستر عامر';
     track('فتح قسم', { grade: g.id, section: s.id });
   }
 
@@ -795,7 +795,7 @@
       closeViewer();
       location.hash = d.grade === 'drop' ? '#/' : '#/g/' + d.grade + '/' + d.section;
     });
-    document.title = d.title + ' · El amer';
+    document.title = d.title + ' · مستر عامر';
   }
 
   function openViewer(docId) {
@@ -831,7 +831,7 @@
     V.doc = d; V.page = 1; V.total = 0; V.zoom = 1; V.pdf = null;
     track('فتح مذكرة', { title: d.title, grade: d.grade, section: d.section });
     var saved = store.get('elamer.pages', {})[d.id];
-    document.title = d.title + ' · El amer';
+    document.title = d.title + ' · مستر عامر';
 
     document.getElementById('vBack').addEventListener('click', function () {
       closeViewer();
