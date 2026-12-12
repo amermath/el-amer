@@ -155,7 +155,10 @@ const gradesLinks = D.grades.map(g => {
   const gd = docs.filter(x => x.grade === g.id);
   const ex = (examsByGrade[g.id] || []).length;
   const ln = (LESSONS[g.id] || []).length;
-  return `<a class="s" href="/el-amer/${g.id}/"><b>${esc(g.name)}</b><span>${num(gd.length)} ملف · ${num(ex)} امتحان تفاعلي${ln ? ' · ' + num(ln) + ' شرح درس' : ''}</span></a>`;
+  const parts = [num(gd.length) + ' ملف'];
+  if (ex) parts.push(num(ex) + ' امتحان تفاعلي');
+  if (ln) parts.push(num(ln) + ' شرح درس');
+  return `<a class="s" href="/el-amer/${g.id}/"><b>${esc(g.name)}</b><span>${parts.join(' · ')}</span></a>`;
 }).join('\n');
 
 writePage('grades', page({
@@ -210,11 +213,11 @@ D.grades.forEach(g => {
   writePage(g.id, page({
     grade: g.id,
     title: `رياضيات ${g.name} الترم الأول · مذكرات وامتحانات مستر عامر`,
-    desc: `كل رياضيات ${g.name} الترم الأول في مكان واحد: شرح العامر، مذكرات أسئلة، مراجعات، ${num(exs.length)} امتحان تفاعلي، مفاتيح إجابات، نماذج إدارات، وكتب الوزارة والتقييمات. إعداد مستر عامر عبدالناصر.`,
+    desc: `كل رياضيات ${g.name} الترم الأول في مكان واحد: ${secs.map(s => s.id === 'exams' ? num(exs.length) + ' امتحان تفاعلي' : s.title).join('، ')}. إعداد مستر عامر عبدالناصر.`,
     path: `/${g.id}/`,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name }]),
     h1: `رياضيات ${g.name} · الترم الأول`,
-    lead: `${num(gd.length)} ملف و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال) في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
+    lead: `${num(gd.length)} ملف${exs.length ? ` و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال)` : ''} في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
     body: `<h2>الأقسام</h2><div class="grid">${secCards}</div>
 <h2>الملفات</h2><ul class="files">${fileRows}</ul>
 ${lessonsBlock(g.id)}
