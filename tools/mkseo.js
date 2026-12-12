@@ -46,6 +46,9 @@ EX.exams.forEach(e => { (examsByGrade[e.grade] = examsByGrade[e.grade] || []).pu
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = n => String(n);
 const url = p => BASE + p;
+const sizeLabel = b => !b ? '' : (b >= 1048576 ? (b / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(b / 1024)) + ' ك.ب');
+const docSlug = d => d.id.replace(new RegExp('^' + d.grade + '-'), '');
+const docPath = d => `/${d.grade}/${d.section}/${docSlug(d)}/`;
 
 const CSS = `
 *{box-sizing:border-box}
@@ -79,6 +82,8 @@ footer a{color:#14213d}
 
 function page(opts) {
   const { title, desc, path: p, crumbs, h1, lead, body, jsonld } = opts;
+  const cta = opts.cta || `<a class="btn" href="/el-amer/#/g/${opts.grade || ''}${opts.section ? '/' + opts.section : ''}">افتح التطبيق</a>
+<a class="btn ghost" href="https://wa.me/201100245303">كلّم مستر عامر</a>`;
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -95,8 +100,10 @@ function page(opts) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url(p)}">
-<meta property="og:image" content="${BASE}/icons/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${BASE}/icons/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/el-amer/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/el-amer/icons/apple-touch-icon-180.png">
 <style>${CSS}</style>
@@ -111,8 +118,7 @@ function page(opts) {
 <p class="lead">${esc(lead)}</p>
 ${body}
 <div class="cta">
-<a class="btn" href="/el-amer/#/g/${opts.grade || ''}${opts.section ? '/' + opts.section : ''}">افتح التطبيق</a>
-<a class="btn ghost" href="https://wa.me/201100245303">كلّم مستر عامر</a>
+${cta}
 </div>
 </main>
 <footer>
@@ -203,9 +209,9 @@ D.grades.forEach(g => {
   }).join('\n');
 
   const fileRows = gd.map(d => {
-    const link = d.file ? `${BASE}/${d.file}` : (d.src || '#');
+    const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
     const kind = d.file ? 'ملف PDF' : 'لينك موقع الوزارة';
-    return `<li><a href="${esc(link)}" rel="noopener">${esc(d.title)}</a><em>${esc(SEC[d.section] ? SEC[d.section].title : d.section)} · ${d.pages ? num(d.pages) + ' صفحة · ' : ''}${kind}</em></li>`;
+    return `<li><a href="${esc(docPath(d))}">${esc(d.title)}</a><em>${esc(SEC[d.section] ? SEC[d.section].title : d.section)} · ${d.pages ? num(d.pages) + ' صفحة · ' : ''}${kind} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
   }).join('\n');
 
   const otherGrades = D.grades.filter(x => x.id !== g.id).map(x => `<a href="/el-amer/${x.id}/">${esc(x.name)}</a>`).join(' · ');
@@ -247,8 +253,8 @@ ${lessonsBlock(g.id)}
       body = `<h2>الامتحانات (${num(exs.length)} امتحان · ${num(qTotal)} سؤال)</h2><ul class="files">${rows}</ul>`;
     } else {
       const rows = list.map(d => {
-        const link = d.file ? `${BASE}/${d.file}` : (d.src || '#');
-        return `<li><a href="${esc(link)}" rel="noopener">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? ' · ملف PDF' : ' · بينفتح من موقع الوزارة'}</em></li>`;
+        const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
+        return `<li><a href="${esc(docPath(d))}">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? ' · ملف PDF' : ' · بينفتح من موقع الوزارة'} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
       }).join('\n');
       body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
       if (s.id === 'sharh') body += lessonsBlock(g.id);
@@ -281,6 +287,65 @@ ${lessonsBlock(g.id)}
       }
     }));
   });
+});
+
+/* ---------- صفحة مستقلة لكل ملف ---------- */
+docs.forEach(d => {
+  const g = D.grades.find(x => x.id === d.grade) || { id: d.grade, name: d.grade };
+  const sec = SEC[d.section] || { id: d.section, title: d.section, lead: '' };
+  const isLocal = !!d.file;
+  const direct = isLocal ? `${BASE}/${d.file}` : (d.src || '#');
+  const p = docPath(d);
+  const facts = [];
+  if (d.pages) facts.push(num(d.pages) + ' صفحة');
+  if (d.size) facts.push(sizeLabel(d.size));
+  facts.push(isLocal ? 'ملف PDF محفوظ في التطبيق وبيفتح من غير نت' : 'بينفتح من موقع الوزارة الرسمي');
+  if (d.added) facts.push('أضيف في <span style="white-space:nowrap">' + esc(d.added) + '</span>');
+  const siblings = docs.filter(x => x.grade === d.grade && x.section === d.section && x.id !== d.id).slice(0, 10);
+  const sibBlock = siblings.length
+    ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docPath(x))}">${esc(x.title)}</a><em>${x.pages ? num(x.pages) + ' صفحة' : ''}${x.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
+    : '';
+  const desc = `${d.title} · رياضيات ${g.name}${d.pages ? ' · ' + num(d.pages) + ' صفحة' : ''}. ${sec.hint} — إعداد مستر عامر عبدالناصر.`;
+  const ldDoc = {
+    '@type': isLocal ? 'DigitalDocument' : 'WebPage',
+    name: d.title,
+    description: desc,
+    url: url(p),
+    inLanguage: 'ar',
+    about: { '@type': 'Thing', name: 'رياضيات' },
+    educationalLevel: g.name,
+    isPartOf: { '@type': 'CollectionPage', name: `${sec.title} · ${g.name}`, url: url(`/${g.id}/${sec.id}/`) }
+  };
+  if (isLocal) { ldDoc.encodingFormat = 'application/pdf'; if (d.pages) ldDoc.numberOfPages = d.pages; }
+
+  writePage(`${d.grade}/${d.section}/${docSlug(d)}`, page({
+    grade: d.grade, section: d.section,
+    title: `${d.title} · رياضيات ${g.name}${/الترم الأول/.test(d.title) ? '' : ' الترم الأول'} · مستر عامر`,
+    desc,
+    path: p,
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: sec.title, href: `/el-amer/${g.id}/${sec.id}/` }, { label: d.title }]),
+    h1: d.title,
+    lead: `رياضيات ${g.name} · الترم الأول · ${sec.title}`,
+    body: `<div class="card"><p style="margin:0">${facts.map(f => f.indexOf('<span') !== -1 ? f : esc(f)).join(' · ')}</p></div>
+<h2>إيه اللي في الملف</h2>
+<p>${esc(sec.lead)} الملف ده ${esc(d.title)} لمادة الرياضيات للصف ${esc(g.name)} الترم الأول، من إعداد مستر عامر عبدالناصر.</p>
+${sibBlock}`,
+    cta: `<a class="btn" href="/el-amer/#/v/${esc(d.id)}">افتح الملف في التطبيق</a>
+<a class="btn ghost" href="${esc(direct)}" rel="noopener">${isLocal ? 'حمّل PDF' : 'افتح من موقع الوزارة'}</a>`,
+    footLinks: `<a href="/el-amer/${g.id}/${sec.id}/">كل ${esc(sec.title)} · ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>`,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        orgLd(),
+        ldDoc,
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+          { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
+          { '@type': 'ListItem', position: 3, name: sec.title, item: url(`/${g.id}/${sec.id}/`) },
+          { '@type': 'ListItem', position: 4, name: d.title, item: url(p) }] }
+      ]
+    }
+  }));
 });
 
 /* ---------- sitemap + robots ---------- */

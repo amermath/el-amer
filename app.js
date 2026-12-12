@@ -183,10 +183,7 @@
   DROP.paint = function () {
     var box = document.getElementById('dropBox');
     if (!box) return;
-    if (!DROP.items.length) {
-      box.innerHTML = '<div class="note note--tight">قسم «اللي أنا ضافه» لسه فاضي · أي ملف يتحط في فولدر <b>drop</b> في الريبو بيظهر هنا لوحده.</div>';
-      return;
-    }
+    if (!DROP.items.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="grouphead">اللي أنا ضافه · ' + ar(DROP.items.length) + '</div><div class="list">' +
       DROP.items.map(function (it) {
         var pdf = dropIsPdf(it.name);
