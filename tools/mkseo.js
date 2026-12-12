@@ -47,6 +47,45 @@ const examsByGrade = {};
 EX.exams.forEach(e => { (examsByGrade[e.grade] = examsByGrade[e.grade] || []).push(e); });
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // Format math runs as LTR, with Arabic symbols isolated individually.
+  function mth(str) {
+    var s = String(str == null ? '' : str).replace(/[\u200e\u200f]/g, '');
+    var atom = '(?:[0-9٠-٩]+π?|π|[سبصكلمنحأتθ])';
+    var unit = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|' + atom + '|\\([^()]+\\))';
+    var fraction = new RegExp('([−-]?)' + '(' + unit + ')\\s*/\\s*(' + unit + ')', 'g');
+    function symbols(t) {
+      return esc(t).replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, power, glyph) {
+        return '<sup>' + (power || (glyph === '²' ? '٢' : '٣')) + '</sup>';
+      }).replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
+        .replace(/[٠-٩]+/g, '<bdi dir="ltr" class="math-digits">$&</bdi>');
+    }
+    function body(t) {
+      var out = '', i = 0, m;
+      fraction.lastIndex = 0;
+      while ((m = fraction.exec(t))) {
+        var sign = m[1], before = t.slice(i, m.index);
+        if (sign && /[0-9٠-٩πθ)²³سبصكلمنحأت]\s*$/.test(t.slice(0, m.index))) { before += sign; sign = ''; }
+        out += symbols(before) + '<span class="frac"><span class="num">' + symbols(sign + m[2]) + '</span><span class="den">' + symbols(m[3]) + '</span></span>';
+        i = fraction.lastIndex;
+      }
+      return out + symbols(t.slice(i));
+    }
+    // Arabic words remain prose; trig names join their mathematical arguments.
+    var runs = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|[سبصكلمنحأت])(?![\u0621-\u064a])|[0-9٠-٩πθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
+    var out = '', pos = 0, match;
+    while ((match = runs.exec(s))) {
+      var whole = match[0], t = whole.trim(), start = match.index + whole.indexOf(t), end = start + t.length;
+      // Do not pull Arabic sentence commas or unmatched prose parentheses into math.
+      while (t && (/^[،,]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
+      while (t && (/[،,]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g)||[]).length > (t.match(/\)/g)||[]).length))) { t = t.slice(0,-1).trimEnd(); end = start+t.length; }
+      if (/[0-9٠-٩πθ√^²³=<>≤≥±∞]/.test(t)) {
+        out += esc(s.slice(pos,start)) + '<bdi dir="ltr" class="mth">' + body(t) + '</bdi>';
+        pos = end;
+      }
+    }
+    return out + esc(s.slice(pos));
+  }
+
 const num = n => String(n);
 const url = p => BASE + p;
 const sizeLabel = b => !b ? '' : (b >= 1048576 ? (b / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(b / 1024)) + ' ك.ب');
@@ -93,6 +132,8 @@ footer a{color:#14213d}
 .note{background:#FBF6E7;border:1px solid #EADFB9;border-radius:12px;padding:10px 14px;font-size:14px;color:#5a4b1d;margin:14px 0}
 `;
 
+const MATH_CSS = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8').split('/* ---- التعبيرات الرياضية')[1].split('*/')[1];
+
 function page(opts) {
   const { title, desc, path: p, crumbs, h1, lead, body, jsonld } = opts;
   const cta = opts.cta || `<a class="btn" href="/el-amer/#/g/${opts.grade || ''}${opts.section ? '/' + opts.section : ''}">افتح التطبيق</a>
@@ -119,7 +160,7 @@ function page(opts) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/el-amer/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/el-amer/icons/apple-touch-icon-180.png">
-<style>${CSS}</style>
+<style>${CSS}${opts.math ? MATH_CSS : ''}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 </head>
 <body>
@@ -472,14 +513,16 @@ EX.exams.forEach(e => {
   const p = examPath(e);
   const lesson = (LESSONS[e.grade] || []).find(l => l.id === e.id);
   const sibs = EX.exams.filter(x => x.grade === e.grade && x.id !== e.id).slice(0, 10);
+  const math = /^s1-u[12]-/.test(e.id);
+  const fmt = math ? mth : esc;
   const qHtml = qs.map((q, i) => `<div class="q">
 <p class="qh">سؤال ${num(i + 1)}</p>
-<p>${esc(q.q)}</p>
-${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${OPT_LABELS[k] || (k + 1) + ')'} ${esc(o)}</li>`).join('')}</ul>` : ''}
+<p>${fmt(q.q)}</p>
+${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${OPT_LABELS[k] || (k + 1) + ')'} ${fmt(o)}</li>`).join('')}</ul>` : ''}
 </div>`).join('\n');
   const desc = `امتحان ${e.title.replace(/^امتحان\s*/, '')} — ${num(qs.length || e.count)} سؤال اختيار من متعدد في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}، تحله أونلاين وتشوف درجتك والإجابة الصح على طول.`;
   writePage(`${e.grade}/exams/${examSlug(e)}`, page({
-    grade: e.grade, section: 'exams',
+    grade: e.grade, section: 'exams', math,
     title: `${e.title} — حل أونلاين وتصحيح فوري · مستر عامر`,
     desc,
     path: p,

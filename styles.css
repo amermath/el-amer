@@ -335,7 +335,7 @@ h1,h2,h3,p{margin:0}
 .opt--dim{opacity:.55}
 .qfeed{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:13px;font-weight:700;line-height:1.8}
 .qfeed strong{display:block;font-size:14px;margin-bottom:2px}
-.qfeed span{display:block;color:#4A5268;font-weight:700}
+.qfeed>span{display:block;color:#4A5268;font-weight:700}
 .qfeed p{margin:6px 0 0;font-weight:600;color:#3C4457}
 .qfeed--ok{background:#E9F7F0;border:1px solid #BFE3D3}
 .qfeed--ok strong{color:#1F7A5A}
@@ -436,3 +436,15 @@ h1,h2,h3,p{margin:0}
   .qrcard{box-shadow:none;border:0.4mm solid #14213d;border-radius:3mm;page-break-inside:avoid}
   .qrcard--app{grid-column:1 / -1}
 }
+
+
+/* ---- التعبيرات الرياضية: عزل الاتجاه + كسور حقيقية ---- */
+.mth{unicode-bidi:isolate;direction:ltr;display:inline-block;max-width:100%;white-space:normal}
+.math-digits{display:inline-block}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
+.rad{white-space:nowrap}
+.rad>.radicand{border-top:1px solid currentColor;padding:0 .16em 0 .1em;margin-inline-start:.06em}
+.mth sup{font-size:.72em;vertical-align:super;line-height:0}

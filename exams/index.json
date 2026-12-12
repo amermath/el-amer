@@ -1,5 +1,5 @@
 {
- "version": 50,
+ "version": 51,
  "exams": [
   {
    "id": "p1-trial-01",
@@ -1703,6 +1703,69 @@
    "title": "امتحان شامل: الجبر · أولى ثانوي",
    "count": 20,
    "file": "exams/s1-u1-all.json",
+   "group": "s1-branch",
+   "groupLabel": "امتحانات شاملة للفروع"
+  },
+  {
+   "id": "s1-u2-l1",
+   "grade": "s1",
+   "title": "امتحان درس: الزوايا الموجهة · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u2-l1.json",
+   "group": "s1-u2",
+   "groupLabel": "حساب المثلثات"
+  },
+  {
+   "id": "s1-u2-l2",
+   "grade": "s1",
+   "title": "امتحان درس: القياس الستيني والقياس الدائري · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u2-l2.json",
+   "group": "s1-u2",
+   "groupLabel": "حساب المثلثات"
+  },
+  {
+   "id": "s1-u2-l3",
+   "grade": "s1",
+   "title": "امتحان درس: الدوال المثلثية · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u2-l3.json",
+   "group": "s1-u2",
+   "groupLabel": "حساب المثلثات"
+  },
+  {
+   "id": "s1-u2-l4",
+   "grade": "s1",
+   "title": "امتحان درس: الزوايا المتناسبة · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u2-l4.json",
+   "group": "s1-u2",
+   "groupLabel": "حساب المثلثات"
+  },
+  {
+   "id": "s1-u2-l5",
+   "grade": "s1",
+   "title": "امتحان درس: التمثيل البياني للدوال المثلثية · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u2-l5.json",
+   "group": "s1-u2",
+   "groupLabel": "حساب المثلثات"
+  },
+  {
+   "id": "s1-u2-l6",
+   "grade": "s1",
+   "title": "امتحان درس: إيجاد قياس زاوية بمعلومية إحدى نسبها المثلثية · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u2-l6.json",
+   "group": "s1-u2",
+   "groupLabel": "حساب المثلثات"
+  },
+  {
+   "id": "s1-u2-all",
+   "grade": "s1",
+   "title": "امتحان شامل: حساب المثلثات · أولى ثانوي",
+   "count": 20,
+   "file": "exams/s1-u2-all.json",
    "group": "s1-branch",
    "groupLabel": "امتحانات شاملة للفروع"
   }

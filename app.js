@@ -119,7 +119,7 @@
 
   function fmtSize2(n) { return fmtSize(n); }
 
-  function mth(str) {
+  function legacyMath(str) {
     var t = esc(str);
     return t.replace(/[0-9A-Za-z(&\u221a\u2b1c][0-9A-Za-z\s,.:\/\u00d7\u00f7+=\u221a\u00b0()\[\]{}\-\u2212|<>\u2264\u2265\u00b2\u00b3\u2b1c&;]*/g, function (m) {
       if (!/[0-9=\u00d7\u00f7+\u221a]/.test(m)) return m;
@@ -127,6 +127,46 @@
     });
   }
 
+  function examMath(ex, s) { return ex.grade === 's1' ? mth(s) : legacyMath(s); }
+
+  // Format math runs as LTR, with Arabic symbols isolated individually.
+  function mth(str) {
+    var s = String(str == null ? '' : str).replace(/[\u200e\u200f]/g, '');
+    var atom = '(?:[0-9٠-٩]+π?|π|[سبصكلمنحأتθ])';
+    var unit = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|' + atom + '|\\([^()]+\\))';
+    var fraction = new RegExp('([−-]?)' + '(' + unit + ')\\s*/\\s*(' + unit + ')', 'g');
+    function symbols(t) {
+      return esc(t).replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, power, glyph) {
+        return '<sup>' + (power || (glyph === '²' ? '٢' : '٣')) + '</sup>';
+      }).replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
+        .replace(/[٠-٩]+/g, '<bdi dir="ltr" class="math-digits">$&</bdi>');
+    }
+    function body(t) {
+      var out = '', i = 0, m;
+      fraction.lastIndex = 0;
+      while ((m = fraction.exec(t))) {
+        var sign = m[1], before = t.slice(i, m.index);
+        if (sign && /[0-9٠-٩πθ)²³سبصكلمنحأت]\s*$/.test(t.slice(0, m.index))) { before += sign; sign = ''; }
+        out += symbols(before) + '<span class="frac"><span class="num">' + symbols(sign + m[2]) + '</span><span class="den">' + symbols(m[3]) + '</span></span>';
+        i = fraction.lastIndex;
+      }
+      return out + symbols(t.slice(i));
+    }
+    // Arabic words remain prose; trig names join their mathematical arguments.
+    var runs = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|[سبصكلمنحأت])(?![\u0621-\u064a])|[0-9٠-٩πθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
+    var out = '', pos = 0, match;
+    while ((match = runs.exec(s))) {
+      var whole = match[0], t = whole.trim(), start = match.index + whole.indexOf(t), end = start + t.length;
+      // Do not pull Arabic sentence commas or unmatched prose parentheses into math.
+      while (t && (/^[،,]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
+      while (t && (/[،,]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g)||[]).length > (t.match(/\)/g)||[]).length))) { t = t.slice(0,-1).trimEnd(); end = start+t.length; }
+      if (/[0-9٠-٩πθ√^²³=<>≤≥±∞]/.test(t)) {
+        out += esc(s.slice(pos,start)) + '<bdi dir="ltr" class="mth">' + body(t) + '</bdi>';
+        pos = end;
+      }
+    }
+    return out + esc(s.slice(pos));
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -363,7 +403,7 @@
       '<div class="exam__track"><i style="width:' + Math.round(X.i / n * 100) + '%"></i></div>' +
       '<div class="qcard">' +
         '<span class="qtag">' + (q.type === 'tf' ? 'صح أو غلط' : 'اختيار من متعدد') + '</span>' +
-        '<p class="qtext">' + mth(q.q) + '</p>' +
+        '<p class="qtext">' + examMath(ex, q.q) + '</p>' +
         (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="رسم السؤال">' : '') +
         '<div class="opts">';
     q.options.forEach(function (op, idx) {
@@ -374,15 +414,15 @@
         else cls += ' opt--dim';
       }
       html += '<button class="' + cls + '" type="button" data-opt="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
-        '<span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + mth(op) + '</span></button>';
+        '<span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + examMath(ex, op) + '</span></button>';
     });
     html += '</div>';
     if (answered) {
       var ok = pick === correct;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '">' +
         '<strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
-        (ok ? '' : '<span>الإجابة الصح: ' + mth(q.options[correct]) + '</span>') +
-        (q.explain ? '<p>' + mth(q.explain) + '</p>' : '') +
+        (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[correct]) + '</span>') +
+        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '') +
         '</div>';
     }
     html += '</div><div class="exam__foot">' +
@@ -433,10 +473,10 @@
       html += '<div class="rev ' + (ok ? 'rev--ok' : 'rev--bad') + '">' +
         '<div class="rev__head"><span class="rev__n">' + ar(i + 1) + '</span>' +
         '<span class="rev__mark">' + (ok ? '✓' : '✕') + '</span>' +
-        '<span class="rev__q">' + mth(q.q) + '</span></div>' +
-        '<div class="rev__a"><span>إجابتك: <b>' + (X.picks[i] == null ? 'ماحلّتش' : mth(q.options[X.picks[i]])) + '</b></span>' +
-        (ok ? '' : '<span>الصح: <b>' + mth(q.options[q.answer]) + '</b></span>') + '</div>' +
-        (q.explain ? '<p class="rev__ex">' + mth(q.explain) + '</p>' : '') +
+        '<span class="rev__q">' + examMath(ex, q.q) + '</span></div>' +
+        '<div class="rev__a"><span>إجابتك: <b>' + (X.picks[i] == null ? 'ماحلّتش' : examMath(ex, q.options[X.picks[i]])) + '</b></span>' +
+        (ok ? '' : '<span>الصح: <b>' + examMath(ex, q.options[q.answer]) + '</b></span>') + '</div>' +
+        (q.explain ? '<p class="rev__ex">' + examMath(ex, q.explain) + '</p>' : '') +
         '</div>';
     });
     html += '</div>';
