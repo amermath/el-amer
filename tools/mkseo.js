@@ -238,6 +238,7 @@ D.grades.forEach(g => {
     h1: `رياضيات ${g.name} · الترم الأول`,
     lead: `${num(gd.length)} ملف${exs.length ? ` و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال)` : ''} في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
     body: `<h2>الأقسام</h2><div class="grid">${secCards}</div>
+${(LESSONS[g.id] || []).length ? `<p class="tags"><a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)} بالترتيب — الدروس والوحدات ←</a></p>` : ''}
 <h2>الملفات</h2><ul class="files">${fileRows}</ul>
 ${lessonsBlock(g.id)}
 <p class="tags">${esc(STAGE[g.stage] || '')} · المنهج: الترم الأول · ${esc(g.note || '')}</p>`,
@@ -361,6 +362,53 @@ ${sibBlock}`,
   }));
 });
 
+
+
+/* ---------- صفحة المنهج: الدروس بالترتيب ---------- */
+D.grades.forEach(g => {
+  const ls = LESSONS[g.id] || [];
+  if (!ls.length) return;
+  const units = [];
+  ls.forEach(l => {
+    const u = l.unit || 'دروس';
+    let f = units.find(x => x.name === u);
+    if (!f) { f = { name: u, items: [] }; units.push(f); }
+    f.items.push(l);
+  });
+  const unitHtml = units.map((u, i) => `<h2>${esc(u.name)}</h2><ul class="files">${u.items.map(l => {
+    const exSlug = l.id.replace(new RegExp('^' + g.id + '-'), '');
+    return `<li><a href="/el-amer${esc(l.path)}">${esc(l.title)}</a><em>شرح الدرس · <a href="/el-amer/${g.id}/exams/${esc(exSlug)}/">امتحان الدرس</a></em></li>`;
+  }).join('')}</ul>`).join('\n');
+  const p = `/${g.id}/curriculum/`;
+  const desc = `منهج رياضيات ${aliasOf(g)} الترم الأول ${YEAR} بالترتيب: ${num(units.length)} وحدة و${num(ls.length)} درس، ولكل درس شرح وامتحان تفاعلي. إعداد مستر عامر عبدالناصر.`;
+  writePage(`${g.id}/curriculum`, page({
+    grade: g.id,
+    title: `منهج رياضيات ${aliasOf(g)} الترم الأول ${YEAR} — الدروس بالترتيب · مستر عامر`,
+    desc,
+    path: p,
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'المنهج' }]),
+    h1: `منهج رياضيات ${aliasOf(g)} · الترم الأول ${YEAR}`,
+    lead: `${num(units.length)} وحدة و${num(ls.length)} درس بالترتيب — كل درس وراه شرحه وامتحانه.`,
+    body: `<div class="card"><p style="margin:0">المنهج مقسّم على الوحدات زي ما هو في كتاب الوزارة. اضغط على اسم الدرس تفتح شرحه، أو على «امتحان الدرس» تحل 10 أسئلة وتشوف درجتك على طول.</p></div>
+${unitHtml}`,
+    cta: `<a class="btn" href="/el-amer/${g.id}/">صفحة ${esc(g.name)}</a>
+<a class="btn ghost" href="/el-amer/${g.id}/exams/">كل الامتحانات</a>`,
+    footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a> · <a href="/el-amer/grades/">باقي الصفوف</a>`,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        orgLd(),
+        { '@type': 'Course', name: `رياضيات ${g.name} — الترم الأول ${YEAR}`, description: desc, url: url(p), inLanguage: 'ar',
+          educationalLevel: g.name, provider: { '@type': 'EducationalOrganization', name: 'مستر عامر للرياضيات', url: BASE + '/' },
+          hasPart: units.map(u => ({ '@type': 'CreativeWork', name: u.name })) },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+          { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
+          { '@type': 'ListItem', position: 3, name: 'المنهج', item: url(p) }] }
+      ]
+    }
+  }));
+});
 
 /* ---------- صفحة مستقلة لكل امتحان ---------- */
 const OPT_LABELS = ['أ', 'ب', 'ج', 'د'];
