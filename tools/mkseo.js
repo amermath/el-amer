@@ -1,0 +1,286 @@
+/* El amer · مولد صفحات الظهور على جوجل (صفحات HTML حقيقية بدون #) */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const BASE = 'https://amermath.github.io/el-amer';
+global.window = {};
+eval(fs.readFileSync(path.join(ROOT, 'data/content.js'), 'utf8'));
+const D = window.ELAMER_CONTENT;
+const EX = JSON.parse(fs.readFileSync(path.join(ROOT, 'exams/index.json'), 'utf8'));
+
+const SECTIONS = [
+  { id: 'summaries', name: 'تلخيصات', title: 'التلخيصات', lead: 'تلخيص كل درس في الرياضيات، مكتوب ومظبوط للمراجعة السريعة قبل الحصة والامتحان.' },
+  { id: 'reviews', name: 'مراجعات', title: 'المراجعات', lead: 'مراجعات نهائية وأسئلة متوقعة على منهج الترم الأول كله.' },
+  { id: 'sharh', name: 'شرح العامر', title: 'شرح العامر', lead: 'شرح الدروس خطوة بخطوة بأمثلة محلولة وتمارين متدرجة وواجب على كل درس.' },
+  { id: 'questions', name: 'مذكرات الأسئلة', title: 'مذكرات الأسئلة', lead: 'أسئلة على كل درس بنفس ترتيب المنهج، ومعاها مساحة للحل.' },
+  { id: 'exams', name: 'امتحانات تفاعلية', title: 'امتحانات تفاعلية', lead: 'امتحان على كل درس، بتحله على الموقع وتعرف درجتك والإجابة الصح على طول.' },
+  { id: 'answers', name: 'مفاتيح الإجابات', title: 'مفاتيح الإجابات', lead: 'إجابة كل سؤال في الامتحانات التفاعلية مع سبب الحل، في ملف واحد لكل صف.' },
+  { id: 'models', name: 'نماذج امتحانات', title: 'نماذج امتحانات', lead: 'نماذج امتحانات الإدارات والاسترشادية على نظام الترم الأول.' },
+  { id: 'ministry', name: 'كتب الوزارة', title: 'كتب الوزارة', lead: 'كتاب الوزارة الرسمي للرياضيات، بينفتح من موقع الوزارة.' },
+  { id: 'assessments', name: 'كتب التقييمات', title: 'كتب التقييمات', lead: 'كتاب الأداءات والتقييمات الرسمي، والتقييمات الأسبوعية.' },
+  { id: 'baccalaureate', name: 'كتب البكالوريا', title: 'كتب البكالوريا', lead: 'كتب منهج البكالوريا للنظام الجديد.' }
+];
+const SEC = {};
+SECTIONS.forEach(s => SEC[s.id] = s);
+
+const STAGE = { primary: 'المرحلة الابتدائية', prep: 'المرحلة الإعدادية', secondary: 'المرحلة الثانوية' };
+const docs = D.docs.filter(Boolean);
+const examsByGrade = {};
+EX.exams.forEach(e => { (examsByGrade[e.grade] = examsByGrade[e.grade] || []).push(e); });
+
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const num = n => String(n);
+const url = p => BASE + p;
+
+const CSS = `
+*{box-sizing:border-box}
+body{margin:0;background:#F7F3E9;color:#14213d;font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;line-height:1.85}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+a{color:#14213d}
+.top{padding:14px 0 8px;border-bottom:2px solid #c9a227;margin-bottom:14px}
+.top a{font-weight:800;font-size:19px;text-decoration:none}
+.crumbs{font-size:13px;color:#5a6272;margin:0 0 10px}
+.crumbs a{color:#5a6272;text-decoration:none}
+h1{font-size:24px;line-height:1.5;margin:6px 0 10px}
+h2{font-size:18px;margin:26px 0 10px;padding-inline-start:10px;border-inline-start:4px solid #c9a227}
+.lead{color:#3d4657;font-size:15px;margin:0 0 6px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 14px rgba(14,30,58,.07)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.s{display:block;background:#fff;border-radius:14px;padding:12px 14px;text-decoration:none;box-shadow:0 4px 14px rgba(14,30,58,.07)}
+.s b{display:block;font-size:16px}
+.s span{font-size:13px;color:#5a6272}
+ul.files{list-style:none;padding:0;margin:0}
+ul.files li{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;box-shadow:0 3px 10px rgba(14,30,58,.06);font-size:14px}
+ul.files li a{text-decoration:none;font-weight:700}
+ul.files li em{font-style:normal;color:#5a6272;font-size:12.5px;display:block}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.btn{display:inline-block;background:#14213d;color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;font-weight:700;font-size:15px}
+.btn.ghost{background:#fff;color:#14213d;border:1.5px solid #14213d}
+footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
+footer a{color:#14213d}
+.tags{font-size:13px;color:#5a6272;margin:8px 0 0}
+`;
+
+function page(opts) {
+  const { title, desc, path: p, crumbs, h1, lead, body, jsonld } = opts;
+  return `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url(p)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0E1E3A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مستر عامر · سلسلة العامر">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url(p)}">
+<meta property="og:image" content="${BASE}/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/el-amer/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/el-amer/icons/apple-touch-icon-180.png">
+<style>${CSS}</style>
+<script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/el-amer/">مستر عامر · سلسلة العامر · رياضيات</a></div>
+<div class="crumbs">${crumbs}</div>
+<main>
+<h1>${esc(h1)}</h1>
+<p class="lead">${esc(lead)}</p>
+${body}
+<div class="cta">
+<a class="btn" href="/el-amer/#/g/${opts.grade || ''}${opts.section ? '/' + opts.section : ''}">افتح التطبيق</a>
+<a class="btn ghost" href="https://wa.me/201100245303">كلّم مستر عامر</a>
+</div>
+</main>
+<footer>
+<p>سلسلة العامر · رياضيات · إعداد الأستاذ عامر عبدالناصر · <a href="https://wa.me/201100245303">01100245303</a></p>
+<p>${opts.footLinks || ''}</p>
+</footer>
+</div>
+</body>
+</html>
+`;
+}
+
+function breadcrumbs(list) {
+  return list.map((x, i) => (x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : esc(x.label))).join(' › ');
+}
+
+function orgLd() {
+  return {
+    '@type': 'EducationalOrganization',
+    name: 'مستر عامر للرياضيات',
+    alternateName: 'سلسلة العامر',
+    url: BASE + '/',
+    logo: BASE + '/icons/icon-512.png',
+    telephone: '+201100245303',
+    areaServed: 'EG',
+    founder: { '@type': 'Person', name: 'عامر عبدالناصر' }
+  };
+}
+
+const written = [];
+function writePage(p, html) {
+  const dir = path.join(ROOT, p);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
+  written.push(p);
+}
+
+/* ---------- صفحة كل الصفوف ---------- */
+const gradesLinks = D.grades.map(g => {
+  const gd = docs.filter(x => x.grade === g.id);
+  const ex = (examsByGrade[g.id] || []).length;
+  return `<a class="s" href="/el-amer/${g.id}/"><b>${esc(g.name)}</b><span>${num(gd.length)} ملف · ${num(ex)} امتحان تفاعلي</span></a>`;
+}).join('\n');
+
+writePage('grades', page({
+  title: 'كل صفوف الرياضيات · مذكرات وامتحانات مستر عامر',
+  desc: 'مكتبة رياضيات كاملة من الرابع الابتدائي للثالث الثانوي: مذكرات شرح وأسئلة، مراجعات، امتحانات تفاعلية، نماذج إدارات، وكتب الوزارة. إعداد مستر عامر عبدالناصر.',
+  path: '/grades/',
+  crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف' }]),
+  h1: 'رياضيات لكل الصفوف · من الرابع الابتدائي للثالث الثانوي',
+  lead: 'اختار صفك تلاقي مذكرات الشرح والأسئلة، المراجعات، الامتحانات التفاعلية، نماذج الإدارات، وكتب الوزارة والتقييمات. كل المحتوى للترم الأول.',
+  body: `<h2>الصفوف</h2><div class="grid">${gradesLinks}</div>
+<h2>إيه اللي موجود في كل صف</h2>
+<div class="card"><p>شرح العامر: شرح الدروس خطوة بخطوة بأمثلة محلولة وتمارين وواجب على كل درس.<br>
+مذكرات الأسئلة: أسئلة على كل درس بنفس ترتيب المنهج.<br>
+امتحانات تفاعلية: امتحان على كل درس بدرجة فورية وإجابة مصححة.<br>
+مفاتيح الإجابات: إجابة كل سؤال مع سبب الحل.<br>
+نماذج امتحانات الإدارات، وكتب الوزارة والتقييمات الرسمية.</p></div>`,
+  footLinks: D.grades.map(g => `<a href="/el-amer/${g.id}/">${esc(g.name)}</a>`).join(' · '),
+  jsonld: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgLd(),
+      { '@type': 'CollectionPage', name: 'كل صفوف الرياضيات · مستر عامر', url: url('/grades/'), inLanguage: 'ar',
+        isPartOf: { '@type': 'WebSite', name: 'مستر عامر · سلسلة العامر', url: BASE + '/' } },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+        { '@type': 'ListItem', position: 2, name: 'كل الصفوف', item: url('/grades/') }] }
+    ]
+  }
+}));
+
+/* ---------- صفحة كل صف + صفحات الأقسام ---------- */
+D.grades.forEach(g => {
+  const gd = docs.filter(x => x.grade === g.id);
+  const exs = examsByGrade[g.id] || [];
+  const qTotal = exs.reduce((a, e) => a + e.count, 0);
+  const secs = SECTIONS.filter(s => s.id === 'exams' ? exs.length : gd.some(x => x.section === s.id));
+
+  const secCards = secs.map(s => {
+    const n = s.id === 'exams' ? exs.length : gd.filter(x => x.section === s.id).length;
+    const sub = s.id === 'exams' ? `${num(n)} امتحان · ${num(qTotal)} سؤال` : `${num(n)} ملف`;
+    return `<a class="s" href="/el-amer/${g.id}/${s.id}/"><b>${esc(s.title)}</b><span>${sub} · ${esc(s.lead.slice(0, 60))}…</span></a>`;
+  }).join('\n');
+
+  const fileRows = gd.map(d => {
+    const link = d.file ? `${BASE}/${d.file}` : (d.src || '#');
+    const kind = d.file ? 'ملف PDF' : 'لينك موقع الوزارة';
+    return `<li><a href="${esc(link)}" rel="noopener">${esc(d.title)}</a><em>${esc(SEC[d.section] ? SEC[d.section].title : d.section)} · ${d.pages ? num(d.pages) + ' صفحة · ' : ''}${kind}</em></li>`;
+  }).join('\n');
+
+  const otherGrades = D.grades.filter(x => x.id !== g.id).map(x => `<a href="/el-amer/${x.id}/">${esc(x.name)}</a>`).join(' · ');
+
+  writePage(g.id, page({
+    grade: g.id,
+    title: `رياضيات ${g.name} الترم الأول · مذكرات وامتحانات مستر عامر`,
+    desc: `كل رياضيات ${g.name} الترم الأول في مكان واحد: شرح العامر، مذكرات أسئلة، مراجعات، ${num(exs.length)} امتحان تفاعلي، مفاتيح إجابات، نماذج إدارات، وكتب الوزارة والتقييمات. إعداد مستر عامر عبدالناصر.`,
+    path: `/${g.id}/`,
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name }]),
+    h1: `رياضيات ${g.name} · الترم الأول`,
+    lead: `${num(gd.length)} ملف و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال) في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
+    body: `<h2>الأقسام</h2><div class="grid">${secCards}</div>
+<h2>الملفات</h2><ul class="files">${fileRows}</ul>
+<p class="tags">${esc(STAGE[g.stage] || '')} · المنهج: الترم الأول · ${esc(g.note || '')}</p>`,
+    footLinks: `باقي الصفوف: ${otherGrades}`,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        orgLd(),
+        { '@type': 'CollectionPage', name: `رياضيات ${g.name} الترم الأول`, url: url(`/${g.id}/`), inLanguage: 'ar',
+          description: `مذكرات وشرح وامتحانات رياضيات ${g.name} الترم الأول`,
+          isPartOf: { '@type': 'WebSite', name: 'مستر عامر · سلسلة العامر', url: BASE + '/' },
+          hasPart: secs.map(s => ({ '@type': 'WebPage', name: `${s.title} · ${g.name}`, url: url(`/${g.id}/${s.id}/`) })) },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+          { '@type': 'ListItem', position: 2, name: 'كل الصفوف', item: url('/grades/') },
+          { '@type': 'ListItem', position: 3, name: g.name, item: url(`/${g.id}/`) }] }
+      ]
+    }
+  }));
+
+  secs.forEach(s => {
+    const list = gd.filter(x => x.section === s.id);
+    let body = '';
+    if (s.id === 'exams') {
+      const rows = exs.map(e => `<li><a href="/el-amer/#/x/${esc(e.id)}">${esc(e.title)}</a><em>${num(e.count)} سؤال · تصحيح فوري</em></li>`).join('\n');
+      body = `<h2>الامتحانات (${num(exs.length)} امتحان · ${num(qTotal)} سؤال)</h2><ul class="files">${rows}</ul>`;
+    } else {
+      const rows = list.map(d => {
+        const link = d.file ? `${BASE}/${d.file}` : (d.src || '#');
+        return `<li><a href="${esc(link)}" rel="noopener">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? ' · ملف PDF' : ' · بينفتح من موقع الوزارة'}</em></li>`;
+      }).join('\n');
+      body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
+    }
+    const desc = s.id === 'exams'
+      ? `${num(exs.length)} امتحان تفاعلي في رياضيات ${g.name} الترم الأول (${num(qTotal)} سؤال): احل على الموقع، اعرف درجتك، وشوف الإجابة الصح. إعداد مستر عامر عبدالناصر.`
+      : `${s.lead} رياضيات ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`;
+
+    writePage(`${g.id}/${s.id}`, page({
+      grade: g.id, section: s.id,
+      title: `${s.title} · رياضيات ${g.name} الترم الأول · مستر عامر`,
+      desc,
+      path: `/${g.id}/${s.id}/`,
+      crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: s.title }]),
+      h1: `${s.title} · رياضيات ${g.name} · الترم الأول`,
+      lead: s.lead,
+      body,
+      footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a> · ${otherGrades}`,
+      jsonld: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          orgLd(),
+          { '@type': 'CollectionPage', name: `${s.title} · ${g.name}`, url: url(`/${g.id}/${s.id}/`), inLanguage: 'ar', description: desc,
+            isPartOf: { '@type': 'WebSite', name: 'مستر عامر · سلسلة العامر', url: BASE + '/' } },
+          { '@type': 'BreadcrumbList', itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+            { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
+            { '@type': 'ListItem', position: 3, name: s.title, item: url(`/${g.id}/${s.id}/`) }] }
+        ]
+      }
+    }));
+  });
+});
+
+/* ---------- sitemap + robots ---------- */
+const today = new Date().toISOString().slice(0, 10);
+const sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+sm.push(`  <url><loc>${BASE}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`);
+written.forEach(p => {
+  const pr = p.split('/').filter(Boolean).length === 1 ? '0.9' : '0.8';
+  sm.push(`  <url><loc>${url('/' + p + '/')}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${pr}</priority></url>`);
+});
+sm.push('</urlset>');
+fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sm.join('\n') + '\n', 'utf8');
+
+fs.writeFileSync(path.join(ROOT, 'robots.txt'),
+`User-agent: *
+Allow: /
+Disallow: /el-amer/#/
+
+Sitemap: ${BASE}/sitemap.xml
+`, 'utf8');
+
+console.log('pages:', written.length + 1);
+console.log(written.join('\n'));

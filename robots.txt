@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amermath.github.io/el-amer/sitemap.xml

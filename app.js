@@ -513,6 +513,7 @@
           '<a class="btn" href="https://wa.me/201100245303" target="_blank" rel="noopener">كلّم مستر عامر</a>' +
           '<button class="btn" id="shareBtn" type="button">شارك التطبيق</button>' +
           '<a class="btn" href="#/qr">كروت QR للطبع</a>' +
+          '<a class="btn" href="/el-amer/grades/">صفحات كل الصفوف</a>' +
         '</div>' +
       '</div>';
   }
