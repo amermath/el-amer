@@ -577,6 +577,7 @@
       '<button class="search__clear" id="qClear" type="button" hidden>✕</button></div></div>';
 
     html += '<div id="searchResults"></div>';
+    html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/progress">تقدّمي</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -1099,11 +1100,110 @@
     openViewer(doc.id);
   }
 
+  var STUDY = window.ELAMER_STUDY || {grades:{},titles:{}};
+  var STUDY_PLAN = 'elamer.study.plan', STUDY_DONE = 'elamer.study.done';
+  var WHATSAPP_PROGRESS = 'https://wa.me/?text=%D9%85%D9%84%D8%AE%D8%B5+%D8%AA%D9%82%D8%AF%D9%85%D9%8A+%D9%81%D9%8A+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A7%D8%AA+%7C+%D8%B3%D9%84%D8%B3%D9%84%D8%A9+%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%B1';
+  var DAY = 86400000;
+  function dayString(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function dayNum(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return NaN;
+    var d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0,10) === s ? d.getTime()/DAY : NaN;
+  }
+  function studyDate(n) {
+    return new Date(n*DAY).toLocaleDateString('ar-EG', {weekday:'long', month:'long', day:'numeric', timeZone:'UTC'});
+  }
+  function studyGrades(active) {
+    return '<option value="">اختار الصف</option>' + D.grades.map(function(g) {
+      return '<option value="'+esc(g.id)+'"'+(g.id===active?' selected':'')+'>'+esc(g.name)+'</option>';
+    }).join('');
+  }
+  function studyDone() { return store.get(STUDY_DONE,{}) || {}; }
+  function studyLinks(l) {
+    return (l.path ? '<a href="'+esc('.'+l.path)+'">شرح الدرس</a>' : '') + '<a href="#/x/'+esc(l.id)+'">اختبار الدرس</a>';
+  }
+  function studyLesson(l, done) {
+    return '<div class="study-item"><label><input type="checkbox" data-study-lesson="'+esc(l.id)+'"'+(done[l.id]?' checked':'')+'><span>'+esc(l.title)+'</span></label><small>'+esc(l.unit)+'</small><div class="study-links">'+studyLinks(l)+'</div></div>';
+  }
+  function bindStudyChecks(root) {
+    root.addEventListener('change',function(ev) {
+      var id=ev.target.getAttribute('data-study-lesson');
+      if (!id) return;
+      var d=studyDone();
+      if (ev.target.checked) d[id]=true; else delete d[id];
+      store.set(STUDY_DONE,d);
+      if (Boolean(studyDone()[id]) !== ev.target.checked) {ev.target.checked=!ev.target.checked; toast('المتصفح ما قدرش يحفظ التقدم على الجهاز.');}
+    });
+  }
+  function renderStudyPlan() {
+    var p = store.get(STUDY_PLAN,{}) || {}, today=dayString(new Date());
+    app.innerHTML = subbar('خطة المذاكرة','رياضيات · الترم الأول','#/') +
+      '<form id="study-form" class="study-panel"><p>اختار صفّك ومعاد الامتحان. الخطة توزّع دروس الرياضيات من النهارده لحد اليوم اللي قبل الامتحان.</p>' +
+      '<div class="study-fields"><label>الصف<select id="study-grade" required>'+studyGrades(p.grade)+'</select></label>'+
+      '<label>تاريخ الامتحان<input id="study-date" type="date" required min="'+esc(today)+'" value="'+esc(p.exam || '')+'"></label></div>'+
+      '<button class="btn btn--gold" type="submit">اعمل خطة المذاكرة</button> <a class="btn" href="#/progress">تقدّمي</a><p id="study-msg" class="study-msg" role="status"></p></form><div id="study-out"></div>'+footer();
+    document.title='خطة المذاكرة · مستر عامر';
+    var form=document.getElementById('study-form'), output=document.getElementById('study-out'), grade=form.querySelector('select'), date=form.querySelector('input'), msg=document.getElementById('study-msg');
+    bindStudyChecks(output);
+    function build(g,start,end,expire) {
+      output.innerHTML=''; msg.textContent='';
+      var lessons=STUDY.grades[g], days=dayNum(end)-dayNum(start), done=studyDone();
+      if (!lessons || !lessons.length) { msg.textContent='قائمة دروس الصف ده لسه مش متاحة لخطة المذاكرة.'; return false; }
+      if (days < 0 || !Number.isFinite(days)) { msg.textContent='اختار تاريخ النهارده أو تاريخ جاي.'; return false; }
+      if (days>365) {msg.textContent='اختار موعد امتحان خلال سنة.'; return false;}
+      if (expire) msg.textContent='ميعاد الامتحان اللي حفظته عدى. اختار ميعاد جديد لو حابب تبدأ خطة تانية.';
+      var slots=Math.max(1,days), html='<div class="grouphead">'+ar(lessons.length)+' درس · '+ar(slots)+' يوم</div>';
+      if (!days) html+='<p class="note">الامتحان النهارده. دي قائمة مراجعة سريعة، ابدأ بالدروس اللي محتاجة وقت أكتر.</p>';
+      if (days && lessons.length/slots>5) html+='<p class="note">الوقت ضيق وفيه دروس كتير في اليوم. ابدأ بالدروس اللي محتاج تراجعها أكتر.</p>';
+      for(var i=0;i<slots;i++) {
+        var a= slots>=lessons.length ? Math.ceil(i*lessons.length/slots) : Math.floor(i*lessons.length/slots);
+        var b= slots>=lessons.length ? Math.ceil((i+1)*lessons.length/slots) : Math.floor((i+1)*lessons.length/slots);
+        html+='<details class="study-day"'+(i===0 || dayNum(start)+i===dayNum(today)?' open':'')+'><summary>'+esc(studyDate(dayNum(start)+i))+' <small>'+(b>a?ar(b-a)+' درس':'مراجعة')+'</small></summary>'+
+          (a===b?'<p>راجع الدروس اللي اتحلت قبل كده، وركّز على الأسئلة اللي غلطت فيها.</p>':lessons.slice(a,b).map(function(l){return studyLesson(l,done);}).join(''))+'</details>';
+      }
+      output.innerHTML=html; return true;
+    }
+    form.addEventListener('submit',function(ev){ev.preventDefault(); if(build(grade.value,today,date.value,false)) store.set(STUDY_PLAN,{grade:grade.value,start:today,exam:date.value});});
+    if(p.grade && p.start && p.exam) build(p.grade,p.start,p.exam,dayNum(p.exam)<dayNum(today));
+  }
+  function renderStudyProgress() {
+    var plan=store.get(STUDY_PLAN,{}) || {}, active=store.get('elamer.study.progressGrade',plan.grade || 's1');
+    app.innerHTML=subbar('تقدّمي','رياضيات · الترم الأول','#/')+'<div class="study-panel"><p>التقدم والدرجات محفوظين على المتصفح ده، من غير حساب. الدرجة المعروضة هي آخر محاولة لكل اختبار.</p><div class="study-fields"><label>الصف<select id="progress-grade">'+studyGrades(active)+'</select></label></div><a class="btn" href="#/study">خطة المذاكرة</a></div><div id="progress-out"></div>'+footer();
+    document.title='تقدّمي في الرياضيات · مستر عامر';
+    var out=document.getElementById('progress-out'), select=document.getElementById('progress-grade');
+    function paint(g) {
+      if (!gradeById[g]) {out.textContent='';return;}
+      var lessons=STUDY.grades[g] || [], done=studyDone(), results=examResults() || {};
+      var marked=lessons.filter(function(l){return done[l.id]===true;}).length;
+      var ids=Object.keys(results).filter(function(id){var x=STUDY.titles[id], r=results[id]; return x && x.grade===g && r && Number.isFinite(r.score) && r.total>0 && r.score>=0 && r.score<=r.total;}).sort(function(a,b){return results[b].at-results[a].at;});
+      var html='<div class="grouphead">ملخص '+esc(gradeById[g].name)+'</div><div class="study-panel">'+(lessons.length?'<p><strong>'+ar(marked)+' من '+ar(lessons.length)+'</strong> درس علّمت عليه إنه خلص.</p>':'<p>قائمة الدروس لسه مش متاحة للصف ده.</p>')+'<p><strong>'+ar(ids.length)+'</strong> اختبار له نتيجة على الجهاز ده.</p></div>';
+      if(ids.length) html+='<div class="grouphead">آخر درجة لكل اختبار</div><div class="list">'+ids.map(function(id){var r=results[id]; return '<a class="doc" href="#/x/'+esc(id)+'"><span class="doc__text"><strong>'+esc(STUDY.titles[id].title)+'</strong><small>'+ar(r.score)+' من '+ar(r.total)+'</small></span></a>';}).join('')+'</div>';
+      if(marked || ids.length) {
+        var summary=['ملخص تقدمي في الرياضيات | سلسلة العامر',gradeById[g].name];
+        if(lessons.length) summary.push('الدروس اللي خلصتها: '+ar(marked)+' من '+ar(lessons.length));
+        summary.push('الاختبارات اللي ليها نتيجة: '+ar(ids.length));
+        ids.slice(0,5).forEach(function(id){var r=results[id];summary.push(STUDY.titles[id].title+': '+ar(r.score)+' من '+ar(r.total));});
+        if(ids.length>5) summary.push('الدرجات دي لآخر ٥ اختبارات.');
+        html+='<details class="study-day"><summary>شارك التقدم مع ولي الأمر</summary><p>راجع الملخص وانسخه. افتح واتساب، اختار ولي الأمر والصق الملخص قبل الإرسال.</p><textarea id="progress-summary" readonly aria-label="ملخص التقدم">'+esc(summary.join('\n'))+'</textarea><button class="btn" id="progress-copy" type="button">انسخ الملخص</button> <a class="btn btn--gold" href="'+esc(WHATSAPP_PROGRESS)+'" target="_blank" rel="noopener">افتح واتساب</a><p role="status" id="progress-copy-status"></p></details>';
+      }
+      out.innerHTML=html;
+      var btn=document.getElementById('progress-copy');
+      if(btn) btn.addEventListener('click',function(){var box=document.getElementById('progress-summary'), st=document.getElementById('progress-copy-status');
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function(){st.textContent='الملخص اتنسخ.';},selectText); else selectText();
+        function selectText(){box.focus();box.select();st.textContent='النص متحدد، انسخه من قائمة الموبايل.';}
+      });
+    }
+    select.addEventListener('change',function(){store.set('elamer.study.progressGrade',select.value);paint(select.value);});
+    paint(select.value);
+  }
+
   /* ---------------- router ---------------- */
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
     var m;
+    if (h === '/study') { renderStudyPlan(); window.scrollTo(0, 0); return; }
+    if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
     if ((m = h.match(/^\/x\/([\w-]+)$/))) { startExam(m[1]); return; }
     if ((m = h.match(/^\/d\/([\w-]+)$/))) { openDropDoc(m[1]); return; }

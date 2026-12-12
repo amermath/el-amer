@@ -448,3 +448,23 @@ h1,h2,h3,p{margin:0}
 .rad{white-space:nowrap}
 .rad>.radicand{border-top:1px solid currentColor;padding:0 .16em 0 .1em;margin-inline-start:.06em}
 .mth sup{font-size:.72em;vertical-align:super;line-height:0}
+
+/* Study planner and personal progress */
+.study-shortcuts,.study-links{display:flex;gap:.55rem;flex-wrap:wrap;margin:.65rem 0}
+.study-panel,.study-day{background:var(--card,#fff);border:1px solid var(--line,#e6dfce);border-radius:16px;margin:12px 0;padding:14px;color:var(--ink,#111c33);overflow-wrap:anywhere}
+.study-panel p,.study-day p{margin:0 0 .75rem}
+.study-panel .study-msg{color:#903324;margin:.5rem 0 0}
+.study-msg:empty{display:none}
+.study-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr));gap:.75rem;margin-bottom:.75rem}
+.study-fields label{display:grid;gap:.35rem;min-width:0;font-weight:700}
+.study-fields select,.study-fields input,.study-day textarea{width:100%;box-sizing:border-box;min-height:45px;border:1px solid var(--line,#e6dfce);background:#fff;color:#111c33;border-radius:10px;padding:.45rem;font:inherit}
+.study-fields input[type=date]{direction:ltr;text-align:right}
+.study-day summary{cursor:pointer;font-weight:800;padding-block:5px}
+.study-day summary small,.study-item small{color:#566078;font-weight:600}
+.study-day summary small{margin-inline-start:.45rem}
+.study-item{margin-top:.6rem;padding-top:.65rem;border-top:1px solid var(--line,#e6dfce)}
+.study-item label{display:flex;gap:.55rem;align-items:center;min-height:40px;font-weight:700;cursor:pointer}
+.study-item input{inline-size:20px;block-size:20px;flex:none;accent-color:#1f7a5a}
+.study-item small,.study-links{margin-inline-start:1.75rem}
+.study-links a{color:#16456d;text-decoration:underline;text-underline-offset:3px}
+.study-day textarea{min-height:12rem;resize:vertical;display:block;margin-bottom:.6rem}
