@@ -1,0 +1,163 @@
+/* El amer · مولد صفحة HTML لكل درس (شرح مختصر + أمثلة محلولة + لينك الامتحان) */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const BASE = 'https://amermath.github.io/el-amer';
+global.window = {};
+eval(fs.readFileSync(path.join(ROOT, 'data/content.js'), 'utf8'));
+const D = window.ELAMER_CONTENT;
+const IDX = JSON.parse(fs.readFileSync(path.join(ROOT, 'exams/index.json'), 'utf8'));
+
+const GRADES = {};
+D.grades.forEach(g => GRADES[g.id] = g);
+
+const CSS = `
+*{box-sizing:border-box}
+body{margin:0;background:#F7F3E9;color:#14213d;font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;line-height:1.9}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+a{color:#14213d}
+.top{padding:14px 0 8px;border-bottom:2px solid #c9a227;margin-bottom:14px}
+.top a{font-weight:800;font-size:19px;text-decoration:none}
+.crumbs{font-size:13px;color:#5a6272;margin:0 0 10px}
+.crumbs a{color:#5a6272;text-decoration:none}
+h1{font-size:23px;line-height:1.55;margin:6px 0 12px}
+h2{font-size:17px;margin:24px 0 10px;padding-inline-start:10px;border-inline-start:4px solid #c9a227}
+.lead{color:#3d4657;font-size:15.5px;margin:0 0 8px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 14px rgba(14,30,58,.07)}
+ol.rules{margin:8px 0 0;padding-inline-start:20px}
+ol.rules li{margin:8px 0;font-size:15px}
+.ex{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 14px rgba(14,30,58,.07)}
+.ex .q{color:#c0392b;font-weight:700;margin:0 0 8px;font-size:15px}
+.ex .a{color:#14213d;margin:0 0 6px;font-size:15px}
+.ex .s{color:#1b7a3e;margin:0;font-size:14.5px}
+.prac{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 14px rgba(14,30,58,.07)}
+.prac p{margin:6px 0;font-size:15px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.btn{display:inline-block;background:#14213d;color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;font-weight:700;font-size:15px}
+.btn.ghost{background:#fff;color:#14213d;border:1.5px solid #14213d}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;font-size:14px}
+.nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
+footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
+footer a{color:#14213d}
+`;
+
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const url = p => BASE + p;
+
+function lessonTitle(exTitle) {
+  return exTitle.replace(/^امتحان درس:\s*/, '').replace(/\s*·\s*.+$/, '').trim();
+}
+
+const manifest = {};
+const contentDir = path.join(__dirname, 'lessons');
+const specs = {};
+fs.readdirSync(contentDir).filter(f => f.endsWith('.json')).forEach(f => {
+  specs[f.replace(/\.json$/, '')] = JSON.parse(fs.readFileSync(path.join(contentDir, f), 'utf8'));
+});
+
+let written = 0;
+Object.keys(specs).forEach(grade => {
+  const g = GRADES[grade];
+  if (!g) return;
+  const spec = specs[grade];
+  const lessons = IDX.exams.filter(e => e.grade === grade && /u\d+-l\d+/.test(e.id));
+  manifest[grade] = [];
+  lessons.forEach((e, i) => {
+    const c = spec[e.id];
+    if (!c) return; // صفحة الدرس بتتعمل لما يكون فيه محتوى معتمد
+    const ex = JSON.parse(fs.readFileSync(path.join(ROOT, 'exams', e.id + '.json'), 'utf8'));
+    const title = lessonTitle(e.title);
+    const unit = e.groupLabel || '';
+    const qs = ex.questions;
+    const examples = qs.slice(0, 5).map(q => ({
+      q: q.q, a: q.options[q.answer], s: q.explain
+    }));
+    const practice = qs.slice(5, 8).map(q => q.q);
+    const prev = lessons[i - 1], next = lessons[i + 1];
+    const p = `/${grade}/l/${e.id}/`;
+    const pageUrl = url(p);
+    const desc = `${title} — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر، مع امتحان تفاعلي على الدرس.`;
+
+    const html = `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شرح درس ${esc(title)} · رياضيات ${esc(g.name)} الترم الأول · مستر عامر</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${pageUrl}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0E1E3A">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="مستر عامر · سلسلة العامر">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="${esc('شرح درس ' + title + ' · ' + g.name)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${pageUrl}">
+<meta property="og:image" content="${BASE}/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/el-amer/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/el-amer/icons/apple-touch-icon-180.png">
+<style>${CSS}</style>
+<script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'EducationalOrganization', name: 'مستر عامر للرياضيات', alternateName: 'سلسلة العامر', url: BASE + '/', logo: BASE + '/icons/icon-512.png', telephone: '+201100245303', areaServed: 'EG', founder: { '@type': 'Person', name: 'عامر عبدالناصر' } },
+        { '@type': 'LearningResource', name: 'شرح درس ' + title + ' — ' + g.name, description: desc, url: pageUrl, inLanguage: 'ar', learningResourceType: 'شرح درس', educationalLevel: g.name, teaches: c.rules, isPartOf: { '@type': 'Course', name: 'رياضيات ' + g.name + ' — الترم الأول', provider: { '@type': 'EducationalOrganization', name: 'مستر عامر للرياضيات', url: BASE + '/' } } },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+          { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${grade}/`) },
+          { '@type': 'ListItem', position: 3, name: 'شرح درس ' + title, item: pageUrl }] }
+      ]
+    })}</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/el-amer/">مستر عامر · سلسلة العامر · رياضيات</a></div>
+<div class="crumbs"><a href="/el-amer/">الرئيسية</a> › <a href="/el-amer/${grade}/">${esc(g.name)}</a> › <a href="/el-amer/${grade}/sharh/">شرح العامر</a> › ${esc(title)}</div>
+<main>
+<h1>شرح درس ${esc(title)} — رياضيات ${esc(g.name)} — الترم الأول</h1>
+<p class="lead">${esc(c.idea)}</p>
+<p class="lead">${esc(unit)} · الدرس ${esc(String(i + 1))} من ${esc(String(lessons.length))} في شرح ${esc(g.name)} الترم الأول.</p>
+
+<h2>القواعد اللي محتاجها في الدرس</h2>
+<div class="card"><ol class="rules">${c.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
+
+<h2>أمثلة محلولة</h2>
+${examples.map((x, k) => `<div class="ex"><p class="q">مثال ${esc(String(k + 1))}: ${esc(x.q)}</p><p class="a">الإجابة: <b>${esc(x.a)}</b></p><p class="s">${esc(x.s)}</p></div>`).join('\n')}
+
+${c.trap ? `<h2>غلطة شائعة</h2><div class="card"><p>${esc(c.trap)}</p></div>` : ''}
+
+<h2>جرّب بنفسك</h2>
+<div class="prac">${practice.map((q, k) => `<p>${esc(String(k + 1))}. ${esc(q)}</p>`).join('')}</div>
+
+<div class="cta">
+<a class="btn" href="/el-amer/#/x/${esc(e.id)}">حل الامتحان التفاعلي على الدرس</a>
+<a class="btn ghost" href="/el-amer/${grade}/sharh/">كل دروس ${esc(g.name)}</a>
+</div>
+
+<div class="nav">
+${prev && spec[prev.id] ? `<a href="/el-amer/${grade}/l/${prev.id}/">→ الدرس السابق: ${esc(lessonTitle(prev.title))}</a>` : ''}
+<a href="/el-amer/${grade}/">صفحة ${esc(g.name)}</a>
+${next && spec[next.id] ? `<a href="/el-amer/${grade}/l/${next.id}/">الدرس التالي: ${esc(lessonTitle(next.title))} ←</a>` : ''}
+</div>
+</main>
+<footer>
+<p>سلسلة العامر · رياضيات · إعداد الأستاذ عامر عبدالناصر · <a href="https://wa.me/201100245303">01100245303</a></p>
+</footer>
+</div>
+</body>
+</html>
+`;
+    const dir = path.join(ROOT, grade, 'l', e.id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
+    manifest[grade].push({ id: e.id, title, unit, path: p });
+    written++;
+  });
+});
+
+fs.writeFileSync(path.join(contentDir, 'manifest.json'), JSON.stringify(manifest, null, 1), 'utf8');
+console.log('lesson pages:', written);
+Object.keys(manifest).forEach(g => console.log('  ', g, manifest[g].length));

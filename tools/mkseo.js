@@ -8,6 +8,20 @@ global.window = {};
 eval(fs.readFileSync(path.join(ROOT, 'data/content.js'), 'utf8'));
 const D = window.ELAMER_CONTENT;
 const EX = JSON.parse(fs.readFileSync(path.join(ROOT, 'exams/index.json'), 'utf8'));
+let LESSONS = {};
+try { LESSONS = JSON.parse(fs.readFileSync(path.join(__dirname, 'lessons/manifest.json'), 'utf8')); } catch (e) { LESSONS = {}; }
+function lessonsBlock(grade) {
+  const ls = LESSONS[grade] || [];
+  if (!ls.length) return '';
+  const units = {};
+  ls.forEach(l => { const u = l.unit || 'دروس'; (units[u] = units[u] || []).push(l); });
+  let h = '<h2>شرح الدروس (' + ls.length + ' درس)</h2>';
+  Object.keys(units).forEach(u => {
+    h += '<div class="card"><p style="margin:0 0 8px;font-weight:800">' + esc(u) + '</p><ul class="files" style="margin:0">' +
+      units[u].map(l => '<li><a href="/el-amer' + l.path + '">شرح درس ' + esc(l.title) + '</a></li>').join('') + '</ul></div>';
+  });
+  return h;
+}
 
 const SECTIONS = [
   { id: 'summaries', hint: 'تلخيص كل درس', name: 'تلخيصات', title: 'التلخيصات', lead: 'تلخيص كل درس في الرياضيات، مكتوب ومظبوط للمراجعة السريعة قبل الحصة والامتحان.' },
@@ -140,7 +154,8 @@ function writePage(p, html) {
 const gradesLinks = D.grades.map(g => {
   const gd = docs.filter(x => x.grade === g.id);
   const ex = (examsByGrade[g.id] || []).length;
-  return `<a class="s" href="/el-amer/${g.id}/"><b>${esc(g.name)}</b><span>${num(gd.length)} ملف · ${num(ex)} امتحان تفاعلي</span></a>`;
+  const ln = (LESSONS[g.id] || []).length;
+  return `<a class="s" href="/el-amer/${g.id}/"><b>${esc(g.name)}</b><span>${num(gd.length)} ملف · ${num(ex)} امتحان تفاعلي${ln ? ' · ' + num(ln) + ' شرح درس' : ''}</span></a>`;
 }).join('\n');
 
 writePage('grades', page({
@@ -202,6 +217,7 @@ D.grades.forEach(g => {
     lead: `${num(gd.length)} ملف و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال) في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
     body: `<h2>الأقسام</h2><div class="grid">${secCards}</div>
 <h2>الملفات</h2><ul class="files">${fileRows}</ul>
+${lessonsBlock(g.id)}
 <p class="tags">${esc(STAGE[g.stage] || '')} · المنهج: الترم الأول · ${esc(g.note || '')}</p>`,
     footLinks: `باقي الصفوف: ${otherGrades}`,
     jsonld: {
@@ -232,6 +248,7 @@ D.grades.forEach(g => {
         return `<li><a href="${esc(link)}" rel="noopener">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? ' · ملف PDF' : ' · بينفتح من موقع الوزارة'}</em></li>`;
       }).join('\n');
       body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
+      if (s.id === 'sharh') body += lessonsBlock(g.id);
     }
     const desc = s.id === 'exams'
       ? `${num(exs.length)} امتحان تفاعلي في رياضيات ${g.name} الترم الأول (${num(qTotal)} سؤال): احل على الموقع، اعرف درجتك، وشوف الإجابة الصح. إعداد مستر عامر عبدالناصر.`
@@ -270,6 +287,11 @@ sm.push(`  <url><loc>${BASE}/</loc><lastmod>${today}</lastmod><changefreq>weekly
 written.forEach(p => {
   const pr = p.split('/').filter(Boolean).length === 1 ? '0.9' : '0.8';
   sm.push(`  <url><loc>${url('/' + p + '/')}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${pr}</priority></url>`);
+});
+Object.keys(LESSONS).forEach(g => {
+  (LESSONS[g] || []).forEach(l => {
+    sm.push(`  <url><loc>${url(l.path)}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
+  });
 });
 sm.push('</urlset>');
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sm.join('\n') + '\n', 'utf8');
