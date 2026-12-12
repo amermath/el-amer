@@ -272,6 +272,7 @@ ${lessonsBlock(g.id)}
       }).join('\n');
       body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
       if (s.id === 'sharh') body += lessonsBlock(g.id);
+      if (s.id === 'models') body += `<p class="tags"><a href="/el-amer/${g.id}/adarat/">نماذج الإدارات بالإجابات في صفحة واحدة ←</a></p>`;
     }
     const desc = s.id === 'exams'
       ? `${num(exs.length)} امتحان تفاعلي في رياضيات ${g.name} الترم الأول (${num(qTotal)} سؤال): احل على الموقع، اعرف درجتك، وشوف الإجابة الصح. إعداد مستر عامر عبدالناصر.`
@@ -363,6 +364,50 @@ ${sibBlock}`,
 });
 
 
+
+
+/* ---------- صفحة نماذج الإدارات بالإجابات ---------- */
+D.grades.forEach(g => {
+  const models = docs.filter(x => x.grade === g.id && x.section === 'models');
+  if (!models.length) return;
+  const ans = docs.filter(x => x.grade === g.id && x.section === 'answers');
+  const exs = examsByGrade[g.id] || [];
+  const p = `/${g.id}/adarat/`;
+  const modelRows = models.map(d => `<li><a href="${esc(docHref(d))}">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${sizeLabel(d.size)}${d.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('');
+  const ansRows = ans.map(d => `<li><a href="${esc(docHref(d))}">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${sizeLabel(d.size)} · إجابة كل سؤال مع سبب الحل</em></li>`).join('');
+  const desc = `نماذج امتحانات الإدارات والاسترشادية في رياضيات ${aliasOf(g)} الترم الأول ${YEAR} بالإجابات: ${num(models.length)} نموذج PDF ومفتاح إجابة كامل، وإزاي تحلها صح قبل الامتحان.`;
+  writePage(`${g.id}/adarat`, page({
+    grade: g.id,
+    title: `نماذج امتحانات الإدارات ${aliasOf(g)} الترم الأول ${YEAR} بالإجابات · مستر عامر`,
+    desc,
+    path: p,
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'نماذج الإدارات بالإجابات' }]),
+    h1: `نماذج امتحانات الإدارات · ${g.name} · الترم الأول ${YEAR}`,
+    lead: `${num(models.length)} نموذج امتحان بالإجابات — حل الأول، وبعدين صحّح من مفتاح الإجابة.`,
+    body: `<div class="card"><p style="margin:0 0 8px;font-weight:800">إزاي تستخدم النماذج صح؟</p>
+<p style="margin:0">1) حل النموذج كامل في وقت محدد من غير ما تبص على الإجابة.<br>
+2) صحّح من مفتاح الإجابة وعلّم كل غلطة بسببها.<br>
+3) ارجع لشرح الدرس اللي غلطت فيه، وبعدها حل امتحان الدرس التفاعلي عشان تتأكد إنك فهمت.</p></div>
+<h2>النماذج (${num(models.length)})</h2><ul class="files">${modelRows}</ul>
+${ansRows ? `<h2>مفتاح الإجابة</h2><ul class="files">${ansRows}</ul>` : ''}
+${exs.length ? `<h2>امتحانات تفاعلية للتدريب</h2><p class="tags"><a href="/el-amer/${g.id}/exams/">${num(exs.length)} امتحان على الدروس — تصحيح فوري ←</a></p>` : ''}`,
+    cta: `<a class="btn" href="/el-amer/${g.id}/models/">كل نماذج ${esc(g.name)}</a>
+<a class="btn ghost" href="/el-amer/${g.id}/">صفحة ${esc(g.name)}</a>`,
+    footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)}</a>`,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        orgLd(),
+        { '@type': 'CollectionPage', name: `نماذج امتحانات الإدارات · ${g.name}`, description: desc, url: url(p), inLanguage: 'ar',
+          isPartOf: { '@type': 'WebSite', name: 'مستر عامر · سلسلة العامر', url: BASE + '/' } },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+          { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
+          { '@type': 'ListItem', position: 3, name: 'نماذج الإدارات بالإجابات', item: url(p) }] }
+      ]
+    }
+  }));
+});
 
 /* ---------- صفحة المنهج: الدروس بالترتيب ---------- */
 D.grades.forEach(g => {
