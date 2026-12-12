@@ -70,10 +70,10 @@ Object.keys(specs).forEach(grade => {
     const title = lessonTitle(e.title);
     const unit = e.groupLabel || '';
     const qs = ex.questions;
-    const examples = qs.slice(0, 5).map(q => ({
+    const examples = qs.slice(0, 6).map(q => ({
       q: q.q, a: q.options[q.answer], s: q.explain
     }));
-    const practice = qs.slice(5, 8).map(q => q.q);
+    const practice = qs.slice(6, 10).map(q => q.q);
     const prev = lessons[i - 1], next = lessons[i + 1];
     const p = `/${grade}/l/${e.id}/`;
     const pageUrl = url(p);
