@@ -52,6 +52,8 @@ const url = p => BASE + p;
 const sizeLabel = b => !b ? '' : (b >= 1048576 ? (b / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(b / 1024)) + ' ك.ب');
 const docSlug = d => d.id.replace(new RegExp('^' + d.grade + '-'), '');
 const docPath = d => `/${d.grade}/${d.section}/${docSlug(d)}/`;
+const examSlug = e => e.id.replace(new RegExp('^' + e.grade + '-'), '');
+const examPath = e => `/${e.grade}/exams/${examSlug(e)}/`;
 
 const CSS = `
 *{box-sizing:border-box}
@@ -81,6 +83,12 @@ ul.files li em{font-style:normal;color:#5a6272;font-size:12.5px;display:block}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
 .tags{font-size:13px;color:#5a6272;margin:8px 0 0}
+.q{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 14px rgba(14,30,58,.07)}
+.q p{margin:0 0 8px;font-size:16px}
+.q .qh{font-size:12.5px;color:#5a6272;margin:0 0 6px;font-weight:700}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.opts li{background:#F7F3E9;border-radius:10px;padding:8px 12px;font-size:15px}
+.note{background:#FBF6E7;border:1px solid #EADFB9;border-radius:12px;padding:10px 14px;font-size:14px;color:#5a4b1d;margin:14px 0}
 `;
 
 function page(opts) {
@@ -252,7 +260,7 @@ ${lessonsBlock(g.id)}
     const list = gd.filter(x => x.section === s.id);
     let body = '';
     if (s.id === 'exams') {
-      const rows = exs.map(e => `<li><a href="/el-amer/#/x/${esc(e.id)}">${esc(e.title)}</a><em>${num(e.count)} سؤال · تصحيح فوري</em></li>`).join('\n');
+      const rows = exs.map(e => `<li><a href="${esc(examPath(e))}">${esc(e.title)}</a><em>${num(e.count)} سؤال · تصحيح فوري · <a href="/el-amer/#/x/${esc(e.id)}">احلن دلوقتي</a></em></li>`).join('\n');
       body = `<h2>الامتحانات (${num(exs.length)} امتحان · ${num(qTotal)} سؤال)</h2><ul class="files">${rows}</ul>`;
     } else {
       const rows = list.map(d => {
@@ -346,6 +354,57 @@ ${sibBlock}`,
           { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
           { '@type': 'ListItem', position: 3, name: sec.title, item: url(`/${g.id}/${sec.id}/`) },
           { '@type': 'ListItem', position: 4, name: d.title, item: url(p) }] }
+      ]
+    }
+  }));
+});
+
+
+/* ---------- صفحة مستقلة لكل امتحان ---------- */
+const OPT_LABELS = ['أ', 'ب', 'ج', 'د'];
+EX.exams.forEach(e => {
+  const g = D.grades.find(x => x.id === e.grade) || { id: e.grade, name: e.grade };
+  let data = null;
+  try { data = JSON.parse(fs.readFileSync(path.join(ROOT, e.file), 'utf8')); } catch (err) { data = null; }
+  const qs = (data && data.questions) || [];
+  const p = examPath(e);
+  const lesson = (LESSONS[e.grade] || []).find(l => l.id === e.id);
+  const sibs = EX.exams.filter(x => x.grade === e.grade && x.id !== e.id).slice(0, 10);
+  const qHtml = qs.map((q, i) => `<div class="q">
+<p class="qh">سؤال ${num(i + 1)}</p>
+<p>${esc(q.q)}</p>
+${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${OPT_LABELS[k] || (k + 1) + ')'} ${esc(o)}</li>`).join('')}</ul>` : ''}
+</div>`).join('\n');
+  const desc = `امتحان ${e.title.replace(/^امتحان\s*/, '')} — ${num(qs.length || e.count)} سؤال اختيار من متعدد في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}، تحله أونلاين وتشوف درجتك والإجابة الصح على طول.`;
+  writePage(`${e.grade}/exams/${examSlug(e)}`, page({
+    grade: e.grade, section: 'exams',
+    title: `${e.title} — حل أونلاين وتصحيح فوري · مستر عامر`,
+    desc,
+    path: p,
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'امتحانات تفاعلية', href: `/el-amer/${g.id}/exams/` }, { label: e.title }]),
+    h1: e.title,
+    lead: `رياضيات ${aliasOf(g)} · الترم الأول ${YEAR} · ${num(qs.length || e.count)} سؤال · تصحيح فوري`,
+    body: `${e.source ? `<p class="note">${esc(e.source)}</p>` : ''}
+<div class="cta"><a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a></div>
+<p class="note">الإجابة الصح وسبب الحل بيظهروا بعد ما تختار الاختيار — الامتحان بيتصحح لوحده في الآخر. الأسئلة تحت زي ما هي:</p>
+${qHtml}
+${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examPath(x))}">${esc(x.title)}</a><em>${num(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}`,
+    cta: `<a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a>
+${lesson ? `<a class="btn ghost" href="/el-amer${lesson.path}">شرح الدرس</a>` : `<a class="btn ghost" href="/el-amer/${g.id}/exams/">كل امتحانات ${esc(g.name)}</a>`}`,
+    footLinks: `<a href="/el-amer/${g.id}/exams/">كل الامتحانات · ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>`,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        orgLd(),
+        { '@type': 'Quiz', name: e.title, description: desc, url: url(p), inLanguage: 'ar',
+          educationalLevel: g.name, numberOfQuestions: qs.length || e.count,
+          about: { '@type': 'Thing', name: 'رياضيات' },
+          isPartOf: { '@type': 'CollectionPage', name: `امتحانات تفاعلية · ${g.name}`, url: url(`/${g.id}/exams/`) } },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+          { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
+          { '@type': 'ListItem', position: 3, name: 'امتحانات تفاعلية', item: url(`/${g.id}/exams/`) },
+          { '@type': 'ListItem', position: 4, name: e.title, item: url(p) }] }
       ]
     }
   }));
