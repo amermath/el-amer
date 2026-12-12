@@ -1,7 +1,7 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.5.1',
-  updated: '2026-12-11',
+  version: '3.6.0',
+  updated: '2026-12-12',
   grades: [
     {
       "id": "p4",
@@ -1675,6 +1675,90 @@ window.ELAMER_CONTENT = {
       "size": 1569967,
       "pages": 40,
       "added": "2026-12-11",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p4-answers-1",
+      "grade": "p4",
+      "section": "answers",
+      "group": null,
+      "groupLabel": null,
+      "title": "مفاتيح إجابات الامتحانات التفاعلية — الرابع الابتدائي — ترم أول",
+      "file": "content/p4/answers/answers-p4-t1.pdf",
+      "size": 1157990,
+      "pages": 35,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p5-answers-1",
+      "grade": "p5",
+      "section": "answers",
+      "group": null,
+      "groupLabel": null,
+      "title": "مفاتيح إجابات الامتحانات التفاعلية — الخامس الابتدائي — ترم أول",
+      "file": "content/p5/answers/answers-p5-t1.pdf",
+      "size": 1030722,
+      "pages": 29,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p6-answers-1",
+      "grade": "p6",
+      "section": "answers",
+      "group": null,
+      "groupLabel": null,
+      "title": "مفاتيح إجابات الامتحانات التفاعلية — السادس الابتدائي — ترم أول",
+      "file": "content/p6/answers/answers-p6-t1.pdf",
+      "size": 852374,
+      "pages": 26,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p1-answers-1",
+      "grade": "p1",
+      "section": "answers",
+      "group": null,
+      "groupLabel": null,
+      "title": "مفاتيح إجابات الامتحانات التفاعلية — الأول الإعدادي — ترم أول",
+      "file": "content/p1/answers/answers-p1-t1.pdf",
+      "size": 470019,
+      "pages": 14,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p2-answers-1",
+      "grade": "p2",
+      "section": "answers",
+      "group": null,
+      "groupLabel": null,
+      "title": "مفاتيح إجابات الامتحانات التفاعلية — الثاني الإعدادي — ترم أول",
+      "file": "content/p2/answers/answers-p2-t1.pdf",
+      "size": 476035,
+      "pages": 13,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p3-answers-1",
+      "grade": "p3",
+      "section": "answers",
+      "group": null,
+      "groupLabel": null,
+      "title": "مفاتيح إجابات الامتحانات التفاعلية — الثالث الإعدادي — ترم أول",
+      "file": "content/p3/answers/answers-p3-t1.pdf",
+      "size": 418216,
+      "pages": 11,
+      "added": "2026-12-12",
       "stream": null,
       "week": null
     }
