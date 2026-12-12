@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.6.2',
+  version: '3.6.3',
   updated: '2026-12-12',
   grades: [
     {
@@ -1813,6 +1813,20 @@ window.ELAMER_CONTENT = {
       "title": "امتحانات الإدارات — الأول الثانوي — ترم أول (النموذج الرابع)",
       "file": "content/s1/models/adarat-s1-model-4.pdf",
       "size": 1201068,
+      "pages": 5,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "s1-models-adarat-5",
+      "grade": "s1",
+      "section": "models",
+      "group": "adarat",
+      "groupLabel": "نماذج امتحانات الإدارات",
+      "title": "امتحانات الإدارات — الأول الثانوي — ترم أول (النموذج الخامس)",
+      "file": "content/s1/models/adarat-s1-model-5.pdf",
+      "size": 1828980,
       "pages": 5,
       "added": "2026-12-12",
       "stream": null,
