@@ -335,7 +335,7 @@ docs.forEach(d => {
 
   writePage(`${d.grade}/${d.section}/${docSlug(d)}`, page({
     grade: d.grade, section: d.section,
-    title: `${d.title} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? '' : ' الترم الأول ' + YEAR}`,
+    title: `${d.title} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? ' ' + YEAR : ' الترم الأول ' + YEAR}`,
     desc,
     path: p,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: sec.title, href: `/el-amer/${g.id}/${sec.id}/` }, { label: d.title }]),
