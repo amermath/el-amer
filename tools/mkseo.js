@@ -54,6 +54,8 @@ const docSlug = d => d.id.replace(new RegExp('^' + d.grade + '-'), '');
 const docPath = d => `/${d.grade}/${d.section}/${docSlug(d)}/`;
 const examSlug = e => e.id.replace(new RegExp('^' + e.grade + '-'), '');
 const examPath = e => `/${e.grade}/exams/${examSlug(e)}/`;
+const docHref = d => '/el-amer' + docPath(d);
+const examHref = e => '/el-amer' + examPath(e);
 
 const CSS = `
 *{box-sizing:border-box}
@@ -222,7 +224,7 @@ D.grades.forEach(g => {
   const fileRows = gd.map(d => {
     const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
     const kind = d.file ? 'ملف PDF' : 'لينك موقع الوزارة';
-    return `<li><a href="${esc(docPath(d))}">${esc(d.title)}</a><em>${esc(SEC[d.section] ? SEC[d.section].title : d.section)} · ${d.pages ? num(d.pages) + ' صفحة · ' : ''}${kind} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
+    return `<li><a href="${esc(docHref(d))}">${esc(d.title)}</a><em>${esc(SEC[d.section] ? SEC[d.section].title : d.section)} · ${d.pages ? num(d.pages) + ' صفحة · ' : ''}${kind} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
   }).join('\n');
 
   const otherGrades = D.grades.filter(x => x.id !== g.id).map(x => `<a href="/el-amer/${x.id}/">${esc(x.name)}</a>`).join(' · ');
@@ -260,12 +262,12 @@ ${lessonsBlock(g.id)}
     const list = gd.filter(x => x.section === s.id);
     let body = '';
     if (s.id === 'exams') {
-      const rows = exs.map(e => `<li><a href="${esc(examPath(e))}">${esc(e.title)}</a><em>${num(e.count)} سؤال · تصحيح فوري · <a href="/el-amer/#/x/${esc(e.id)}">احلن دلوقتي</a></em></li>`).join('\n');
+      const rows = exs.map(e => `<li><a href="${esc(examHref(e))}">${esc(e.title)}</a><em>${num(e.count)} سؤال · تصحيح فوري · <a href="/el-amer/#/x/${esc(e.id)}">احلن دلوقتي</a></em></li>`).join('\n');
       body = `<h2>الامتحانات (${num(exs.length)} امتحان · ${num(qTotal)} سؤال)</h2><ul class="files">${rows}</ul>`;
     } else {
       const rows = list.map(d => {
         const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
-        return `<li><a href="${esc(docPath(d))}">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? ' · ملف PDF' : ' · بينفتح من موقع الوزارة'} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
+        return `<li><a href="${esc(docHref(d))}">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? ' · ملف PDF' : ' · بينفتح من موقع الوزارة'} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
       }).join('\n');
       body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
       if (s.id === 'sharh') body += lessonsBlock(g.id);
@@ -314,7 +316,7 @@ docs.forEach(d => {
   if (d.added) facts.push('أضيف في <span style="white-space:nowrap">' + esc(d.added) + '</span>');
   const siblings = docs.filter(x => x.grade === d.grade && x.section === d.section && x.id !== d.id).slice(0, 10);
   const sibBlock = siblings.length
-    ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docPath(x))}">${esc(x.title)}</a><em>${x.pages ? num(x.pages) + ' صفحة' : ''}${x.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
+    ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docHref(x))}">${esc(x.title)}</a><em>${x.pages ? num(x.pages) + ' صفحة' : ''}${x.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
     : '';
   const desc = `${d.title} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + num(d.pages) + ' صفحة' : ''}. ${sec.hint} — إعداد مستر عامر عبدالناصر.`;
   const ldDoc = {
@@ -388,7 +390,7 @@ ${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${
 <div class="cta"><a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a></div>
 <p class="note">الإجابة الصح وسبب الحل بيظهروا بعد ما تختار الاختيار — الامتحان بيتصحح لوحده في الآخر. الأسئلة تحت زي ما هي:</p>
 ${qHtml}
-${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examPath(x))}">${esc(x.title)}</a><em>${num(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}`,
+${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examHref(x))}">${esc(x.title)}</a><em>${num(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}`,
     cta: `<a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a>
 ${lesson ? `<a class="btn ghost" href="/el-amer${lesson.path}">شرح الدرس</a>` : `<a class="btn ghost" href="/el-amer/${g.id}/exams/">كل امتحانات ${esc(g.name)}</a>`}`,
     footLinks: `<a href="/el-amer/${g.id}/exams/">كل الامتحانات · ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>`,
