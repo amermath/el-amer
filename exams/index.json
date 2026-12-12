@@ -1,5 +1,5 @@
 {
- "version": 51,
+ "version": 52,
  "exams": [
   {
    "id": "p1-trial-01",
@@ -1766,6 +1766,69 @@
    "title": "امتحان شامل: حساب المثلثات · أولى ثانوي",
    "count": 20,
    "file": "exams/s1-u2-all.json",
+   "group": "s1-branch",
+   "groupLabel": "امتحانات شاملة للفروع"
+  },
+  {
+   "id": "s1-u3-l1",
+   "grade": "s1",
+   "title": "امتحان درس: تشابه المضلعات · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u3-l1.json",
+   "group": "s1-u3",
+   "groupLabel": "الهندسة"
+  },
+  {
+   "id": "s1-u3-l2",
+   "grade": "s1",
+   "title": "امتحان درس: تشابه المثلثات · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u3-l2.json",
+   "group": "s1-u3",
+   "groupLabel": "الهندسة"
+  },
+  {
+   "id": "s1-u3-l3",
+   "grade": "s1",
+   "title": "امتحان درس: المستقيمات المتوازية والأجزاء المتناسبة · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u3-l3.json",
+   "group": "s1-u3",
+   "groupLabel": "الهندسة"
+  },
+  {
+   "id": "s1-u3-l4",
+   "grade": "s1",
+   "title": "امتحان درس: نظرية تاليس · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u3-l4.json",
+   "group": "s1-u3",
+   "groupLabel": "الهندسة"
+  },
+  {
+   "id": "s1-u3-l5",
+   "grade": "s1",
+   "title": "امتحان درس: العلاقة بين مساحتي مثلثين متشابهين · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u3-l5.json",
+   "group": "s1-u3",
+   "groupLabel": "الهندسة"
+  },
+  {
+   "id": "s1-u3-l6",
+   "grade": "s1",
+   "title": "امتحان درس: تطبيقات التشابه في الدائرة · أولى ثانوي",
+   "count": 10,
+   "file": "exams/s1-u3-l6.json",
+   "group": "s1-u3",
+   "groupLabel": "الهندسة"
+  },
+  {
+   "id": "s1-u3-all",
+   "grade": "s1",
+   "title": "امتحان شامل: الهندسة · أولى ثانوي",
+   "count": 20,
+   "file": "exams/s1-u3-all.json",
    "group": "s1-branch",
    "groupLabel": "امتحانات شاملة للفروع"
   }

@@ -513,7 +513,7 @@ EX.exams.forEach(e => {
   const p = examPath(e);
   const lesson = (LESSONS[e.grade] || []).find(l => l.id === e.id);
   const sibs = EX.exams.filter(x => x.grade === e.grade && x.id !== e.id).slice(0, 10);
-  const math = /^s1-u[12]-/.test(e.id);
+  const math = /^s1-u[123]-/.test(e.id);
   const fmt = math ? mth : esc;
   const qHtml = qs.map((q, i) => `<div class="q">
 <p class="qh">سؤال ${num(i + 1)}</p>
