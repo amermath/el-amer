@@ -519,7 +519,7 @@
 
   /* ---------------- views ---------------- */
   function renderHome() {
-    var totalDocs = D.docs.length;
+    var totalDocs = D.docs.filter(Boolean).length;
     var localDocs = D.docs.filter(function (d) { return !!d.file && d.section === 'sharh'; }).length;
     var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
 

@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.6.0',
+  version: '3.6.1',
   updated: '2026-12-12',
   grades: [
     {
@@ -466,7 +466,7 @@ window.ELAMER_CONTENT = {
       "stream": null,
       "week": null,
       "v": 2
-    },,,
+    },
     {
       "id": "p3-notes-revision-memo",
       "grade": "p3",
