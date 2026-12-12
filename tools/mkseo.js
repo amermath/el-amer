@@ -272,7 +272,10 @@ ${lessonsBlock(g.id)}
       }).join('\n');
       body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
       if (s.id === 'sharh') body += lessonsBlock(g.id);
-      if (s.id === 'models') body += `<p class="tags"><a href="/el-amer/${g.id}/adarat/">نماذج الإدارات بالإجابات في صفحة واحدة ←</a></p>`;
+      if (s.id === 'models') {
+        const hasAns = docs.some(x => x.grade === g.id && x.section === 'answers');
+        body += `<p class="tags"><a href="/el-amer/${g.id}/adarat/">نماذج الإدارات${hasAns ? ' بالإجابات' : ''} في صفحة واحدة ←</a></p>`;
+      }
     }
     const desc = s.id === 'exams'
       ? `${num(exs.length)} امتحان تفاعلي في رياضيات ${g.name} الترم الأول (${num(qTotal)} سؤال): احل على الموقع، اعرف درجتك، وشوف الإجابة الصح. إعداد مستر عامر عبدالناصر.`
@@ -375,19 +378,23 @@ D.grades.forEach(g => {
   const p = `/${g.id}/adarat/`;
   const modelRows = models.map(d => `<li><a href="${esc(docHref(d))}">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${sizeLabel(d.size)}${d.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('');
   const ansRows = ans.map(d => `<li><a href="${esc(docHref(d))}">${esc(d.title)}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${sizeLabel(d.size)} · إجابة كل سؤال مع سبب الحل</em></li>`).join('');
-  const desc = `نماذج امتحانات الإدارات والاسترشادية في رياضيات ${aliasOf(g)} الترم الأول ${YEAR} بالإجابات: ${num(models.length)} نموذج PDF ومفتاح إجابة كامل، وإزاي تحلها صح قبل الامتحان.`;
+  const desc = ans.length
+    ? `نماذج امتحانات الإدارات والاسترشادية في رياضيات ${aliasOf(g)} الترم الأول ${YEAR} بالإجابات: ${num(models.length)} ${models.length === 1 ? 'نموذج' : 'نماذج'} PDF ومفتاح إجابة كامل، وإزاي تحلها صح قبل الامتحان.`
+    : `نماذج امتحانات الإدارات في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}: ${num(models.length)} ${models.length === 1 ? 'نموذج' : 'نماذج'} PDF، وإزاي تحلها صح قبل الامتحان.`;
   writePage(`${g.id}/adarat`, page({
     grade: g.id,
-    title: `نماذج امتحانات الإدارات ${aliasOf(g)} الترم الأول ${YEAR} بالإجابات · مستر عامر`,
+    title: `نماذج امتحانات الإدارات ${aliasOf(g)} الترم الأول ${YEAR}${ans.length ? ' بالإجابات' : ''} · مستر عامر`,
     desc,
     path: p,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'نماذج الإدارات بالإجابات' }]),
     h1: `نماذج امتحانات الإدارات · ${g.name} · الترم الأول ${YEAR}`,
-    lead: `${num(models.length)} نموذج امتحان بالإجابات — حل الأول، وبعدين صحّح من مفتاح الإجابة.`,
+    lead: ans.length
+      ? `${num(models.length)} ${models.length === 1 ? 'نموذج امتحان' : 'نماذج امتحان'} بالإجابات — حل الأول، وبعدين صحّح من مفتاح الإجابة.`
+      : `${num(models.length)} ${models.length === 1 ? 'نموذج امتحان' : 'نماذج امتحان'} — حل كل نموذج في وقت محدد، وصحّح مع مدرسك.`,
     body: `<div class="card"><p style="margin:0 0 8px;font-weight:800">إزاي تستخدم النماذج صح؟</p>
 <p style="margin:0">1) حل النموذج كامل في وقت محدد من غير ما تبص على الإجابة.<br>
-2) صحّح من مفتاح الإجابة وعلّم كل غلطة بسببها.<br>
-3) ارجع لشرح الدرس اللي غلطت فيه، وبعدها حل امتحان الدرس التفاعلي عشان تتأكد إنك فهمت.</p></div>
+${ans.length ? '2) صحّح من مفتاح الإجابة وعلّم كل غلطة بسببها.<br>' : '2) صحّح مع مدرسك، وعلّم كل غلطة بسببها.<br>'}
+${exs.length ? '3) ارجع لشرح الدرس اللي غلطت فيه، وبعدها حل امتحان الدرس التفاعلي عشان تتأكد إنك فهمت.' : '3) ارجع لشرح الدرس اللي غلطت فيه من صفحة الصف، وحل تاني بعد ما تراجع.'}</p></div>
 <h2>النماذج (${num(models.length)})</h2><ul class="files">${modelRows}</ul>
 ${ansRows ? `<h2>مفتاح الإجابة</h2><ul class="files">${ansRows}</ul>` : ''}
 ${exs.length ? `<h2>امتحانات تفاعلية للتدريب</h2><p class="tags"><a href="/el-amer/${g.id}/exams/">${num(exs.length)} امتحان على الدروس — تصحيح فوري ←</a></p>` : ''}`,

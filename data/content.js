@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.6.1',
+  version: '3.6.2',
   updated: '2026-12-12',
   grades: [
     {
@@ -1758,6 +1758,62 @@ window.ELAMER_CONTENT = {
       "file": "content/p3/answers/answers-p3-t1.pdf",
       "size": 418216,
       "pages": 11,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "s1-models-adarat-1",
+      "grade": "s1",
+      "section": "models",
+      "group": "adarat",
+      "groupLabel": "نماذج امتحانات الإدارات",
+      "title": "امتحانات الإدارات — الأول الثانوي — ترم أول (النموذج الأول)",
+      "file": "content/s1/models/adarat-s1-model-1.pdf",
+      "size": 1605289,
+      "pages": 5,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "s1-models-adarat-2",
+      "grade": "s1",
+      "section": "models",
+      "group": "adarat",
+      "groupLabel": "نماذج امتحانات الإدارات",
+      "title": "امتحانات الإدارات — الأول الثانوي — ترم أول (النموذج الثاني)",
+      "file": "content/s1/models/adarat-s1-model-2.pdf",
+      "size": 1234732,
+      "pages": 5,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "s1-models-adarat-3",
+      "grade": "s1",
+      "section": "models",
+      "group": "adarat",
+      "groupLabel": "نماذج امتحانات الإدارات",
+      "title": "امتحانات الإدارات — الأول الثانوي — ترم أول (النموذج الثالث)",
+      "file": "content/s1/models/adarat-s1-model-3.pdf",
+      "size": 1572164,
+      "pages": 5,
+      "added": "2026-12-12",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "s1-models-adarat-4",
+      "grade": "s1",
+      "section": "models",
+      "group": "adarat",
+      "groupLabel": "نماذج امتحانات الإدارات",
+      "title": "امتحانات الإدارات — الأول الثانوي — ترم أول (النموذج الرابع)",
+      "file": "content/s1/models/adarat-s1-model-4.pdf",
+      "size": 1201068,
+      "pages": 5,
       "added": "2026-12-12",
       "stream": null,
       "week": null
