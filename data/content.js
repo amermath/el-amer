@@ -1,7 +1,7 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.6.3',
-  updated: '2026-12-12',
+  version: '3.6.4',
+  updated: '2026-12-13',
   grades: [
     {
       "id": "p4",
@@ -1421,6 +1421,20 @@ window.ELAMER_CONTENT = {
       "week": null,
       "src": "https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Mathematics-Ar-EB-Part2.pdf",
       "localMirror": "content/s2/baccalaureate/Mathematics-Ar-EB-Part2.pdf"
+    },
+    {
+      "id": "s2-baccalaureate-al-amer-algebraic-proofs-part-1",
+      "grade": "s2",
+      "section": "baccalaureate",
+      "group": null,
+      "groupLabel": null,
+      "title": "سلسلة العامر — مذكرة الرياضيات: الصف الثاني بكالوريا (الجزء الأول — البراهين الجبرية)",
+      "file": "content/s2/baccalaureate/al-amer-s2-bac-algebraic-proofs-part-1.pdf",
+      "size": 2864886,
+      "pages": 91,
+      "added": "2026-12-13",
+      "stream": "مسار الطب وعلوم الحياة",
+      "week": null
     },
     {
       "id": "s3-ministry-pure-mathematics-arabic-sec3",

@@ -704,7 +704,10 @@
     }
     if (docs.length) {
       var hasLocal = docs.some(function (d) { return !!d.file; });
-      html += '<div class="note">' + (hasLocal
+      var hasExternal = docs.some(function (d) { return !d.file && !!d.src; });
+      html += '<div class="note">' + (hasLocal && hasExternal
+        ? 'مذكرات العامر بتتفتح جوه التطبيق وتقدر تحفظها من غير نت. كتب الوزارة بتتفتح من المصدر الرسمي في تاب جديد.'
+        : hasLocal
         ? 'الملفات بتتحمّل <b>أول ما تفتحها بس</b>، مش كلها مرة واحدة، وبعد كده تفتح أوفلاين.'
         : 'الكتب دي بتتفتح من <b>موقع الوزارة الرسمي</b> في تاب جديد.') + '</div>';
     }
