@@ -627,6 +627,7 @@
     if (d.pages) meta.push(ar(d.pages) + ' صفحة');
     if (d.size) meta.push(fmtSize(d.size));
     if (d.version) meta.push('نسخة ' + d.version);
+    if (d.notice) meta.push(d.notice);
     if (extra) meta.push(extra);
     return '<a class="doc" href="#/v/' + d.id + '">' +
       '<span class="doc__icon">PDF</span>' +
@@ -963,9 +964,9 @@
         /* الملف محفوظ: نقراه من الكاش على طول، وده اللي بيخليه يفتح من غير نت */
         task = V.lib.getDocument({ url: fileUrl(d) });
       } else if (bigOnline) {
-        task = V.lib.getDocument({ url: d.file, disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 });
+        task = V.lib.getDocument({ url: fileUrl(d), disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 });
       } else {
-        task = V.lib.getDocument({ url: d.file, disableAutoFetch: false });
+        task = V.lib.getDocument({ url: fileUrl(d), disableAutoFetch: false });
       }
       V.task = task;
       task.onProgress = function (p) {

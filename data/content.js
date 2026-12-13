@@ -1,6 +1,6 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.6.4',
+  version: '3.6.5',
   updated: '2026-12-13',
   grades: [
     {
@@ -1435,6 +1435,22 @@ window.ELAMER_CONTENT = {
       "added": "2026-12-13",
       "stream": "مسار الطب وعلوم الحياة",
       "week": null
+    },
+    {
+      "id": "s2-baccalaureate-al-amer-sequences-chapter-2",
+      "grade": "s2",
+      "section": "baccalaureate",
+      "group": null,
+      "groupLabel": null,
+      "title": "سلسلة العامر — مذكرة الرياضيات: الصف الثاني بكالوريا (الفصل الثاني — المتتابعات)",
+      "file": "content/s2/baccalaureate/al-amer-s2-bac-sequences-chapter-2.pdf",
+      "size": 3796876,
+      "pages": 45,
+      "added": "2026-12-13",
+      "stream": "مسار الطب وعلوم الحياة",
+      "week": null,
+      "v": 1,
+      "notice": "ص٣٦ مش موجودة في النسخة الحالية."
     },
     {
       "id": "s3-ministry-pure-mathematics-arabic-sec3",

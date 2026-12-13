@@ -359,6 +359,7 @@ docs.forEach(d => {
   if (d.pages) facts.push(num(d.pages) + ' صفحة');
   if (d.size) facts.push(sizeLabel(d.size));
   facts.push(isLocal ? 'ملف PDF محفوظ في التطبيق وبيفتح من غير نت' : 'بينفتح من موقع الوزارة الرسمي');
+  if (d.notice) facts.push(d.notice);
   if (d.added) facts.push('أضيف في <span style="white-space:nowrap">' + esc(d.added) + '</span>');
   const siblings = docs.filter(x => x.grade === d.grade && x.section === d.section && x.id !== d.id).slice(0, 10);
   const sibBlock = siblings.length
