@@ -159,6 +159,9 @@ function tokenize(s) {
     if (u.k === 'atom' && FUNCS.indexOf(u.v) >= 0 && out[y + 1] && out[y + 1].k === 'atom') {
       merged.push({ k: 'func', f: u.v, a: out[y + 1].v }); y++; continue;
     }
+    if (u.k === 'atom' && (u.v === '√' || u.v === '∛') && out[y + 1]) {
+      merged.push({ k: 'sqrt', sym: u.v, arg: out[y + 1] }); y++; continue;
+    }
     merged.push(u);
   }
   return merged;
@@ -200,6 +203,7 @@ function renderToken(t, rtl) {
   if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
   if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '<bdi dir="ltr">(</bdi>' + renderInline(t.inner, true) + '<bdi dir="ltr">)</bdi></bdi>';
   var termDir = rtl ? 'rtl' : 'ltr';
+  if (t.k === 'sqrt') return '<bdi dir="' + termDir + '" class="mtok">' + mEsc(t.sym) + renderToken(t.arg, rtl) + '</bdi>';
   if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
   return '<bdi dir="' + termDir + '" class="mtok">' + body(t.v) + '</bdi>';
 }
@@ -241,7 +245,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   function legacyMath(str) { return mathify(str); }
 
-  function examMath(ex, s) { var hi = ex.grade === 's1' || /bac|بكالوريا/i.test(String(ex.id) + ' ' + String(ex.title || '')); return mathify(normDigits(s, hi)); }
+  function examMath(ex, s) { return mathify(normDigits(s, ex.grade === 's1')); }
 
   function mth(str) { return mathify(str); }
 

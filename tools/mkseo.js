@@ -93,6 +93,9 @@ function tokenize(s) {
     if (u.k === 'atom' && FUNCS.indexOf(u.v) >= 0 && out[y + 1] && out[y + 1].k === 'atom') {
       merged.push({ k: 'func', f: u.v, a: out[y + 1].v }); y++; continue;
     }
+    if (u.k === 'atom' && (u.v === '√' || u.v === '∛') && out[y + 1]) {
+      merged.push({ k: 'sqrt', sym: u.v, arg: out[y + 1] }); y++; continue;
+    }
     merged.push(u);
   }
   return merged;
@@ -134,6 +137,7 @@ function renderToken(t, rtl) {
   if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
   if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '<bdi dir="ltr">(</bdi>' + renderInline(t.inner, true) + '<bdi dir="ltr">)</bdi></bdi>';
   var termDir = rtl ? 'rtl' : 'ltr';
+  if (t.k === 'sqrt') return '<bdi dir="' + termDir + '" class="mtok">' + mEsc(t.sym) + renderToken(t.arg, rtl) + '</bdi>';
   if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
   return '<bdi dir="' + termDir + '" class="mtok">' + body(t.v) + '</bdi>';
 }
@@ -616,8 +620,7 @@ EX.exams.forEach(e => {
     ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
   ].filter(([id]) => gradeSecs.has(id));
   const math = /^s1-u[123]-/.test(e.id);
-  const hiDigits = e.grade === 's1' || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));
-  const fmt = (t) => mathify(normDigits(t, hiDigits));
+  const fmt = (t) => mathify(normDigits(t, e.grade === 's1'));
   const qHtml = qs.map((q, i) => `<div class="q">
 <p class="qh">سؤال ${num(i + 1)}</p>
 <p>${fmt(q.q)}</p>
