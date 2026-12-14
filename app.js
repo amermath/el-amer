@@ -551,6 +551,7 @@
           '<button class="btn" id="shareBtn" type="button">شارك التطبيق</button>' +
           '<a class="btn" href="#/qr">كروت QR للطبع</a>' +
           '<a class="btn" href="/el-amer/grades/">صفحات كل الصفوف</a>' +
+          '<a class="btn" href="/el-amer/about/">عن المستر</a>' +
         '</div>' +
       '</div>';
   }

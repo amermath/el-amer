@@ -136,6 +136,8 @@ const MATH_CSS = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8').split('/
 
 function page(opts) {
   const { title, desc, path: p, crumbs, h1, lead, body, jsonld } = opts;
+  const profileFooter = '<a href="/el-amer/about/">عن المستر</a>';
+  const contact = opts.noContact ? '' : ' · <a href="https://wa.me/201100245303">01100245303</a>';
   const cta = opts.cta || `<a class="btn" href="/el-amer/#/g/${opts.grade || ''}${opts.section ? '/' + opts.section : ''}">افتح التطبيق</a>
 <a class="btn ghost" href="https://wa.me/201100245303">كلّم مستر عامر</a>`;
   return `<!doctype html>
@@ -176,7 +178,7 @@ ${cta}
 </div>
 </main>
 <footer>
-<p>سلسلة العامر · رياضيات · إعداد الأستاذ عامر عبدالناصر · <a href="https://wa.me/201100245303">01100245303</a></p>
+<p>سلسلة العامر · رياضيات · إعداد الأستاذ عامر عبدالناصر${contact} · ${profileFooter}</p>
 <p>${opts.footLinks || ''}</p>
 </footer>
 </div>
@@ -555,6 +557,40 @@ ${lesson ? `<a class="btn ghost" href="/el-amer${lesson.path}">شرح الدرس
     }
   }));
 });
+
+/* ---------- صفحة تعريف بالمؤلف ---------- */
+const personName = 'عامر عبدالناصر الناصر حسانين';
+const personDisplayName = 'مستر عامر عبدالناصر';
+const personRole = 'معلم رياضيات بالأزهر الشريف';
+const personBio = 'يُدرّس الرياضيات للمرحلة الابتدائية والإعدادية والثانوية، ويقدّم مذكرات وامتحانات تفاعلية للطلاب على تطبيق سلسلة العامر.';
+const youtube = 'https://www.youtube.com/channel/UCz0VaiJCUHt8Maq_DvsPZdg';
+const profileURL = url('/about/');
+const personId = profileURL + '#amer';
+const orgId = BASE + '/#organization';
+const siteId = BASE + '/#website';
+const siteOrganization = orgLd();
+delete siteOrganization.telephone;
+writePage('about', page({
+  title: `${personDisplayName} | ${personRole} · سلسلة العامر`,
+  desc: `${personDisplayName}، ${personRole}. ${personBio}`,
+  path: '/about/',
+  crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'عن المستر' }]),
+  h1: personDisplayName,
+  lead: personRole,
+  body: `<div class="card" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+<div aria-hidden="true" style="width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;background:#0e1e3a;color:#f0d17b;border-radius:50%;font-size:30px;font-weight:800">ع</div>
+<div style="flex:1 1 220px"><h2 style="margin:0 0 4px">عن المستر</h2><p style="margin:0">${esc(personBio)}</p></div></div>`,
+  cta: `<a class="btn" href="/el-amer/">افتح تطبيق سلسلة العامر</a>
+<a class="btn ghost" href="${esc(youtube)}">قناة مستر عامر للرياضيات على يوتيوب</a>`,
+  footLinks: '<a href="/el-amer/grades/">صفحات كل الصفوف</a>',
+  noContact: true,
+  jsonld: { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'ProfilePage', '@id': profileURL + '#profile', url: profileURL, inLanguage: 'ar', mainEntity: { '@id': personId }, isPartOf: { '@id': siteId } },
+    { '@type': 'Person', '@id': personId, name: personName, alternateName: personDisplayName, jobTitle: personRole, description: personBio, url: profileURL, sameAs: [youtube] },
+    { ...siteOrganization, '@id': orgId, founder: { '@id': personId } },
+    { '@type': 'WebSite', '@id': siteId, name: 'سلسلة العامر', url: BASE + '/', inLanguage: 'ar', publisher: { '@id': orgId } }
+  ] }
+}));
 
 /* ---------- sitemap + robots ---------- */
 const today = new Date().toISOString().slice(0, 10);

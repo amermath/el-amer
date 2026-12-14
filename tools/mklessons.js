@@ -150,6 +150,7 @@ ${next && spec[next.id] ? `<a href="/el-amer/${grade}/l/${next.id}/">الدرس 
 </main>
 <footer>
 <p>سلسلة العامر · رياضيات · إعداد الأستاذ عامر عبدالناصر · <a href="https://wa.me/201100245303">01100245303</a></p>
+<p><a href="/el-amer/about/">عن المستر</a></p>
 </footer>
 </div>
 </body>
