@@ -41,6 +41,11 @@ SECTIONS.forEach(s => SEC[s.id] = s);
 const STAGE = { primary: 'المرحلة الابتدائية', prep: 'المرحلة الإعدادية', secondary: 'المرحلة الثانوية' };
 const ALIAS = { p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي', p1: 'أولى إعدادي', p2: 'تانية إعدادي', p3: 'تالتة إعدادي', s1: 'أولى ثانوي', s2: 'تانية ثانوي', s3: 'تالتة ثانوي' };
 const aliasOf = g => ALIAS[g.id] || g.name;
+const HUB_SEO = {
+  p4: 'رياضيات رابعة ابتدائي ترم أول · شرح وامتحانات مستر عامر',
+  p5: 'رياضيات خامسة ابتدائي ترم أول · شرح وامتحانات مستر عامر',
+  s1: 'رياضيات أولى ثانوي ترم أول · شرح وامتحانات مستر عامر'
+};
 const YEAR = '2026 / 2027';
 const docs = D.docs.filter(Boolean);
 const examsByGrade = {};
@@ -261,7 +266,7 @@ D.grades.forEach(g => {
   const secCards = secs.map(s => {
     const n = s.id === 'exams' ? exs.length : gd.filter(x => x.section === s.id).length;
     const sub = s.id === 'exams' ? `${num(n)} امتحان · ${num(qTotal)} سؤال` : `${num(n)} ملف`;
-    return `<a class="s" href="/el-amer/${g.id}/${s.id}/"><b>${esc(s.title)}</b><span>${sub} · ${esc(s.hint)}</span></a>`;
+    return `<a class="s" href="/el-amer/${g.id}/${s.id}/"><b>${esc(s.id === 'exams' ? `امتحان رياضيات ${aliasOf(g)} ترم أول` : s.title)}</b><span>${sub} · ${esc(s.hint)}</span></a>`;
   }).join('\n');
 
   const fileRows = gd.map(d => {
@@ -274,11 +279,13 @@ D.grades.forEach(g => {
 
   writePage(g.id, page({
     grade: g.id,
-    title: `مذكرات وامتحانات رياضيات ${aliasOf(g)} الترم الأول ${YEAR} · مستر عامر`,
-    desc: `كل رياضيات ${aliasOf(g)} (${g.name}) الترم الأول ${YEAR} في مكان واحد: ${secs.map(s => s.id === 'exams' ? num(exs.length) + ' امتحان تفاعلي' : s.title).join('، ')}. إعداد مستر عامر عبدالناصر.`,
+    title: HUB_SEO[g.id] || `مذكرات وامتحانات رياضيات ${aliasOf(g)} الترم الأول ${YEAR} · مستر عامر`,
+    desc: HUB_SEO[g.id]
+      ? `كل رياضيات ${aliasOf(g)} ترم أول: ${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال) و${num(gd.length)} ملف شرح وتلخيص ومراجعة ونماذج امتحانات. احل على الموقع واعرف درجتك على طول. إعداد مستر عامر عبدالناصر.`
+      : `كل رياضيات ${aliasOf(g)} (${g.name}) الترم الأول ${YEAR} في مكان واحد: ${secs.map(s => s.id === 'exams' ? num(exs.length) + ' امتحان تفاعلي' : s.title).join('، ')}. إعداد مستر عامر عبدالناصر.`,
     path: `/${g.id}/`,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name }]),
-    h1: `رياضيات ${g.name} · الترم الأول`,
+    h1: HUB_SEO[g.id] ? `رياضيات ${aliasOf(g)} ترم أول` : `رياضيات ${g.name} · الترم الأول`,
     lead: `${num(gd.length)} ملف${exs.length ? ` و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال)` : ''} في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
     body: `<h2>الأقسام</h2><div class="grid">${secCards}</div>
 ${(LESSONS[g.id] || []).length ? `<p class="tags"><a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)} بالترتيب — الدروس والوحدات ←</a></p>` : ''}
@@ -321,16 +328,16 @@ ${lessonsBlock(g.id)}
       }
     }
     const desc = s.id === 'exams'
-      ? `${num(exs.length)} امتحان تفاعلي في رياضيات ${g.name} الترم الأول (${num(qTotal)} سؤال): احل على الموقع، اعرف درجتك، وشوف الإجابة الصح. إعداد مستر عامر عبدالناصر.`
+      ? `امتحان رياضيات ${aliasOf(g)} ترم أول أونلاين: ${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال) بدرجة فورية وحل كل سؤال مع السبب. احل على الموقع واعرف مستواك من غير تحميل. إعداد مستر عامر عبدالناصر.`
       : `${s.lead} رياضيات ${aliasOf(g)} (${g.name}) الترم الأول ${YEAR}، إعداد مستر عامر عبدالناصر.`;
 
     writePage(`${g.id}/${s.id}`, page({
       grade: g.id, section: s.id,
-      title: `${s.title} · رياضيات ${aliasOf(g)} الترم الأول ${YEAR} · مستر عامر`,
+      title: s.id === 'exams' ? `امتحان رياضيات ${aliasOf(g)} ترم أول أونلاين · ${num(exs.length)} امتحان تفاعلي` : `${s.title} · رياضيات ${aliasOf(g)} الترم الأول ${YEAR} · مستر عامر`,
       desc,
       path: `/${g.id}/${s.id}/`,
       crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: s.title }]),
-      h1: `${s.title} · رياضيات ${g.name} · الترم الأول`,
+      h1: s.id === 'exams' ? `امتحان رياضيات ${aliasOf(g)} ترم أول أونلاين` : `${s.title} · رياضيات ${g.name} · الترم الأول`,
       lead: s.lead,
       body,
       footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a> · ${otherGrades}`,
@@ -516,6 +523,13 @@ EX.exams.forEach(e => {
   const p = examPath(e);
   const lesson = (LESSONS[e.grade] || []).find(l => l.id === e.id);
   const sibs = EX.exams.filter(x => x.grade === e.grade && x.id !== e.id).slice(0, 10);
+  const gradeSecs = new Set(docs.filter(d => d.grade === e.grade).map(d => d.section));
+  const cross = [
+    ['answers', `مفاتيح إجابات امتحانات ${aliasOf(g)}`],
+    ['models', `نماذج امتحانات ${aliasOf(g)}`],
+    ['sharh', `شرح رياضيات ${aliasOf(g)}`],
+    ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
+  ].filter(([id]) => gradeSecs.has(id));
   const math = /^s1-u[123]-/.test(e.id);
   const fmt = math ? mth : esc;
   const qHtml = qs.map((q, i) => `<div class="q">
@@ -536,7 +550,8 @@ ${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${
 <div class="cta"><a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a></div>
 <p class="note">الإجابة الصح وسبب الحل بيظهروا بعد ما تختار الاختيار — الامتحان بيتصحح لوحده في الآخر. الأسئلة تحت زي ما هي:</p>
 ${qHtml}
-${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examHref(x))}">${esc(x.title)}</a><em>${num(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}`,
+${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examHref(x))}">${esc(x.title)}</a><em>${num(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}
+${cross.length ? `<h2>بعد ما تحل</h2><p class="tags">${cross.map(([id, label]) => `<a href="/el-amer/${e.grade}/${id}/">${esc(label)}</a>`).join(' · ')}</p>` : ''}`,
     cta: `<a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a>
 ${lesson ? `<a class="btn ghost" href="/el-amer${lesson.path}">شرح الدرس</a>` : `<a class="btn ghost" href="/el-amer/${g.id}/exams/">كل امتحانات ${esc(g.name)}</a>`}`,
     footLinks: `<a href="/el-amer/${g.id}/exams/">كل الامتحانات · ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>`,
