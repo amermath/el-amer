@@ -265,7 +265,8 @@ D.grades.forEach(g => {
 
   const secCards = secs.map(s => {
     const n = s.id === 'exams' ? exs.length : gd.filter(x => x.section === s.id).length;
-    const sub = s.id === 'exams' ? `${num(n)} امتحان · ${num(qTotal)} سؤال` : `${num(n)} ملف`;
+    const lc = (LESSONS[g.id] || []).length;
+    const sub = s.id === 'exams' ? `${num(n)} امتحان · ${num(qTotal)} سؤال` : `${num(n)} ملف${s.id === 'sharh' && lc ? ` · ${num(lc)} درس` : ''}`;
     return `<a class="s" href="/el-amer/${g.id}/${s.id}/"><b>${esc(s.id === 'exams' ? `امتحان رياضيات ${aliasOf(g)} ترم أول` : s.title)}</b><span>${sub} · ${esc(s.hint)}</span></a>`;
   }).join('\n');
 
