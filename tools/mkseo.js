@@ -451,7 +451,7 @@ ${ansRows ? `<h2>مفتاح الإجابة</h2><ul class="files">${ansRows}</ul>
 ${exs.length ? `<h2>امتحانات تفاعلية للتدريب</h2><p class="tags"><a href="/el-amer/${g.id}/exams/">${num(exs.length)} امتحان على الدروس — تصحيح فوري ←</a></p>` : ''}`,
     cta: `<a class="btn" href="/el-amer/${g.id}/models/">كل نماذج ${esc(g.name)}</a>
 <a class="btn ghost" href="/el-amer/${g.id}/">صفحة ${esc(g.name)}</a>`,
-    footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)}</a>`,
+    footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>${(LESSONS[g.id] || []).length ? ` · <a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)}</a>` : ''}`,
     jsonld: {
       '@context': 'https://schema.org',
       '@graph': [
