@@ -68,7 +68,10 @@
   }
 
   /* ---------------- helpers ---------------- */
-  function ar(n) { return String(n); }
+  var digitHindi = false;
+  function toHindi(v) { return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function ar(n) { return digitHindi ? toHindi(n) : String(n); }
+  function hindiDigitsFor(ex) { return !!ex && (ex.grade === 's1' || /bac|بكالوريا/i.test(String(ex.id) + ' ' + String(ex.title || ''))); }
 
   /* الأرقام والتعبيرات الرياضية لازم تتقري من الشمال لليمين جوه النص العربي */
   /* ---------------- أوفلاين: تخزين الملفات اللي الطالب بيحمّلها ---------------- */
@@ -171,7 +174,7 @@ function symbols(t) {
   return mEsc(t)
     .replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, p, g) {
       if (p) return '<sup>' + p + '</sup>';
-      var arabic = /[٠-٩]/.test(t);
+      var arabic = DIGIT_HINDI || /[٠-٩]/.test(t);
       return '<sup>' + (arabic ? (g === '²' ? '٢' : '٣') : (g === '²' ? '2' : '3')) + '</sup>';
     })
     .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
@@ -211,7 +214,9 @@ function renderToken(t, rtl) {
 }
 
 
+var DIGIT_HINDI = false;
 function normDigits(s, hindi) {
+  DIGIT_HINDI = !!hindi;
   s = String(s == null ? '' : s);
   if (hindi) return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
   return s.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
@@ -460,6 +465,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   function renderExamIntro() {
+    digitHindi = hindiDigitsFor(X.exam);
     var ex = X.exam, n = ex.questions.length;
     app.innerHTML = subbar(ex.title, ar(n) + ' أسئلة · تصحيح على طول', '#/g/' + ex.grade + '/exams') +
       '<div class="examintro">' +
@@ -477,6 +483,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   function renderQuestion() {
+    digitHindi = hindiDigitsFor(X.exam);
     var ex = X.exam, q = ex.questions[X.i], n = ex.questions.length;
     var pick = X.picks[X.i];
     var answered = X.revealed;
@@ -534,6 +541,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   function renderResult() {
+    digitHindi = hindiDigitsFor(X.exam);
     var ex = X.exam, n = ex.questions.length, score = 0;
     ex.questions.forEach(function (q, i) { if (X.picks[i] === q.answer) score++; });
     var all = examResults();
@@ -641,6 +649,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------------- views ---------------- */
   function renderHome() {
+    digitHindi = false;
     var totalDocs = D.docs.filter(Boolean).length;
     var localDocs = D.docs.filter(function (d) { return !!d.file && d.section === 'sharh'; }).length;
     var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);

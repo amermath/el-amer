@@ -104,8 +104,8 @@ function tokenize(s) {
 function symbols(t) {
   return mEsc(t)
     .replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, p, g) {
-      if (p) return '<sup>' + p + '</sup>';
-      var arabic = /[٠-٩]/.test(t);
+      if (p) return '<sup>' + (/[٠-٩]/.test(t) ? toHindi(p) : p) + '</sup>';
+      var arabic = DIGIT_HINDI || /[٠-٩]/.test(t);
       return '<sup>' + (arabic ? (g === '²' ? '٢' : '٣') : (g === '²' ? '2' : '3')) + '</sup>';
     })
     .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
@@ -145,7 +145,9 @@ function renderToken(t, rtl) {
 }
 
 
+var DIGIT_HINDI = false;
 function normDigits(s, hindi) {
+  DIGIT_HINDI = !!hindi;
   s = String(s == null ? '' : s);
   if (hindi) return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
   return s.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
@@ -182,6 +184,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function mth(str) { return mathify(str); }
 
 const num = n => String(n);
+const toHindi = v => String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
 const url = p => BASE + p;
 const sizeLabel = b => !b ? '' : (b >= 1048576 ? (b / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(b / 1024)) + ' ك.ب');
 const docSlug = d => d.id.replace(new RegExp('^' + d.grade + '-'), '');
@@ -232,7 +235,8 @@ const MATH_CSS = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8').split('/
 function page(opts) {
   const { title, desc, path: p, crumbs, h1, lead, body, jsonld } = opts;
   const profileFooter = '<a href="/el-amer/about/">عن المستر</a>';
-  const contact = opts.noContact ? '' : ' · <a href="https://wa.me/201100245303">01100245303</a>';
+  const contact = opts.noContact ? '' : ' · <a href="https://wa.me/201100245303">' +
+    (opts.digits === 'hi' ? toHindi('01100245303') : '01100245303') + '</a>';
   const cta = opts.cta || `<a class="btn" href="/el-amer/#/g/${opts.grade || ''}${opts.section ? '/' + opts.section : ''}">افتح التطبيق</a>
 <a class="btn ghost" href="https://wa.me/201100245303">كلّم مستر عامر</a>`;
   return `<!doctype html>
@@ -622,26 +626,28 @@ EX.exams.forEach(e => {
     ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
   ].filter(([id]) => gradeSecs.has(id));
   const math = /^s1-u[123]-/.test(e.id);
-  const fmt = (t) => mathify(normDigits(t, e.grade === 's1'));
+  const hiDigits = e.grade === 's1' || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));
+  const qnum = n => hiDigits ? toHindi(n) : String(n);
+  const fmt = (t) => mathify(normDigits(t, hiDigits));
   const qHtml = qs.map((q, i) => `<div class="q">
-<p class="qh">سؤال ${num(i + 1)}</p>
+<p class="qh">سؤال ${qnum(i + 1)}</p>
 <p>${fmt(q.q)}</p>
 ${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${OPT_LABELS[k] || (k + 1) + ')'} ${fmt(o)}</li>`).join('')}</ul>` : ''}
 </div>`).join('\n');
-  const desc = `امتحان ${e.title.replace(/^امتحان\s*/, '')} — ${num(qs.length || e.count)} سؤال اختيار من متعدد في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}، تحله أونلاين وتشوف درجتك والإجابة الصح على طول.`;
+  const desc = `امتحان ${e.title.replace(/^امتحان\s*/, '')} — ${qnum(qs.length || e.count)} سؤال اختيار من متعدد في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}، تحله أونلاين وتشوف درجتك والإجابة الصح على طول.`;
   writePage(`${e.grade}/exams/${examSlug(e)}`, page({
-    grade: e.grade, section: 'exams', math,
+    grade: e.grade, section: 'exams', math, digits: hiDigits ? 'hi' : 'we',
     title: `${e.title} — حل أونلاين وتصحيح فوري · مستر عامر`,
     desc,
     path: p,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'امتحانات تفاعلية', href: `/el-amer/${g.id}/exams/` }, { label: e.title }]),
     h1: e.title,
-    lead: `رياضيات ${aliasOf(g)} · الترم الأول ${YEAR} · ${num(qs.length || e.count)} سؤال · تصحيح فوري`,
+    lead: `رياضيات ${aliasOf(g)} · الترم الأول ${hiDigits ? toHindi(YEAR) : YEAR} · ${qnum(qs.length || e.count)} سؤال · تصحيح فوري`,
     body: `${e.source ? `<p class="note">${esc(e.source)}</p>` : ''}
 <div class="cta"><a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a></div>
 <p class="note">الإجابة الصح وسبب الحل بيظهروا بعد ما تختار الاختيار — الامتحان بيتصحح لوحده في الآخر. الأسئلة تحت زي ما هي:</p>
 ${qHtml}
-${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examHref(x))}">${esc(x.title)}</a><em>${num(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}
+${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examHref(x))}">${esc(x.title)}</a><em>${qnum(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}
 ${cross.length ? `<h2>بعد ما تحل</h2><p class="tags">${cross.map(([id, label]) => `<a href="/el-amer/${e.grade}/${id}/">${esc(label)}</a>`).join(' · ')}</p>` : ''}`,
     cta: `<a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a>
 ${lesson ? `<a class="btn ghost" href="/el-amer${lesson.path}">شرح الدرس</a>` : `<a class="btn ghost" href="/el-amer/${g.id}/exams/">كل امتحانات ${esc(g.name)}</a>`}`,
