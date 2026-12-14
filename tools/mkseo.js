@@ -132,10 +132,17 @@ function renderInline(s, rtl) {
 
 function renderToken(t, rtl) {
   if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
-  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '(' + renderInline(t.inner, true) + ')</bdi>';
+  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '<bdi dir="ltr">(</bdi>' + renderInline(t.inner, true) + '<bdi dir="ltr">)</bdi></bdi>';
   var termDir = rtl ? 'rtl' : 'ltr';
   if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
   return '<bdi dir="' + termDir + '" class="mtok">' + body(t.v) + '</bdi>';
+}
+
+
+function normDigits(s, hindi) {
+  s = String(s == null ? '' : s);
+  if (hindi) return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  return s.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
 }
 
 function runHasArabic(t) { return /[\u0621-\u064a٠-٩]/.test(t); }
@@ -145,7 +152,7 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت])(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
 
 function mathify(s) {
   s = String(s == null ? '' : s).replace(/[\u200e\u200f]/g, '');
@@ -163,6 +170,7 @@ function mathify(s) {
   return out + mEsc(s.slice(pos));
 }
 
+if (typeof module !== 'undefined' && module.exports) module.exports = { mathify: mathify, tokenize: tokenize, fmtRun: fmtRun, normDigits: normDigits };
 if (typeof window !== 'undefined') window.mathify = mathify;
 
   function mth(str) { return mathify(str); }
@@ -608,7 +616,7 @@ EX.exams.forEach(e => {
     ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
   ].filter(([id]) => gradeSecs.has(id));
   const math = /^s1-u[123]-/.test(e.id);
-  const fmt = mathify;
+  const fmt = (t) => mathify(normDigits(t, e.grade === 's1'));
   const qHtml = qs.map((q, i) => `<div class="q">
 <p class="qh">سؤال ${num(i + 1)}</p>
 <p>${fmt(q.q)}</p>
