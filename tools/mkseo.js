@@ -459,17 +459,19 @@ docs.forEach(d => {
   const isLocal = !!d.file;
   const direct = isLocal ? `${BASE}/${d.file}` : (d.src || '#');
   const p = docPath(d);
+  const docHi = /bac|بكالوريا/i.test(String(d.id) + ' ' + String(d.title || '') + ' ' + String(d.section || ''));
+  const dnum = n => docHi ? toHindi(n) : String(n);
   const facts = [];
-  if (d.pages) facts.push(num(d.pages) + ' صفحة');
-  if (d.size) facts.push(sizeLabel(d.size));
+  if (d.pages) facts.push(dnum(d.pages) + ' صفحة');
+  if (d.size) facts.push(docHi ? toHindi(sizeLabel(d.size)) : sizeLabel(d.size));
   facts.push(isLocal ? 'ملف PDF محفوظ في التطبيق وبيفتح من غير نت' : 'بينفتح من موقع الوزارة الرسمي');
-  if (d.notice) facts.push(d.notice);
-  if (d.added) facts.push('أضيف في <span style="white-space:nowrap">' + esc(d.added) + '</span>');
+  if (d.notice) facts.push(docHi ? toHindi(d.notice) : d.notice);
+  if (d.added) facts.push('أضيف في <span style="white-space:nowrap">' + esc(docHi ? toHindi(d.added) : d.added) + '</span>');
   const siblings = docs.filter(x => x.grade === d.grade && x.section === d.section && x.id !== d.id).slice(0, 10);
   const sibBlock = siblings.length
-    ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docHref(x))}">${esc(x.title)}</a><em>${x.pages ? num(x.pages) + ' صفحة' : ''}${x.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
+    ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docHref(x))}">${esc(x.title)}</a><em>${x.pages ? dnum(x.pages) + ' صفحة' : ''}${x.file ? ' · ملف PDF' : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
     : '';
-  const desc = `${d.title} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + num(d.pages) + ' صفحة' : ''}. ${sec.hint} — إعداد مستر عامر عبدالناصر.`;
+  const desc = `${d.title} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + dnum(d.pages) + ' صفحة' : ''}. ${sec.hint} — إعداد مستر عامر عبدالناصر.`;
   const ldDoc = {
     '@type': isLocal ? 'DigitalDocument' : 'WebPage',
     name: d.title,
@@ -483,7 +485,7 @@ docs.forEach(d => {
   if (isLocal) { ldDoc.encodingFormat = 'application/pdf'; if (d.pages) ldDoc.numberOfPages = d.pages; }
 
   writePage(`${d.grade}/${d.section}/${docSlug(d)}`, page({
-    grade: d.grade, section: d.section,
+    grade: d.grade, section: d.section, digits: docHi ? 'hi' : 'we',
     title: `${d.title} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? ' ' + YEAR : ' الترم الأول ' + YEAR}`,
     desc,
     path: p,
@@ -609,7 +611,7 @@ ${unitHtml}`,
 });
 
 /* ---------- صفحة مستقلة لكل امتحان ---------- */
-const OPT_LABELS = ['أ', 'ب', 'ج', 'د'];
+const OPT_LABELS = ['أ)', 'ب)', 'ج)', 'د)'];
 EX.exams.forEach(e => {
   const g = D.grades.find(x => x.id === e.grade) || { id: e.grade, name: e.grade };
   let data = null;
