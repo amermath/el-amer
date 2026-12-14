@@ -182,7 +182,7 @@ function mathify(s) {
       pos = end;
     }
   }
-  return out + mEsc(s.slice(pos));
+  return (out + mEsc(s.slice(pos))).replace(/_([0-9٠-٩]+|[ء-ي]{1,3})(?![ء-ي])/g, '<sub>$1</sub>');
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { mathify: mathify, tokenize: tokenize, fmtRun: fmtRun, normDigits: normDigits };
