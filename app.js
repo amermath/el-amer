@@ -241,7 +241,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   function legacyMath(str) { return mathify(str); }
 
-  function examMath(ex, s) { return mathify(normDigits(s, ex.grade === 's1')); }
+  function examMath(ex, s) { var hi = ex.grade === 's1' || /bac|بكالوريا/i.test(String(ex.id) + ' ' + String(ex.title || '')); return mathify(normDigits(s, hi)); }
 
   function mth(str) { return mathify(str); }
 

@@ -616,7 +616,8 @@ EX.exams.forEach(e => {
     ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
   ].filter(([id]) => gradeSecs.has(id));
   const math = /^s1-u[123]-/.test(e.id);
-  const fmt = (t) => mathify(normDigits(t, e.grade === 's1'));
+  const hiDigits = e.grade === 's1' || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));
+  const fmt = (t) => mathify(normDigits(t, hiDigits));
   const qHtml = qs.map((q, i) => `<div class="q">
 <p class="qh">سؤال ${num(i + 1)}</p>
 <p>${fmt(q.q)}</p>
