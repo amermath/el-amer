@@ -119,54 +119,122 @@
 
   function fmtSize2(n) { return fmtSize(n); }
 
-  function legacyMath(str) {
-    var t = esc(str);
-    return t.replace(/[0-9A-Za-z(&\u221a\u2b1c][0-9A-Za-z\s,.:\/\u00d7\u00f7+=\u221a\u00b0()\[\]{}\-\u2212|<>\u2264\u2265\u00b2\u00b3\u2b1c&;]*/g, function (m) {
-      if (!/[0-9=\u00d7\u00f7+\u221a]/.test(m)) return m;
-      return '<bdi dir="ltr">' + m.replace(/\s+$/, '') + '</bdi>' + (/\s$/.test(m) ? ' ' : '');
-    });
+/* Unified math formatter: Arabic-symbol / Hindi-digit runs render right-to-left. */
+var AR_MATH = 'سبصكلمنحأتθ';
+var FUNCS = ['جتا', 'جا', 'ظا', 'لو', 'نها', 'قا', 'قتا'];
+var OPS = '+−-=×÷<>≤≥±≠≈|';
+
+function mEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function tokenize(s) {
+  var toks = [], i = 0, n = s.length;
+  while (i < n) {
+    var c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '(') {
+      var depth = 1, j = i + 1;
+      while (j < n && depth) { if (s[j] === '(') depth++; else if (s[j] === ')') depth--; j++; }
+      toks.push({ k: 'group', inner: s.slice(i + 1, j - 1) }); i = j; continue;
+    }
+    if (OPS.indexOf(c) >= 0) { toks.push({ k: 'op', v: c }); i++; continue; }
+    var buf = '';
+    while (i < n && !/\s/.test(s[i]) && OPS.indexOf(s[i]) < 0 && s[i] !== '(' && s[i] !== ')') { buf += s[i]; i++; }
+    if (!buf) { buf = s[i]; i++; }
+    toks.push({ k: 'atom', v: buf });
   }
+  var out = [], pending = '';
+  for (var x = 0; x < toks.length; x++) {
+    var t = toks[x];
+    if (t.k === 'op' && (t.v === '-' || t.v === '−') && (!out.length || out[out.length - 1].k === 'op')) { pending += '−'; continue; }
+    if (t.k === 'atom' && pending) { t = { k: 'atom', v: pending + t.v }; pending = ''; }
+    else if (t.k === 'group' && pending) { t = { k: 'group', inner: t.inner, sign: pending }; pending = ''; }
+    out.push(t);
+  }
+  if (pending) out.push({ k: 'atom', v: pending });
+  var merged = [];
+  for (var y = 0; y < out.length; y++) {
+    var u = out[y];
+    if (u.k === 'atom' && FUNCS.indexOf(u.v) >= 0 && out[y + 1] && out[y + 1].k === 'atom') {
+      merged.push({ k: 'func', f: u.v, a: out[y + 1].v }); y++; continue;
+    }
+    merged.push(u);
+  }
+  return merged;
+}
+
+function symbols(t) {
+  return mEsc(t)
+    .replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, p, g) {
+      if (p) return '<sup>' + p + '</sup>';
+      var arabic = /[٠-٩]/.test(t);
+      return '<sup>' + (arabic ? (g === '²' ? '٢' : '٣') : (g === '²' ? '2' : '3')) + '</sup>';
+    })
+    .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
+    .replace(/[٠-٩]+/g, '<bdi dir="ltr" class="math-digits">$&</bdi>');
+}
+
+var UNIT = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|(?:[0-9٠-٩]+π?|π|[' + AR_MATH + 'θ])|\\([^()]+\\))';
+var FRAC = new RegExp('([−-]?)(' + UNIT + ')\\s*/\\s*(' + UNIT + ')', 'g');
+
+function body(t) {
+  var out = '', i = 0, m;
+  FRAC.lastIndex = 0;
+  while ((m = FRAC.exec(t))) {
+    var sign = m[1], before = t.slice(i, m.index);
+    if (sign && /[0-9٠-٩πθ)²³سبصكلمنحأت]\s*$/.test(t.slice(0, m.index))) { before += sign; sign = ''; }
+    out += symbols(before) + '<span class="frac"><span class="num">' + symbols(sign + m[2]) + '</span><span class="den">' + symbols(m[3]) + '</span></span>';
+    i = FRAC.lastIndex;
+  }
+  return out + symbols(t.slice(i));
+}
+
+function renderInline(s, rtl) {
+  var toks = tokenize(s);
+  var ordered = rtl ? toks.slice().reverse() : toks;
+  return ordered.map(function (t) { return renderToken(t, rtl); }).join(' ');
+}
+
+function renderToken(t, rtl) {
+  if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
+  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '(' + renderInline(t.inner, true) + ')</bdi>';
+  if (t.k === 'func') return '<bdi dir="ltr" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
+  return '<bdi dir="ltr" class="mtok">' + body(t.v) + '</bdi>';
+}
+
+function runHasArabic(t) { return /[\u0621-\u064a٠-٩]/.test(t); }
+
+function fmtRun(t) {
+  var rtl = runHasArabic(t);
+  return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
+}
+
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت])(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
+
+function mathify(s) {
+  s = String(s == null ? '' : s).replace(/[\u200e\u200f]/g, '');
+  var out = '', pos = 0, m;
+  RUN.lastIndex = 0;
+  while ((m = RUN.exec(s))) {
+    var whole = m[0], t = whole.trim(), start = m.index + whole.indexOf(t), end = start + t.length;
+    while (t && (/^[،,]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
+    while (t && (/[،,]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length))) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
+    if (t && /[0-9٠-٩πθ√^²³=<>≤≥±∞]/.test(t)) {
+      out += mEsc(s.slice(pos, start)) + fmtRun(t);
+      pos = end;
+    }
+  }
+  return out + mEsc(s.slice(pos));
+}
+
+if (typeof window !== 'undefined') window.mathify = mathify;
+
+  function legacyMath(str) { return mathify(str); }
 
   function examMath(ex, s) { return ex.grade === 's1' ? mth(s) : legacyMath(s); }
 
-  // Format math runs as LTR, with Arabic symbols isolated individually.
-  function mth(str) {
-    var s = String(str == null ? '' : str).replace(/[\u200e\u200f]/g, '');
-    var atom = '(?:[0-9٠-٩]+π?|π|[سبصكلمنحأتθ])';
-    var unit = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|' + atom + '|\\([^()]+\\))';
-    var fraction = new RegExp('([−-]?)' + '(' + unit + ')\\s*/\\s*(' + unit + ')', 'g');
-    function symbols(t) {
-      return esc(t).replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, power, glyph) {
-        return '<sup>' + (power || (glyph === '²' ? '٢' : '٣')) + '</sup>';
-      }).replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
-        .replace(/[٠-٩]+/g, '<bdi dir="ltr" class="math-digits">$&</bdi>');
-    }
-    function body(t) {
-      var out = '', i = 0, m;
-      fraction.lastIndex = 0;
-      while ((m = fraction.exec(t))) {
-        var sign = m[1], before = t.slice(i, m.index);
-        if (sign && /[0-9٠-٩πθ)²³سبصكلمنحأت]\s*$/.test(t.slice(0, m.index))) { before += sign; sign = ''; }
-        out += symbols(before) + '<span class="frac"><span class="num">' + symbols(sign + m[2]) + '</span><span class="den">' + symbols(m[3]) + '</span></span>';
-        i = fraction.lastIndex;
-      }
-      return out + symbols(t.slice(i));
-    }
-    // Arabic words remain prose; trig names join their mathematical arguments.
-    var runs = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|[سبصكلمنحأت])(?![\u0621-\u064a])|[0-9٠-٩πθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
-    var out = '', pos = 0, match;
-    while ((match = runs.exec(s))) {
-      var whole = match[0], t = whole.trim(), start = match.index + whole.indexOf(t), end = start + t.length;
-      // Do not pull Arabic sentence commas or unmatched prose parentheses into math.
-      while (t && (/^[،,]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
-      while (t && (/[،,]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g)||[]).length > (t.match(/\)/g)||[]).length))) { t = t.slice(0,-1).trimEnd(); end = start+t.length; }
-      if (/[0-9٠-٩πθ√^²³=<>≤≥±∞]/.test(t)) {
-        out += esc(s.slice(pos,start)) + '<bdi dir="ltr" class="mth">' + body(t) + '</bdi>';
-        pos = end;
-      }
-    }
-    return out + esc(s.slice(pos));
-  }
+  function mth(str) { return mathify(str); }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
