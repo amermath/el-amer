@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس قوانين الأسس — الثاني الإعدادي","description":"قوانين الأسس — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تانية إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p2/l/p2-u1-l5/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثاني الإعدادي","teaches":["في ضرب قوى لها نفس الأساس: نجمع الأسس ونحتفظ بالأساس.","في قسمة قوى لها نفس الأساس: نطرح الأسس ونحتفظ بالأساس.","قوة القوة: نضرب الأسس. وأي عدد غير الصفر مرفوع لأس صفر يساوي 1."],"isPartOf":{"@type":"Course","name":"رياضيات الثاني الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثاني الإعدادي","item":"https://amermath.github.io/el-amer/p2/"},{"@type":"ListItem","position":3,"name":"شرح درس قوانين الأسس","item":"https://amermath.github.io/el-amer/p2/l/p2-u1-l5/"}]}]}</script>
 </head>
@@ -64,17 +70,17 @@ footer a{color:#14213d}
 <div class="card"><ol class="rules"><li>في ضرب قوى لها نفس الأساس: نجمع الأسس ونحتفظ بالأساس.</li><li>في قسمة قوى لها نفس الأساس: نطرح الأسس ونحتفظ بالأساس.</li><li>قوة القوة: نضرب الأسس. وأي عدد غير الصفر مرفوع لأس صفر يساوي 1.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: أوجد ناتج: 2³ × 2⁴ في صورة أُس واحد.</p><p class="a">الإجابة: <b>2⁷</b></p><p class="s">عند الضرب نجمع الأسس: 3 + 4 = 7، فالناتج 2⁷.</p></div>
-<div class="ex"><p class="q">مثال 2: أوجد ناتج: 5⁶ ÷ 5² في صورة أُس واحد.</p><p class="a">الإجابة: <b>5⁴</b></p><p class="s">عند القسمة نطرح الأسس: 6 - 2 = 4، فالناتج 5⁴.</p></div>
-<div class="ex"><p class="q">مثال 3: أوجد ناتج: (3²)³ في صورة أُس واحد.</p><p class="a">الإجابة: <b>3⁶</b></p><p class="s">قوة القوة: نضرب الأسس 2 × 3 = 6، فالناتج 3⁶.</p></div>
-<div class="ex"><p class="q">مثال 4: أوجد قيمة: 7⁰.</p><p class="a">الإجابة: <b>1</b></p><p class="s">أي عدد غير الصفر مرفوعًا لأُس صفر يساوي 1.</p></div>
-<div class="ex"><p class="q">مثال 5: أوجد قيمة: 2⁻³.</p><p class="a">الإجابة: <b>1/8</b></p><p class="s">2⁻³ = 1/2³ = 1/8.</p></div>
-<div class="ex"><p class="q">مثال 6: أوجد قيمة: 16^(1/2).</p><p class="a">الإجابة: <b>4</b></p><p class="s">16^(1/2) = √16 = 4.</p></div>
+<div class="ex"><p class="q">مثال 1: أوجد ناتج: 2<sup>3</sup> × 2<sup>4</sup> في صورة أُس واحد.</p><p class="a">الإجابة: <b>2<sup>7</sup></b></p><p class="s">عند الضرب نجمع الأسس: 3 + 4 = 7، فالناتج 2<sup>7</sup>.</p></div>
+<div class="ex"><p class="q">مثال 2: أوجد ناتج: 5<sup>6</sup> ÷ 5<sup>2</sup> في صورة أُس واحد.</p><p class="a">الإجابة: <b>5<sup>4</sup></b></p><p class="s">عند القسمة نطرح الأسس: 6 - 2 = 4، فالناتج 5<sup>4</sup>.</p></div>
+<div class="ex"><p class="q">مثال 3: أوجد ناتج: (3<sup>2</sup>)<sup>3</sup> في صورة أُس واحد.</p><p class="a">الإجابة: <b>3<sup>6</sup></b></p><p class="s">قوة القوة: نضرب الأسس 2 × 3 = 6، فالناتج 3<sup>6</sup>.</p></div>
+<div class="ex"><p class="q">مثال 4: أوجد قيمة: 7<sup>0</sup>.</p><p class="a">الإجابة: <b>1</b></p><p class="s">أي عدد غير الصفر مرفوعًا لأُس صفر يساوي 1.</p></div>
+<div class="ex"><p class="q">مثال 5: أوجد قيمة: 2⁻<sup>3</sup>.</p><p class="a">الإجابة: <b><bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">8</span></span></bdi></b></p><p class="s">2⁻<sup>3</sup> = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">2</span></span></bdi><sup>3</sup> = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">8</span></span></bdi>.</p></div>
+<div class="ex"><p class="q">مثال 6: أوجد قيمة: 16^(<bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">2</span></span></bdi>).</p><p class="a">الإجابة: <b>4</b></p><p class="s">16^(<bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">2</span></span></bdi>) = √16 = 4.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيضرب الأسس في الضرب بدل ما يجمعها.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. أوجد قيمة: 27^(1/3).</p><p>2. بسّط: (2x²)³.</p><p>3. أوجد ناتج: 3⁴ × 3⁰ في صورة أُس واحد.</p><p>4. أوجد ناتج: (5²)² في صورة أُس واحد.</p></div>
+<div class="prac"><p>1. أوجد قيمة: 27^(1/3).</p><p>2. بسّط: (2س^2)^3.</p><p>3. أوجد ناتج: 3^4 × 3^0 في صورة أُس واحد.</p><p>4. أوجد ناتج: (5^2)^2 في صورة أُس واحد.</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p2-u1-l5">حل الامتحان التفاعلي على الدرس</a>

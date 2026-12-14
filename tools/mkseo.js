@@ -156,7 +156,8 @@ function normDigits(s, hindi) {
 function runHasArabic(t) { return /[\u0621-\u064a٠-٩]/.test(t); }
 
 function fmtRun(t) {
-  var rtl = runHasArabic(t);
+  // المعادلات فيها = أو مقارنة بتتقرا شمال-يمين
+  var rtl = !/[=≠≤≥<>]/.test(t) && runHasArabic(t);
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 

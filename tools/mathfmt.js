@@ -1,0 +1,128 @@
+/* منسّق الرياضيات المشترك بين صفحات الامتحانات وصفحات الدروس */
+/* Unified math formatter: Arabic-symbol / Hindi-digit runs render right-to-left. */
+var AR_MATH = 'سبصكلمنحأتθ';
+var FUNCS = ['جتا', 'جا', 'ظا', 'لو', 'نها', 'قا', 'قتا'];
+var OPS = '+−-=×÷<>≤≥±≠≈|';
+
+function mEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function tokenize(s) {
+  var toks = [], i = 0, n = s.length;
+  while (i < n) {
+    var c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '(') {
+      var depth = 1, j = i + 1;
+      while (j < n && depth) { if (s[j] === '(') depth++; else if (s[j] === ')') depth--; j++; }
+      toks.push({ k: 'group', inner: s.slice(i + 1, j - 1) }); i = j; continue;
+    }
+    if (OPS.indexOf(c) >= 0) { toks.push({ k: 'op', v: c }); i++; continue; }
+    var buf = '';
+    while (i < n && !/\s/.test(s[i]) && OPS.indexOf(s[i]) < 0 && s[i] !== '(' && s[i] !== ')') { buf += s[i]; i++; }
+    if (!buf) { buf = s[i]; i++; }
+    toks.push({ k: 'atom', v: buf });
+  }
+  var out = [], pending = '';
+  for (var x = 0; x < toks.length; x++) {
+    var t = toks[x];
+    if (t.k === 'op' && (t.v === '-' || t.v === '−') && (!out.length || out[out.length - 1].k === 'op')) { pending += '−'; continue; }
+    if (t.k === 'atom' && pending) { t = { k: 'atom', v: pending + t.v }; pending = ''; }
+    else if (t.k === 'group' && pending) { t = { k: 'group', inner: t.inner, sign: pending }; pending = ''; }
+    out.push(t);
+  }
+  if (pending) out.push({ k: 'atom', v: pending });
+  var merged = [];
+  for (var y = 0; y < out.length; y++) {
+    var u = out[y];
+    if (u.k === 'atom' && FUNCS.indexOf(u.v) >= 0 && out[y + 1] && out[y + 1].k === 'atom') {
+      merged.push({ k: 'func', f: u.v, a: out[y + 1].v }); y++; continue;
+    }
+    if (u.k === 'atom' && (u.v === '√' || u.v === '∛') && out[y + 1]) {
+      merged.push({ k: 'sqrt', sym: u.v, arg: out[y + 1] }); y++; continue;
+    }
+    merged.push(u);
+  }
+  return merged;
+}
+
+function symbols(t) {
+  return mEsc(t)
+    .replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, p, g) {
+      if (p) return '<sup>' + (/[٠-٩]/.test(t) ? toHindi(p) : p) + '</sup>';
+      var arabic = DIGIT_HINDI || /[٠-٩]/.test(t);
+      return '<sup>' + (arabic ? (g === '²' ? '٢' : '٣') : (g === '²' ? '2' : '3')) + '</sup>';
+    })
+    .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
+    .replace(/([−-]?)([٠-٩]+)/g, function (m0, sign, digits) {
+      return '<bdi dir="ltr" class="math-digits">' + (sign || '') + digits + '</bdi>';
+    });
+}
+
+var UNIT = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|(?:[0-9٠-٩]+π?|π|[' + AR_MATH + 'θ])|\\([^()]+\\))';
+var FRAC = new RegExp('([−-]?)(' + UNIT + ')\\s*/\\s*(' + UNIT + ')', 'g');
+
+function body(t) {
+  var out = '', i = 0, m;
+  FRAC.lastIndex = 0;
+  while ((m = FRAC.exec(t))) {
+    var sign = m[1], before = t.slice(i, m.index);
+    if (sign && /[0-9٠-٩πθ)²³سبصكلمنحأت]\s*$/.test(t.slice(0, m.index))) { before += sign; sign = ''; }
+    out += symbols(before) + '<span class="frac"><span class="num">' + symbols(sign + m[2]) + '</span><span class="den">' + symbols(m[3]) + '</span></span>';
+    i = FRAC.lastIndex;
+  }
+  return out + symbols(t.slice(i));
+}
+
+function renderInline(s, rtl) {
+  var toks = tokenize(s);
+  var ordered = rtl ? toks.slice().reverse() : toks;
+  return ordered.map(function (t) { return renderToken(t, rtl); }).join(' ');
+}
+
+function renderToken(t, rtl) {
+  if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
+  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '<bdi dir="ltr">(</bdi>' + renderInline(t.inner, true) + '<bdi dir="ltr">)</bdi></bdi>';
+  var termDir = rtl ? 'rtl' : 'ltr';
+  if (t.k === 'sqrt') return '<bdi dir="' + termDir + '" class="mtok">' + mEsc(t.sym) + renderToken(t.arg, rtl) + '</bdi>';
+  if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
+  return '<bdi dir="' + termDir + '" class="mtok">' + body(t.v) + '</bdi>';
+}
+
+
+var DIGIT_HINDI = false;
+function normDigits(s, hindi) {
+  DIGIT_HINDI = !!hindi;
+  s = String(s == null ? '' : s);
+  if (hindi) return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  return s.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+}
+
+function runHasArabic(t) { return /[\u0621-\u064a٠-٩]/.test(t); }
+
+function fmtRun(t) {
+  // المعادلات فيها = أو مقارنة بتتقرا شمال-يمين
+  var rtl = !/[=≠≤≥<>]/.test(t) && runHasArabic(t);
+  return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
+}
+
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
+
+function mathify(s) {
+  s = String(s == null ? '' : s).replace(/[\u200e\u200f]/g, '');
+  var out = '', pos = 0, m;
+  RUN.lastIndex = 0;
+  while ((m = RUN.exec(s))) {
+    var whole = m[0], t = whole.trim(), start = m.index + whole.indexOf(t), end = start + t.length;
+    while (t && (/^[،,]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
+    while (t && (/[،,]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length))) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
+    if (t && /[0-9٠-٩πθ√^²³=<>≤≥±∞]/.test(t)) {
+      out += mEsc(s.slice(pos, start)) + fmtRun(t);
+      pos = end;
+    }
+  }
+  return out + mEsc(s.slice(pos));
+}
+
+module.exports = { mathify: mathify, tokenize: tokenize, fmtRun: fmtRun, normDigits: normDigits };

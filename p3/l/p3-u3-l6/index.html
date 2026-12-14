@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين — الثالث الإعدادي","description":"العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u3-l6/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["ميل المستقيم = (ص₂ − ص₁) ÷ (س₂ − س₁).","المستقيمات المتوازية: م₁ = م₂.","المستقيمات المتعامدة: م₁ × م₂ = −1."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين","item":"https://amermath.github.io/el-amer/p3/l/p3-u3-l6/"}]}]}</script>
 </head>
@@ -65,16 +71,16 @@ footer a{color:#14213d}
 
 <h2>أمثلة محلولة</h2>
 <div class="ex"><p class="q">مثال 1: ميل مستقيم يساوي 3. ما ميل المستقيم الموازي له؟</p><p class="a">الإجابة: <b>3</b></p><p class="s">المستقيمان المتوازيان لهما الميل نفسه.</p></div>
-<div class="ex"><p class="q">مثال 2: ميل مستقيم يساوي -2/3. ما ميل المستقيم العمودي عليه؟</p><p class="a">الإجابة: <b>3/2</b></p><p class="s">ميل العمودي = المقلوب المعكوس: 3/2، وحاصل ضربهما -1.</p></div>
-<div class="ex"><p class="q">مثال 3: المستقيمان y = 2x + 1 وy = 2x - 3: هل هما متوازيان أم متعامدان؟</p><p class="a">الإجابة: <b>متوازيان لأن ميليهما متساويان</b></p><p class="s">ميل كل منهما 2، فالمستقيمان متوازيان.</p></div>
+<div class="ex"><p class="q">مثال 2: ميل مستقيم يساوي -<bdi dir="ltr"><span class="frac"><span class="num">2</span><span class="den">3</span></span></bdi>. ما ميل المستقيم العمودي عليه؟</p><p class="a">الإجابة: <b><bdi dir="ltr"><span class="frac"><span class="num">3</span><span class="den">2</span></span></bdi></b></p><p class="s">ميل العمودي = المقلوب المعكوس: <bdi dir="ltr"><span class="frac"><span class="num">3</span><span class="den">2</span></span></bdi>، وحاصل ضربهما -1.</p></div>
+<div class="ex"><p class="q">مثال 3: المستقيمان ص = 2س + 1 وص = 2س - 3: هل هما متوازيان أم متعامدان؟</p><p class="a">الإجابة: <b>متوازيان لأن ميليهما متساويان</b></p><p class="s">ميل كل منهما 2، فالمستقيمان متوازيان.</p></div>
 <div class="ex"><p class="q">مثال 4: أوجد ميل المستقيم المار بالنقطتين (1، 2) و(4، 8).</p><p class="a">الإجابة: <b>2</b></p><p class="s">الميل = (8 - 2) ÷ (4 - 1) = 6 ÷ 3 = 2.</p></div>
-<div class="ex"><p class="q">مثال 5: أوجد ميل المستقيم العمودي على المستقيم المار بالنقطتين (0، 0) و(2، 4).</p><p class="a">الإجابة: <b>-1/2</b></p><p class="s">ميل المستقيم = 4/2 = 2، وميل العمودي = -1/2.</p></div>
-<div class="ex"><p class="q">مثال 6: هل المستقيمان y = 3x وy = -x/3 متعامدان؟ علّل.</p><p class="a">الإجابة: <b>نعم، لأن حاصل ضرب ميلهما = -1</b></p><p class="s">3 × (-1/3) = -1، فالشرط يتحقق.</p></div>
+<div class="ex"><p class="q">مثال 5: أوجد ميل المستقيم العمودي على المستقيم المار بالنقطتين (0، 0) و(2، 4).</p><p class="a">الإجابة: <b>-<bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">2</span></span></bdi></b></p><p class="s">ميل المستقيم = <bdi dir="ltr"><span class="frac"><span class="num">4</span><span class="den">2</span></span></bdi> = 2، وميل العمودي = -<bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">2</span></span></bdi>.</p></div>
+<div class="ex"><p class="q">مثال 6: هل المستقيمان ص = 3س وص = -<bdi dir="ltr"><span class="frac"><span class="num">س</span><span class="den">3</span></span></bdi> متعامدان؟ علّل.</p><p class="a">الإجابة: <b>نعم، لأن حاصل ضرب ميلهما = -1</b></p><p class="s">3 × (-<bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">3</span></span></bdi>) = -1، فالشرط يتحقق.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيفتكر إن المتعامدين ميلهم متساوي؛ الشرط حاصل الضرب = −1.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. مستقيم ميله صفر. ما وضعه بالنسبة لمحور x؟</p><p>2. أوجد ميل المستقيم الموازي للمستقيم المار بالنقطتين (-1، 3) و(2، -3).</p><p>3. ميل مستقيم يساوي 0.5. ما ميل المستقيم العمودي عليه؟</p><p>4. أوجد ميل المستقيم المار بالنقطتين (2، 3) و(6، 11).</p></div>
+<div class="prac"><p>1. مستقيم ميله صفر. ما وضعه بالنسبة لمحور س؟</p><p>2. أوجد ميل المستقيم الموازي للمستقيم المار بالنقطتين (-1، 3) و(2، -3).</p><p>3. ميل مستقيم يساوي 0.5. ما ميل المستقيم العمودي عليه؟</p><p>4. أوجد ميل المستقيم المار بالنقطتين (2، 3) و(6، 11).</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p3-u3-l6">حل الامتحان التفاعلي على الدرس</a>

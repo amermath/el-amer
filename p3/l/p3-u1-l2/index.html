@@ -48,8 +48,14 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس المعادلات الأسية — الثالث الإعدادي","description":"المعادلات الأسية — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u1-l2/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["وحّد الأساس في الطرفين لو ممكن.","لو اتساوى الأساس في الطرفين، يبقى الأسس متساوية.","لو 2 مرفوع لأس (x + 1) بيساوي 2⁴، يبقى x + 1 = 4، فتطلع x = 3."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس المعادلات الأسية","item":"https://amermath.github.io/el-amer/p3/l/p3-u1-l2/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس المعادلات الأسية — الثالث الإعدادي","description":"المعادلات الأسية — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u1-l2/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["وحّد الأساس في الطرفين لو ممكن.","لو اتساوى الأساس في الطرفين، يبقى الأسس متساوية.","لو 2 مرفوع لأس (س + 1) بيساوي 2⁴، يبقى س + 1 = 4، فتطلع س = 3."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس المعادلات الأسية","item":"https://amermath.github.io/el-amer/p3/l/p3-u1-l2/"}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -61,20 +67,20 @@ footer a{color:#14213d}
 <p class="lead">الوحدة الأولى: الأعداد والعمليات عليها · الدرس 2 من 15 في شرح الثالث الإعدادي الترم الأول.</p>
 
 <h2>القواعد اللي محتاجها في الدرس</h2>
-<div class="card"><ol class="rules"><li>وحّد الأساس في الطرفين لو ممكن.</li><li>لو اتساوى الأساس في الطرفين، يبقى الأسس متساوية.</li><li>لو 2 مرفوع لأس (x + 1) بيساوي 2⁴، يبقى x + 1 = 4، فتطلع x = 3.</li></ol></div>
+<div class="card"><ol class="rules"><li>وحّد الأساس في الطرفين لو ممكن.</li><li>لو اتساوى الأساس في الطرفين، يبقى الأسس متساوية.</li><li>لو 2 مرفوع لأس (س + 1) بيساوي 2⁴، يبقى س + 1 = 4، فتطلع س = 3.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: حل المعادلة: 2^x = 32.</p><p class="a">الإجابة: <b>x = 5</b></p><p class="s">32 = 2⁵، إذن x = 5.</p></div>
-<div class="ex"><p class="q">مثال 2: حل المعادلة: 3^(x+1) = 27.</p><p class="a">الإجابة: <b>x = 2</b></p><p class="s">27 = 3³، إذن x + 1 = 3 ومنها x = 2.</p></div>
-<div class="ex"><p class="q">مثال 3: أي مما يأتي حل للمعادلة 7^x = 49؟</p><p class="a">الإجابة: <b>x = 2</b></p><p class="s">49 = 7²، إذن x = 2.</p></div>
-<div class="ex"><p class="q">مثال 4: حل المعادلة: 5^(2x) = 125.</p><p class="a">الإجابة: <b>x = 3/2</b></p><p class="s">125 = 5³، إذن 2x = 3 ومنها x = 3/2 = 1.5.</p></div>
-<div class="ex"><p class="q">مثال 5: حل المعادلة: 9^x = 27.</p><p class="a">الإجابة: <b>x = 3/2</b></p><p class="s">9 = 3² و27 = 3³، إذن 3^(2x) = 3³ ومنها 2x = 3، أي x = 3/2.</p></div>
-<div class="ex"><p class="q">مثال 6: حل المعادلة: 4^x = 1/16.</p><p class="a">الإجابة: <b>x = -2</b></p><p class="s">1/16 = 4⁻²، إذن x = -2.</p></div>
+<div class="ex"><p class="q">مثال 1: حل المعادلة: 2^س = 32.</p><p class="a">الإجابة: <b>س = 5</b></p><p class="s">32 = 2<sup>5</sup>، إذن س = 5.</p></div>
+<div class="ex"><p class="q">مثال 2: حل المعادلة: 3^(س+1) = 27.</p><p class="a">الإجابة: <b>س = 2</b></p><p class="s">27 = 3<sup>3</sup>، إذن س + 1 = 3 ومنها س = 2.</p></div>
+<div class="ex"><p class="q">مثال 3: أي مما يأتي حل للمعادلة 7^س = 49؟</p><p class="a">الإجابة: <b>س = 2</b></p><p class="s">49 = 7<sup>2</sup>، إذن س = 2.</p></div>
+<div class="ex"><p class="q">مثال 4: حل المعادلة: 5^(2س) = 125.</p><p class="a">الإجابة: <b>س = <bdi dir="ltr"><span class="frac"><span class="num">3</span><span class="den">2</span></span></bdi></b></p><p class="s">125 = 5<sup>3</sup>، إذن 2س = 3 ومنها س = <bdi dir="ltr"><span class="frac"><span class="num">3</span><span class="den">2</span></span></bdi> = 1.5.</p></div>
+<div class="ex"><p class="q">مثال 5: حل المعادلة: 9^س = 27.</p><p class="a">الإجابة: <b>س = <bdi dir="ltr"><span class="frac"><span class="num">3</span><span class="den">2</span></span></bdi></b></p><p class="s">9 = 3<sup>2</sup> و27 = 3<sup>3</sup>، إذن 3^(2س) = 3<sup>3</sup> ومنها 2س = 3، أي س = <bdi dir="ltr"><span class="frac"><span class="num">3</span><span class="den">2</span></span></bdi>.</p></div>
+<div class="ex"><p class="q">مثال 6: حل المعادلة: 4^س = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">16</span></span></bdi>.</p><p class="a">الإجابة: <b>س = -2</b></p><p class="s"><bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">16</span></span></bdi> = 4⁻<sup>2</sup>، إذن س = -2.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيساوي الأساسات بدل الأسس بعد التوحيد، فالحل بيطلع غلط.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. حل المعادلة: 10^x = 0.001.</p><p>2. حل المعادلة: 2^(x+1) = 2^(3x-5).</p><p>3. حل المعادلة: 3^x = 81.</p><p>4. حل المعادلة: 2^x = 1/8.</p></div>
+<div class="prac"><p>1. حل المعادلة: 10^س = 0.001.</p><p>2. حل المعادلة: 2^(س+1) = 2^(3س-5).</p><p>3. حل المعادلة: 3^س = 81.</p><p>4. حل المعادلة: 2^س = 1/8.</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p3-u1-l2">حل الامتحان التفاعلي على الدرس</a>

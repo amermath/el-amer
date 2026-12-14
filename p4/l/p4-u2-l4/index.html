@@ -48,8 +48,14 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس النماذج الشريطية والمتغيرات — الرابع الابتدائي","description":"النماذج الشريطية والمتغيرات — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات رابعة ابتدائي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p4/l/p4-u2-l4/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الرابع الابتدائي","teaches":["ارسم شريط للقيمة الكلية وقسّمه حسب أجزاء المسألة.","حدد الجزء المجهول وحطه رمز مثل x أو ⬜.","اكتب العلاقة: الجزء المعلوم + المجهول = الكل، أو الكل − المعلوم = المجهول.","حل المعادلة وتحقق من الإجابة داخل نص المسألة."],"isPartOf":{"@type":"Course","name":"رياضيات الرابع الابتدائي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الرابع الابتدائي","item":"https://amermath.github.io/el-amer/p4/"},{"@type":"ListItem","position":3,"name":"شرح درس النماذج الشريطية والمتغيرات","item":"https://amermath.github.io/el-amer/p4/l/p4-u2-l4/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس النماذج الشريطية والمتغيرات — الرابع الابتدائي","description":"النماذج الشريطية والمتغيرات — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات رابعة ابتدائي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p4/l/p4-u2-l4/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الرابع الابتدائي","teaches":["ارسم شريط للقيمة الكلية وقسّمه حسب أجزاء المسألة.","حدد الجزء المجهول وحطه رمز مثل س أو ⬜.","اكتب العلاقة: الجزء المعلوم + المجهول = الكل، أو الكل − المعلوم = المجهول.","حل المعادلة وتحقق من الإجابة داخل نص المسألة."],"isPartOf":{"@type":"Course","name":"رياضيات الرابع الابتدائي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الرابع الابتدائي","item":"https://amermath.github.io/el-amer/p4/"},{"@type":"ListItem","position":3,"name":"شرح درس النماذج الشريطية والمتغيرات","item":"https://amermath.github.io/el-amer/p4/l/p4-u2-l4/"}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -61,20 +67,20 @@ footer a{color:#14213d}
 <p class="lead">الوحدة الثانية: استراتيجيات الجمع والطرح · الدرس 12 من 50 في شرح الرابع الابتدائي الترم الأول.</p>
 
 <h2>القواعد اللي محتاجها في الدرس</h2>
-<div class="card"><ol class="rules"><li>ارسم شريط للقيمة الكلية وقسّمه حسب أجزاء المسألة.</li><li>حدد الجزء المجهول وحطه رمز مثل x أو ⬜.</li><li>اكتب العلاقة: الجزء المعلوم + المجهول = الكل، أو الكل − المعلوم = المجهول.</li><li>حل المعادلة وتحقق من الإجابة داخل نص المسألة.</li></ol></div>
+<div class="card"><ol class="rules"><li>ارسم شريط للقيمة الكلية وقسّمه حسب أجزاء المسألة.</li><li>حدد الجزء المجهول وحطه رمز مثل س أو ⬜.</li><li>اكتب العلاقة: الجزء المعلوم + المجهول = الكل، أو الكل − المعلوم = المجهول.</li><li>حل المعادلة وتحقق من الإجابة داخل نص المسألة.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: إذا كان z + 1,253 = 8,415، فما قيمة z؟</p><p class="a">الإجابة: <b>7,162</b></p><p class="s">z = 8,415 - 1,253 = 7,162.</p></div>
-<div class="ex"><p class="q">مثال 2: في المعادلة a = 5,391 - 2,163، ما قيمة a؟</p><p class="a">الإجابة: <b>3,228</b></p><p class="s">a = 5,391 - 2,163 = 3,228.</p></div>
+<div class="ex"><p class="q">مثال 1: إذا كان ع + 1,253 = 8,415، فما قيمة ع؟</p><p class="a">الإجابة: <b>7,162</b></p><p class="s">ع = 8,415 - 1,253 = 7,162.</p></div>
+<div class="ex"><p class="q">مثال 2: في المعادلة أ = 5,391 - 2,163، ما قيمة أ؟</p><p class="a">الإجابة: <b>3,228</b></p><p class="s">أ = 5,391 - 2,163 = 3,228.</p></div>
 <div class="ex"><p class="q">مثال 3: ادّخر عمر 825 جنيهًا، وصرف منه 317 جنيهًا. ما الباقي معه؟</p><p class="a">الإجابة: <b>508</b></p><p class="s">الباقي = 825 - 317 = 508 جنيهًا.</p></div>
-<div class="ex"><p class="q">مثال 4: إذا كان x + 4,500 = 9,250، فما قيمة x؟</p><p class="a">الإجابة: <b>4,750</b></p><p class="s">x = 9,250 - 4,500 = 4,750.</p></div>
-<div class="ex"><p class="q">مثال 5: إذا كان 3,600 - y = 1,275، فما قيمة y؟</p><p class="a">الإجابة: <b>2,325</b></p><p class="s">y = 3,600 - 1,275 = 2,325.</p></div>
+<div class="ex"><p class="q">مثال 4: إذا كان س + 4,500 = 9,250، فما قيمة س؟</p><p class="a">الإجابة: <b>4,750</b></p><p class="s">س = 9,250 - 4,500 = 4,750.</p></div>
+<div class="ex"><p class="q">مثال 5: إذا كان 3,600 - ص = 1,275، فما قيمة ص؟</p><p class="a">الإجابة: <b>2,325</b></p><p class="s">ص = 3,600 - 1,275 = 2,325.</p></div>
 <div class="ex"><p class="q">مثال 6: نموذج شريطي: الكل 12,000 وجزء منه 7,450. ما الجزء الآخر؟</p><p class="a">الإجابة: <b>4,550</b></p><p class="s">الجزء الآخر = 12,000 - 7,450 = 4,550.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيكتب أرقام المسألة في معادلة من غير ما يحدد الكل والجزء، فتطلع المعادلة مقلوبة.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. إذا كان m - 2,480 = 3,520، فما قيمة m؟</p><p>2. مع أحمد 500 جنيه، اشترى كتابًا بـ 275 جنيهًا وقلمًا بـ 45 جنيهًا. كم بقي معه؟</p><p>3. إذا كان 6,750 + n = 10,000، فما قيمة n؟</p><p>4. في مكتبة المدرسة 345 كتابًا، تبرع أولياء الأمور بـ 128 كتابًا إضافيًا، ثم أُعير 97 كتابًا. كم كتابًا بقي؟</p></div>
+<div class="prac"><p>1. إذا كان م - 2,480 = 3,520، فما قيمة م؟</p><p>2. مع أحمد 500 جنيه، اشترى كتابًا بـ 275 جنيهًا وقلمًا بـ 45 جنيهًا. كم بقي معه؟</p><p>3. إذا كان 6,750 + ن = 10,000، فما قيمة ن؟</p><p>4. في مكتبة المدرسة 345 كتابًا، تبرع أولياء الأمور بـ 128 كتابًا إضافيًا، ثم أُعير 97 كتابًا. كم كتابًا بقي؟</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p4-u2-l4">حل الامتحان التفاعلي على الدرس</a>

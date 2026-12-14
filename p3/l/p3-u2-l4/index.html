@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس المجال المشترك وتساوي دوال الكسور الجبرية النسبية — الثالث الإعدادي","description":"المجال المشترك وتساوي دوال الكسور الجبرية النسبية — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u2-l4/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["المجال المشترك = القيم اللي بتتحقق في الدالتين مع بعض.","الدالتان متساويتان لو نفس المجال ونفس القاعدة.","استبعد أي قيمة بتخلي أي مقام صفر."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس المجال المشترك وتساوي دوال الكسور الجبرية النسبية","item":"https://amermath.github.io/el-amer/p3/l/p3-u2-l4/"}]}]}</script>
 </head>
@@ -64,17 +70,17 @@ footer a{color:#14213d}
 <div class="card"><ol class="rules"><li>المجال المشترك = القيم اللي بتتحقق في الدالتين مع بعض.</li><li>الدالتان متساويتان لو نفس المجال ونفس القاعدة.</li><li>استبعد أي قيمة بتخلي أي مقام صفر.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: أوجد المجال المشترك للدالتين f(x) = 1/x وg(x) = 1/(x - 2).</p><p class="a">الإجابة: <b>ح - {0، 2}</b></p><p class="s">نستبعد القيم التي تصفر المقامين: 0 و2.</p></div>
-<div class="ex"><p class="q">مثال 2: أوجد مجال الدالة f(x) = (x + 3)/(x² - 9).</p><p class="a">الإجابة: <b>ح - {3، -3}</b></p><p class="s">x² - 9 = 0 عند x = 3 أو x = -3، وهما خارج المجال.</p></div>
-<div class="ex"><p class="q">مثال 3: هل الدالتان f(x) = x وg(x) = x²/x متساويتان؟ علّل.</p><p class="a">الإجابة: <b>لا، لأن مجال g لا يشمل الصفر</b></p><p class="s">g غير معرفة عند x = 0، فمجالاهما مختلفان، فلا تتساويان.</p></div>
-<div class="ex"><p class="q">مثال 4: أي مما يأتي يساوي الدالة f(x) = (x² - 4)/(x + 2) في مجالها؟</p><p class="a">الإجابة: <b>x - 2</b></p><p class="s">(x - 2)(x + 2)/(x + 2) = x - 2، بشرط x ≠ -2.</p></div>
-<div class="ex"><p class="q">مثال 5: أوجد المجال المشترك للدالتين f(x) = 1/(x + 1) وg(x) = x/(x - 1).</p><p class="a">الإجابة: <b>ح - {-1، 1}</b></p><p class="s">نستبعد -1 و1 لأن المقامين يصفران عندهما.</p></div>
-<div class="ex"><p class="q">مثال 6: بسّط: (x² - 1)/(x - 1) واذكر مجالها.</p><p class="a">الإجابة: <b>x + 1، والمجال ح - {1}</b></p><p class="s">(x - 1)(x + 1)/(x - 1) = x + 1، بشرط x ≠ 1.</p></div>
+<div class="ex"><p class="q">مثال 1: أوجد المجال المشترك للدالتين ف(س) = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">س</span></span></bdi> وق(س) = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">(س - 2)</span></span></bdi>.</p><p class="a">الإجابة: <b>ح - {0، 2}</b></p><p class="s">نستبعد القيم التي تصفر المقامين: 0 و2.</p></div>
+<div class="ex"><p class="q">مثال 2: أوجد مجال الدالة ف(س) = (س + 3)/(س<sup>2</sup> - 9).</p><p class="a">الإجابة: <b>ح - {3، -3}</b></p><p class="s">س<sup>2</sup> - 9 = 0 عند س = 3 أو س = -3، وهما خارج المجال.</p></div>
+<div class="ex"><p class="q">مثال 3: هل الدالتان ف(س) = س وق(س) = س^<bdi dir="ltr"><span class="frac"><span class="num">2</span><span class="den">س</span></span></bdi> متساويتان؟ علّل.</p><p class="a">الإجابة: <b>لا، لأن مجال ق لا يشمل الصفر</b></p><p class="s">ق غير معرفة عند س = 0، فمجالاهما مختلفان، فلا تتساويان.</p></div>
+<div class="ex"><p class="q">مثال 4: أي مما يأتي يساوي الدالة ف(س) = (س<sup>2</sup> - 4)/(س + 2) في مجالها؟</p><p class="a">الإجابة: <b>س - 2</b></p><p class="s">(س - 2)(س + 2)/(س + 2) = س - 2، بشرط س ≠ -2.</p></div>
+<div class="ex"><p class="q">مثال 5: أوجد المجال المشترك للدالتين ف(س) = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">(س + 1)</span></span></bdi> وق(س) = س/(س - 1).</p><p class="a">الإجابة: <b>ح - {-1، 1}</b></p><p class="s">نستبعد -1 و1 لأن المقامين يصفران عندهما.</p></div>
+<div class="ex"><p class="q">مثال 6: بسّط: (س<sup>2</sup> - 1)/(س - 1) واذكر مجالها.</p><p class="a">الإجابة: <b>س + 1، والمجال ح - {1}</b></p><p class="s">(س - 1)(س + 1)/(س - 1) = س + 1، بشرط س ≠ 1.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الحكم بالتساوي من شكل القاعدة بعد الاختصار بس، من غير مقارنة المجالين.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. إذا كانت f(x) = (x² - 4)/(x - 2) وg(x) = x + 2، فهل الدالتان متساويتان؟ علّل.</p><p>2. أوجد المجال المشترك للدالتين f(x) = (x + 4)/x وg(x) = 1/(x - 3).</p><p>3. أوجد مجال الدالة f(x) = 1/(x² - 1).</p><p>4. هل الدالتان f(x) = x²/x وg(x) = x متساويتان؟</p></div>
+<div class="prac"><p>1. إذا كانت ف(س) = (س^2 - 4)/(س - 2) وق(س) = س + 2، فهل الدالتان متساويتان؟ علّل.</p><p>2. أوجد المجال المشترك للدالتين ف(س) = (س + 4)/س وق(س) = 1/(س - 3).</p><p>3. أوجد مجال الدالة ف(س) = 1/(س^2 - 1).</p><p>4. هل الدالتان ف(س) = س^2/س وق(س) = س متساويتان؟</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p3-u2-l4">حل الامتحان التفاعلي على الدرس</a>

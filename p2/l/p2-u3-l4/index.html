@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس متوسطات المثلث — الثاني الإعدادي","description":"متوسطات المثلث — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تانية إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p2/l/p2-u3-l4/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثاني الإعدادي","teaches":["المتوسط بيوصل الرأس بمنتصف الضلع المقابل.","المتوسطات الثلاثة بتتقاطع في نقطة واحدة.","مركز الثقل بيقسم كل متوسط بنسبة 2 : 1 من جهة الرأس."],"isPartOf":{"@type":"Course","name":"رياضيات الثاني الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثاني الإعدادي","item":"https://amermath.github.io/el-amer/p2/"},{"@type":"ListItem","position":3,"name":"شرح درس متوسطات المثلث","item":"https://amermath.github.io/el-amer/p2/l/p2-u3-l4/"}]}]}</script>
 </head>
@@ -66,7 +72,7 @@ footer a{color:#14213d}
 <h2>أمثلة محلولة</h2>
 <div class="ex"><p class="q">مثال 1: ما اسم القطعة المستقيمة المرسومة من رأس المثلث إلى منتصف الضلع المقابل؟</p><p class="a">الإجابة: <b>المتوسط</b></p><p class="s">القطعة من الرأس إلى منتصف الضلع المقابل تسمى متوسط المثلث.</p></div>
 <div class="ex"><p class="q">مثال 2: متوسط المثلث قطعة مستقيمة تصل بين رأس المثلث و……</p><p class="a">الإجابة: <b>منتصف الضلع المقابل للرأس</b></p><p class="s">تعريف المتوسط: يصل الرأس بمنتصف الضلع المقابل له.</p></div>
-<div class="ex"><p class="q">مثال 3: في المثلث ABC النقطة D منتصف الضلع BC. إذا كان BC = 12 سم، فأوجد BD.</p><p class="a">الإجابة: <b>6 سم</b></p><p class="s">D منتصف BC، إذن BD = 12 ÷ 2 = 6 سم.</p></div>
+<div class="ex"><p class="q">مثال 3: في المثلث أبج النقطة د منتصف الضلع بج. إذا كان بج = 12 سم، فأوجد بد.</p><p class="a">الإجابة: <b>6 سم</b></p><p class="s">د منتصف بج، إذن بد = 12 ÷ 2 = 6 سم.</p></div>
 <div class="ex"><p class="q">مثال 4: كم متوسطًا يمكن رسمه في المثلث الواحد؟</p><p class="a">الإجابة: <b>3 متوسطات</b></p><p class="s">لكل مثلث ثلاثة متوسطات، واحد من كل رأس.</p></div>
 <div class="ex"><p class="q">مثال 5: متوسطات المثلث الثلاثة تتقاطع في نقطة واحدة. ما اسم هذه النقطة؟</p><p class="a">الإجابة: <b>نقطة تلاقي المتوسطات</b></p><p class="s">المتوسطات الثلاثة تتقاطع في نقطة واحدة تسمى نقطة تلاقي المتوسطات.</p></div>
 <div class="ex"><p class="q">مثال 6: في المثلث القائم الزاوية، إذا كان طول الوتر 20 سم، فما طول المتوسط المرسوم من رأس القائمة؟</p><p class="a">الإجابة: <b>10 سم</b></p><p class="s">المتوسط المرسوم على الوتر يساوي نصف الوتر: 20 ÷ 2 = 10 سم.</p></div>
@@ -74,7 +80,7 @@ footer a{color:#14213d}
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيفتكر إن المتوسط هو الارتفاع أو منصف الزاوية، وكل واحد ليه تعريف مختلف.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. في المثلث ABC، المتوسط AD يساوي نصف طول BC. ماذا تستنتج عن الزاوية A؟</p><p>2. مثلث متساوي الأضلاع طول ضلعه 12 سم. أوجد طول المتوسط المرسوم من أحد رؤوسه.</p><p>3. المتوسط في المثلث يقسم الضلع المقابل إلى …</p><p>4. مثلث متساوي الأضلاع طول ضلعه 8 سم. أوجد طول المتوسط المرسوم من أحد رؤوسه.</p></div>
+<div class="prac"><p>1. في المثلث أبج، المتوسط أد يساوي نصف طول بج. ماذا تستنتج عن الزاوية أ؟</p><p>2. مثلث متساوي الأضلاع طول ضلعه 12 سم. أوجد طول المتوسط المرسوم من أحد رؤوسه.</p><p>3. المتوسط في المثلث يقسم الضلع المقابل إلى …</p><p>4. مثلث متساوي الأضلاع طول ضلعه 8 سم. أوجد طول المتوسط المرسوم من أحد رؤوسه.</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p2-u3-l4">حل الامتحان التفاعلي على الدرس</a>

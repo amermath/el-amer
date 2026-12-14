@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس العمليات على الأعداد الحقيقية — الثاني الإعدادي","description":"العمليات على الأعداد الحقيقية — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تانية إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p2/l/p2-u1-l3/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثاني الإعدادي","teaches":["الضرب والقسمة على عدد سالب بيقلب إشارة الناتج.","الجمع الإبدالي والضرب الإبدالي، لكن الطرح والقسمة مش إبداليين.","توزيع الضرب على الجمع بيسهّل الحساب."],"isPartOf":{"@type":"Course","name":"رياضيات الثاني الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثاني الإعدادي","item":"https://amermath.github.io/el-amer/p2/"},{"@type":"ListItem","position":3,"name":"شرح درس العمليات على الأعداد الحقيقية","item":"https://amermath.github.io/el-amer/p2/l/p2-u1-l3/"}]}]}</script>
 </head>
@@ -66,15 +72,15 @@ footer a{color:#14213d}
 <h2>أمثلة محلولة</h2>
 <div class="ex"><p class="q">مثال 1: أوجد ناتج: √16 + √9.</p><p class="a">الإجابة: <b>7</b></p><p class="s">√16 = 4 و√9 = 3، إذن 4 + 3 = 7.</p></div>
 <div class="ex"><p class="q">مثال 2: أوجد ناتج: 2√3 × 3√3.</p><p class="a">الإجابة: <b>18</b></p><p class="s">2 × 3 = 6، و√3 × √3 = 3، إذن 6 × 3 = 18.</p></div>
-<div class="ex"><p class="q">مثال 3: أوجد ناتج: (√5 + √2)(√5 - √2).</p><p class="a">الإجابة: <b>3</b></p><p class="s">هذا فرق مربعين: (√5)² - (√2)² = 5 - 2 = 3.</p></div>
+<div class="ex"><p class="q">مثال 3: أوجد ناتج: (√5 + √2)(√5 - √2).</p><p class="a">الإجابة: <b>3</b></p><p class="s">هذا فرق مربعين: (√5)<sup>2</sup> - (√2)<sup>2</sup> = 5 - 2 = 3.</p></div>
 <div class="ex"><p class="q">مثال 4: أوجد ناتج: ∛27 + ∛(-8).</p><p class="a">الإجابة: <b>1</b></p><p class="s">∛27 = 3 و∛(-8) = -2، إذن 3 - 2 = 1.</p></div>
 <div class="ex"><p class="q">مثال 5: بسّط: 5√2 - 3√2 + √2.</p><p class="a">الإجابة: <b>3√2</b></p><p class="s">الحدود متشابهة: (5 - 3 + 1)√2 = 3√2.</p></div>
-<div class="ex"><p class="q">مثال 6: أوجد ناتج: (√7)² + (√3)².</p><p class="a">الإجابة: <b>10</b></p><p class="s">(√7)² = 7 و(√3)² = 3، إذن 7 + 3 = 10.</p></div>
+<div class="ex"><p class="q">مثال 6: أوجد ناتج: (√7)<sup>2</sup> + (√3)<sup>2</sup>.</p><p class="a">الإجابة: <b>10</b></p><p class="s">(√7)<sup>2</sup> = 7 و(√3)<sup>2</sup> = 3، إذن 7 + 3 = 10.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيعكس ترتيب الطرح أو القسمة ويفتكر إن الناتج زي ما هو.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. رشّد مقام الكسر: 2/√3.</p><p>2. بسّط: √50 + √18.</p><p>3. أوجد ناتج: √25 + √4.</p><p>4. أوجد ناتج: (√6)².</p></div>
+<div class="prac"><p>1. رشّد مقام الكسر: 2/√3.</p><p>2. بسّط: √50 + √18.</p><p>3. أوجد ناتج: √25 + √4.</p><p>4. أوجد ناتج: (√6)^2.</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p2-u1-l3">حل الامتحان التفاعلي على الدرس</a>

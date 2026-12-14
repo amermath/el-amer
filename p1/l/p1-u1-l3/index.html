@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس المجموعات والعمليات عليها — الأول الإعدادي","description":"المجموعات والعمليات عليها — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات أولى إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p1/l/p1-u1-l3/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الأول الإعدادي","teaches":["الاتحاد (أ ∪ ب) فيه كل عناصر المجموعتين من غير تكرار.","التقاطع (أ ∩ ب) فيه العناصر المشتركة بس.","الفرق (أ − ب) فيه عناصر أ اللي مش في ب."],"isPartOf":{"@type":"Course","name":"رياضيات الأول الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الأول الإعدادي","item":"https://amermath.github.io/el-amer/p1/"},{"@type":"ListItem","position":3,"name":"شرح درس المجموعات والعمليات عليها","item":"https://amermath.github.io/el-amer/p1/l/p1-u1-l3/"}]}]}</script>
 </head>
@@ -65,16 +71,16 @@ footer a{color:#14213d}
 
 <h2>أمثلة محلولة</h2>
 <div class="ex"><p class="q">مثال 1: اكتب مجموعة الأعداد الطبيعية الأقل من 4 بطريقة السرد (القائمة).</p><p class="a">الإجابة: <b>{1، 2، 3}</b></p><p class="s">الأعداد الطبيعية تبدأ من 1، والأقل من 4 هي 1 و2 و3.</p></div>
-<div class="ex"><p class="q">مثال 2: أكمل بالرمز المناسب ∈ أو ∉: (أ) 7 …… A (ب) 9 …… A، حيث A = {2، 3، 5، 7}.</p><p class="a">الإجابة: <b>7 ∈ A و9 ∉ A</b></p><p class="s">7 عنصر من عناصر A، و9 ليس من عناصرها.</p></div>
+<div class="ex"><p class="q">مثال 2: أكمل بالرمز المناسب ∈ أو ∉: (أ) 7 …… أ (ب) 9 …… أ، حيث أ = {2، 3، 5، 7}.</p><p class="a">الإجابة: <b>7 ∈ أ و9 ∉ أ</b></p><p class="s">7 عنصر من عناصر أ، و9 ليس من عناصرها.</p></div>
 <div class="ex"><p class="q">مثال 3: أي مما يلي مجموعة منتهية؟</p><p class="a">الإجابة: <b>{2، 3، 5}</b></p><p class="s">{2، 3، 5} عدد عناصرها محدد، فهي منتهية.</p></div>
-<div class="ex"><p class="q">مثال 4: إذا كانت X = {1، 3، 4، 5، 6}، فأي من المجموعات الآتية جزئية من X؟</p><p class="a">الإجابة: <b>{1، 5، 6}</b></p><p class="s">كل عناصر {1، 5، 6} موجودة في X.</p></div>
-<div class="ex"><p class="q">مثال 5: اكتب جميع المجموعات الجزئية للمجموعة A = {4، 6، 8} ثم اذكر عددها.</p><p class="a">الإجابة: <b>8 مجموعات جزئية</b></p><p class="s">عدد المجموعات الجزئية = 2³ = 8، وتشمل المجموعة الخالية والمجموعة نفسها.</p></div>
-<div class="ex"><p class="q">مثال 6: إذا كانت A = {1، 2، 3، 4} وB = {3، 4، 5}، فأوجد A ∪ B وA ∩ B.</p><p class="a">الإجابة: <b>A ∪ B = {1، 2، 3، 4، 5} وA ∩ B = {3، 4}</b></p><p class="s">الاتحاد يجمع كل العناصر، والتقاطع يأخذ العناصر المشتركة فقط.</p></div>
+<div class="ex"><p class="q">مثال 4: إذا كانت ع = {1، 3، 4، 5، 6}، فأي من المجموعات الآتية جزئية من ع؟</p><p class="a">الإجابة: <b>{1، 5، 6}</b></p><p class="s">كل عناصر {1، 5، 6} موجودة في ع.</p></div>
+<div class="ex"><p class="q">مثال 5: اكتب جميع المجموعات الجزئية للمجموعة أ = {4، 6، 8} ثم اذكر عددها.</p><p class="a">الإجابة: <b>8 مجموعات جزئية</b></p><p class="s">عدد المجموعات الجزئية = 2<sup>3</sup> = 8، وتشمل المجموعة الخالية والمجموعة نفسها.</p></div>
+<div class="ex"><p class="q">مثال 6: إذا كانت أ = {1، 2، 3، 4} وب = {3، 4، 5}، فأوجد أ ∪ ب وأ ∩ ب.</p><p class="a">الإجابة: <b>أ ∪ ب = {1، 2، 3، 4، 5} وأ ∩ ب = {3، 4}</b></p><p class="s">الاتحاد يجمع كل العناصر، والتقاطع يأخذ العناصر المشتركة فقط.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيحط العناصر المتكررة أكتر من مرة في الاتحاد؛ العنصر بيتكتب مرة واحدة.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. إذا كانت A = {1، 3، x} وB = {7، y، 1} وA = B، فما قيمة y - x؟</p><p>2. مجموعة تحتوي على 5 عناصر. أوجد عدد مجموعاتها الجزئية.</p><p>3. أوجد عدد المجموعات الجزئية لمجموعة تحتوي على 4 عناصر.</p><p>4. إذا كانت A = {1، 2} وB = {3، 4}، فما A ∩ B؟</p></div>
+<div class="prac"><p>1. إذا كانت أ = {1، 3، س} وب = {7، ص، 1} وأ = ب، فما قيمة ص - س؟</p><p>2. مجموعة تحتوي على 5 عناصر. أوجد عدد مجموعاتها الجزئية.</p><p>3. أوجد عدد المجموعات الجزئية لمجموعة تحتوي على 4 عناصر.</p><p>4. إذا كانت أ = {1، 2} وب = {3، 4}، فما أ ∩ ب؟</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p1-u1-l3">حل الامتحان التفاعلي على الدرس</a>

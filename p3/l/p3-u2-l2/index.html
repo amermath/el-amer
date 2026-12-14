@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس مجموعة الأصفار الحقيقية لدوال كثيرات الحدود — الثالث الإعدادي","description":"مجموعة الأصفار الحقيقية لدوال كثيرات الحدود — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u2-l2/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["حط الدالة = 0 وحل المعادلة.","في المعادلة التربيعية: س = (−ب ± الجذر التربيعي للمميز) ÷ (2أ)، والمميز = ب² − 4أج.","عدد الأصفار الحقيقية بيعتمد على إشارة المميز ب² − 4أج."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس مجموعة الأصفار الحقيقية لدوال كثيرات الحدود","item":"https://amermath.github.io/el-amer/p3/l/p3-u2-l2/"}]}]}</script>
 </head>
@@ -64,17 +70,17 @@ footer a{color:#14213d}
 <div class="card"><ol class="rules"><li>حط الدالة = 0 وحل المعادلة.</li><li>في المعادلة التربيعية: س = (−ب ± الجذر التربيعي للمميز) ÷ (2أ)، والمميز = ب² − 4أج.</li><li>عدد الأصفار الحقيقية بيعتمد على إشارة المميز ب² − 4أج.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: أوجد أصفار الدالة f(x) = x² - 5x + 6.</p><p class="a">الإجابة: <b>2 و3</b></p><p class="s">x² - 5x + 6 = (x - 2)(x - 3)، فالأصفار 2 و3.</p></div>
-<div class="ex"><p class="q">مثال 2: أوجد أصفار الدالة f(x) = (x - 2)(x + 5).</p><p class="a">الإجابة: <b>2 و-5</b></p><p class="s">نساوي كل عامل بصفر: x = 2 أو x = -5.</p></div>
-<div class="ex"><p class="q">مثال 3: أوجد أصفار الدالة f(x) = 2x - 6.</p><p class="a">الإجابة: <b>3</b></p><p class="s">2x - 6 = 0، إذن x = 3.</p></div>
-<div class="ex"><p class="q">مثال 4: أوجد أصفار الدالة f(x) = x³ - 4x.</p><p class="a">الإجابة: <b>0، 2، -2</b></p><p class="s">x(x² - 4) = x(x - 2)(x + 2)، فالأصفار 0 و2 و-2.</p></div>
-<div class="ex"><p class="q">مثال 5: أوجد أصفار الدالة f(x) = x² + 4.</p><p class="a">الإجابة: <b>لا توجد أصفار حقيقية</b></p><p class="s">x² + 4 = 0 تعطي x² = -4 ولا يوجد عدد حقيقي مربعه سالب.</p></div>
-<div class="ex"><p class="q">مثال 6: إذا كان 3 صفرًا للدالة f(x) = x² - k، فما قيمة k؟</p><p class="a">الإجابة: <b>9</b></p><p class="s">f(3) = 9 - k = 0، إذن k = 9.</p></div>
+<div class="ex"><p class="q">مثال 1: أوجد أصفار الدالة ف(س) = س<sup>2</sup> - 5س + 6.</p><p class="a">الإجابة: <b>2 و3</b></p><p class="s">س<sup>2</sup> - 5س + 6 = (س - 2)(س - 3)، فالأصفار 2 و3.</p></div>
+<div class="ex"><p class="q">مثال 2: أوجد أصفار الدالة ف(س) = (س - 2)(س + 5).</p><p class="a">الإجابة: <b>2 و-5</b></p><p class="s">نساوي كل عامل بصفر: س = 2 أو س = -5.</p></div>
+<div class="ex"><p class="q">مثال 3: أوجد أصفار الدالة ف(س) = 2س - 6.</p><p class="a">الإجابة: <b>3</b></p><p class="s">2س - 6 = 0، إذن س = 3.</p></div>
+<div class="ex"><p class="q">مثال 4: أوجد أصفار الدالة ف(س) = س<sup>3</sup> - 4س.</p><p class="a">الإجابة: <b>0، 2، -2</b></p><p class="s">س(س<sup>2</sup> - 4) = س(س - 2)(س + 2)، فالأصفار 0 و2 و-2.</p></div>
+<div class="ex"><p class="q">مثال 5: أوجد أصفار الدالة ف(س) = س<sup>2</sup> + 4.</p><p class="a">الإجابة: <b>لا توجد أصفار حقيقية</b></p><p class="s">س<sup>2</sup> + 4 = 0 تعطي س<sup>2</sup> = -4 ولا يوجد عدد حقيقي مربعه سالب.</p></div>
+<div class="ex"><p class="q">مثال 6: إذا كان 3 صفرًا للدالة ف(س) = س<sup>2</sup> - ك، فما قيمة ك؟</p><p class="a">الإجابة: <b>9</b></p><p class="s">ف(3) = 9 - ك = 0، إذن ك = 9.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيفتكر إن كل كثيرة حدود ليها أصفار حقيقية؛ لو المميز سالب مفيش أصفار حقيقية.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. أوجد أصفار الدالة f(x) = x(x - 1)(x + 2).</p><p>2. القطع المكافئ للدالة f(x) = x² - 4x + 4 يمس محور السينات في نقطة واحدة. ما عدد الأصفار الحقيقية للدالة؟</p><p>3. أوجد أصفار الدالة f(x) = x² - 16.</p><p>4. أوجد أصفار الدالة f(x) = x² + 3x.</p></div>
+<div class="prac"><p>1. أوجد أصفار الدالة ف(س) = س(س - 1)(س + 2).</p><p>2. القطع المكافئ للدالة ف(س) = س^2 - 4س + 4 يمس محور السينات في نقطة واحدة. ما عدد الأصفار الحقيقية للدالة؟</p><p>3. أوجد أصفار الدالة ف(س) = س^2 - 16.</p><p>4. أوجد أصفار الدالة ف(س) = س^2 + 3س.</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p3-u2-l2">حل الامتحان التفاعلي على الدرس</a>

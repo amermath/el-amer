@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس العلاقة بين المتغير التابع والمتغير المستقل — السادس الابتدائي","description":"العلاقة بين المتغير التابع والمتغير المستقل — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات سادسة ابتدائي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p6/l/p6-u5-l1/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"السادس الابتدائي","teaches":["المتغير المستقل هو المدخل، والتابع هو الناتج.","لكل قيمة مستقلة قيمة تابعة واحدة في العلاقة.","عدد الساعات مستقل، والمسافة المقطوعة تابعة."],"isPartOf":{"@type":"Course","name":"رياضيات السادس الابتدائي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"السادس الابتدائي","item":"https://amermath.github.io/el-amer/p6/"},{"@type":"ListItem","position":3,"name":"شرح درس العلاقة بين المتغير التابع والمتغير المستقل","item":"https://amermath.github.io/el-amer/p6/l/p6-u5-l1/"}]}]}</script>
 </head>
@@ -67,14 +73,14 @@ footer a{color:#14213d}
 <div class="ex"><p class="q">مثال 1: في العلاقة بين المتغيرات: ما هو المتغير الذي يحدد قيم المتغير الآخر؟ وما هو المتغير الذي تعتمد قيمته على المتغير الآخر؟</p><p class="a">الإجابة: <b>المتغير المستقل هو الذي يحدد القيم، والمتغير التابع هو الذي تعتمد قيمته على الآخر</b></p><p class="s">المتغير المستقل هو المدخل الذي نختاره، والمتغير التابع هو الناتج الذي يعتمد عليه.</p></div>
 <div class="ex"><p class="q">مثال 2: كلما زاد عدد العمال في مشروع بناء، قل الوقت المستغرق لإنجاز المشروع. في هذه العلاقة، حدد المتغير التابع.</p><p class="a">الإجابة: <b>الوقت المستغرق لإنجاز المشروع</b></p><p class="s">الوقت يعتمد على عدد العمال، فالوقت هو المتغير التابع وعدد العمال هو المستقل.</p></div>
 <div class="ex"><p class="q">مثال 3: إذا كانت رسوم اشتراك النادي الشهرية 150 جنيهًا مصريًا، بالإضافة إلى 20 جنيهًا مصريًا لكل حصة تدريب إضافية: حدد المتغير المستقل والمتغير التابع.</p><p class="a">الإجابة: <b>المستقل: عدد الحصص التدريبية، والتابع: المبلغ المدفوع شهريًا</b></p><p class="s">عدد الحصص هو ما نختاره، والمبلغ المدفوع يعتمد عليه، فالمبلغ هو التابع.</p></div>
-<div class="ex"><p class="q">مثال 4: اكتب المعادلة التي تعبر عن العلاقة بين عدد الحصص التدريبية وما يتم دفعه شهريًا في الموقف السابق (150 جنيهًا اشتراكًا و20 جنيهًا لكل حصة).</p><p class="a">الإجابة: <b>y = 150 + 20x</b></p><p class="s">المبلغ y = الاشتراك الثابت 150 + 20 لكل حصة x، أي y = 150 + 20x.</p></div>
-<div class="ex"><p class="q">مثال 5: حدد المتغيرات التي تعبر عنها المعادلة: y = 3x + 2.</p><p class="a">الإجابة: <b>x متغير مستقل وy متغير تابع</b></p><p class="s">قيمة y تُحسب من x، فـ x مستقل وy تابع.</p></div>
+<div class="ex"><p class="q">مثال 4: اكتب المعادلة التي تعبر عن العلاقة بين عدد الحصص التدريبية وما يتم دفعه شهريًا في الموقف السابق (150 جنيهًا اشتراكًا و20 جنيهًا لكل حصة).</p><p class="a">الإجابة: <b>ص = 150 + 20س</b></p><p class="s">المبلغ ص = الاشتراك الثابت 150 + 20 لكل حصة س، أي ص = 150 + 20س.</p></div>
+<div class="ex"><p class="q">مثال 5: حدد المتغيرات التي تعبر عنها المعادلة: ص = 3س + 2.</p><p class="a">الإجابة: <b>س متغير مستقل وص متغير تابع</b></p><p class="s">قيمة ص تُحسب من س، فـ س مستقل وص تابع.</p></div>
 <div class="ex"><p class="q">مثال 6: في العلاقة بين عدد ساعات العمل والأجر المستلم، ما المتغير المستقل؟</p><p class="a">الإجابة: <b>عدد ساعات العمل</b></p><p class="s">الأجر يعتمد على عدد الساعات، فالساعات هي المتغير المستقل.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيقلب المتغيرين؛ لازم يسأل نفسه: مين اللي بيتحكم في مين؟</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. في العلاقة بين عمر الطفل وطوله، ما المتغير التابع؟</p><p>2. حدد المتغير المستقل في المعادلة: d = 60t (حيث d المسافة وt الزمن).</p><p>3. في جدول يوضح عدد الكيلومترات مقابل عدد اللترات المستهلكة من البنزين، ما المتغير المستقل؟</p><p>4. في العلاقة: تكلفة الرحلة = 5 + 2 × عدد الكيلومترات، ما المتغير التابع؟</p></div>
+<div class="prac"><p>1. في العلاقة بين عمر الطفل وطوله، ما المتغير التابع؟</p><p>2. حدد المتغير المستقل في المعادلة: د = 60ت (حيث د المسافة وت الزمن).</p><p>3. في جدول يوضح عدد الكيلومترات مقابل عدد اللترات المستهلكة من البنزين، ما المتغير المستقل؟</p><p>4. في العلاقة: تكلفة الرحلة = 5 + 2 × عدد الكيلومترات، ما المتغير التابع؟</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p6-u5-l1">حل الامتحان التفاعلي على الدرس</a>

@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس تطبيقات النسبة والتناسب — الأول الإعدادي","description":"تطبيقات النسبة والتناسب — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات أولى إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p1/l/p1-u1-l2/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الأول الإعدادي","teaches":["معدل الوحدة هو النسبة لكل واحد، زي 60 كم/ساعة.","في المسائل، اكتب النسبة المعروفة وساويها بالنسبة المجهولة.","المقياس 1 : 100 يعني كل 1 سم على الرسم = 100 سم حقيقي."],"isPartOf":{"@type":"Course","name":"رياضيات الأول الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الأول الإعدادي","item":"https://amermath.github.io/el-amer/p1/"},{"@type":"ListItem","position":3,"name":"شرح درس تطبيقات النسبة والتناسب","item":"https://amermath.github.io/el-amer/p1/l/p1-u1-l2/"}]}]}</script>
 </head>
@@ -67,7 +73,7 @@ footer a{color:#14213d}
 <div class="ex"><p class="q">مثال 1: إذا كان الطول في الرسم 2 سم والطول الحقيقي 6 متر، فما مقياس الرسم؟</p><p class="a">الإجابة: <b>1 : 300</b></p><p class="s">6 متر = 600 سم، والنسبة 2 : 600 = 1 : 300.</p></div>
 <div class="ex"><p class="q">مثال 2: إذا كان الطول الحقيقي 90 مترًا ومقياس الرسم 1 : 10,000، فما هو الطول في الرسم بالسنتيمتر؟</p><p class="a">الإجابة: <b>0.9</b></p><p class="s">90 مترًا = 9,000 سم، والطول في الرسم = 9,000 ÷ 10,000 = 0.9 سم.</p></div>
 <div class="ex"><p class="q">مثال 3: رُسم أحد الأبراج في صورة طوله 38.5 سم، وكانت النسبة بين طول البرج في الصورة وطوله الحقيقي 1 : 1,000. كم مترًا يكون طول البرج الحقيقي؟</p><p class="a">الإجابة: <b>385 مترًا</b></p><p class="s">الطول الحقيقي = 38.5 × 1,000 = 38,500 سم = 385 مترًا.</p></div>
-<div class="ex"><p class="q">مثال 4: يمثل الشكل نموذجًا مصغرًا لغرفة، حيث إن كل 1 سم في النموذج يمثل 1.2 متر في الحقيقة، وأبعاد النموذج 4 سم × 3 سم. أوجد مساحة الغرفة الحقيقية.</p><p class="a">الإجابة: <b>17.28 م²</b></p><p class="s">الأبعاد الحقيقية: 4 × 1.2 = 4.8 م و3 × 1.2 = 3.6 م، والمساحة = 4.8 × 3.6 = 17.28 م².</p></div>
+<div class="ex"><p class="q">مثال 4: يمثل الشكل نموذجًا مصغرًا لغرفة، حيث إن كل 1 سم في النموذج يمثل 1.2 متر في الحقيقة، وأبعاد النموذج 4 سم × 3 سم. أوجد مساحة الغرفة الحقيقية.</p><p class="a">الإجابة: <b>17.28 م<sup>2</sup></b></p><p class="s">الأبعاد الحقيقية: 4 × 1.2 = 4.8 م و3 × 1.2 = 3.6 م، والمساحة = 4.8 × 3.6 = 17.28 م<sup>2</sup>.</p></div>
 <div class="ex"><p class="q">مثال 5: تم تقسيم مبلغ 960 جنيهًا بين شخصين بنسبة 3 : 5. أوجد نصيب كل منهما.</p><p class="a">الإجابة: <b>360 جنيهًا و600 جنيه</b></p><p class="s">مجموع الأجزاء 3 + 5 = 8، فقيمة الجزء 960 ÷ 8 = 120، والنصيبان 360 و600.</p></div>
 <div class="ex"><p class="q">مثال 6: إذا كان سعر الهاتف المحمول في أحد المتاجر 12,750 جنيهًا، وتم تخفيض سعره بمعدل 8%، فكم يكون سعره بعد التخفيض؟</p><p class="a">الإجابة: <b>11,730 جنيهًا</b></p><p class="s">الخصم = 12,750 × 0.08 = 1,020، والسعر بعد التخفيض = 12,750 - 1,020 = 11,730 جنيهًا.</p></div>
 

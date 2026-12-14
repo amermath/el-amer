@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس معادلة الخط المستقيم — الثالث الإعدادي","description":"معادلة الخط المستقيم — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u3-l7/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["ص − ص₁ = م(س − س₁) بصيغة الميل ونقطة.","ص = م س + ج حيث ج الجزء المقطوع من محور الصادات.","من نقطتين: احسب الميل الأول ثم استخدم إحدى النقطتين."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس معادلة الخط المستقيم","item":"https://amermath.github.io/el-amer/p3/l/p3-u3-l7/"}]}]}</script>
 </head>
@@ -64,17 +70,17 @@ footer a{color:#14213d}
 <div class="card"><ol class="rules"><li>ص − ص₁ = م(س − س₁) بصيغة الميل ونقطة.</li><li>ص = م س + ج حيث ج الجزء المقطوع من محور الصادات.</li><li>من نقطتين: احسب الميل الأول ثم استخدم إحدى النقطتين.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: أوجد معادلة المستقيم الذي ميله 2 ويمر بالنقطة (0، 3).</p><p class="a">الإجابة: <b>y = 2x + 3</b></p><p class="s">صيغة الميل والمقطع: y = mx + b، حيث b = 3، فالمعادلة y = 2x + 3.</p></div>
-<div class="ex"><p class="q">مثال 2: أوجد معادلة المستقيم المار بالنقطتين (0، 0) و(2، 4).</p><p class="a">الإجابة: <b>y = 2x</b></p><p class="s">الميل = 4/2 = 2، والمقطع 0، فالمعادلة y = 2x.</p></div>
-<div class="ex"><p class="q">مثال 3: أوجد معادلة المستقيم الذي ميله -1 ويمر بالنقطة (1، 2).</p><p class="a">الإجابة: <b>y = -x + 3</b></p><p class="s">2 = -1(1) + b، إذن b = 3، فالمعادلة y = -x + 3.</p></div>
-<div class="ex"><p class="q">مثال 4: أوجد معادلة المستقيم الموازي للمستقيم y = 3x - 1 والمار بالنقطة (0، 5).</p><p class="a">الإجابة: <b>y = 3x + 5</b></p><p class="s">الموازي له الميل نفسه 3، والمقطع 5، فالمعادلة y = 3x + 5.</p></div>
-<div class="ex"><p class="q">مثال 5: أوجد معادلة المستقيم العمودي على المستقيم y = 2x + 1 والمار بالنقطة (0، 1).</p><p class="a">الإجابة: <b>y = -x/2 + 1</b></p><p class="s">ميل العمودي = -1/2، والمقطع 1، فالمعادلة y = -x/2 + 1.</p></div>
-<div class="ex"><p class="q">مثال 6: أوجد معادلة المستقيم المار بالنقطتين (2، -1) و(4، 3).</p><p class="a">الإجابة: <b>y = 2x - 5</b></p><p class="s">الميل = (3 + 1) ÷ (4 - 2) = 2، و-1 = 2(2) + b، إذن b = -5.</p></div>
+<div class="ex"><p class="q">مثال 1: أوجد معادلة المستقيم الذي ميله 2 ويمر بالنقطة (0، 3).</p><p class="a">الإجابة: <b>ص = 2س + 3</b></p><p class="s">صيغة الميل والمقطع: ص = مس + ب، حيث ب = 3، فالمعادلة ص = 2س + 3.</p></div>
+<div class="ex"><p class="q">مثال 2: أوجد معادلة المستقيم المار بالنقطتين (0، 0) و(2، 4).</p><p class="a">الإجابة: <b>ص = 2س</b></p><p class="s">الميل = <bdi dir="ltr"><span class="frac"><span class="num">4</span><span class="den">2</span></span></bdi> = 2، والمقطع 0، فالمعادلة ص = 2س.</p></div>
+<div class="ex"><p class="q">مثال 3: أوجد معادلة المستقيم الذي ميله -1 ويمر بالنقطة (1، 2).</p><p class="a">الإجابة: <b>ص = -س + 3</b></p><p class="s">2 = -1(1) + ب، إذن ب = 3، فالمعادلة ص = -س + 3.</p></div>
+<div class="ex"><p class="q">مثال 4: أوجد معادلة المستقيم الموازي للمستقيم ص = 3س - 1 والمار بالنقطة (0، 5).</p><p class="a">الإجابة: <b>ص = 3س + 5</b></p><p class="s">الموازي له الميل نفسه 3، والمقطع 5، فالمعادلة ص = 3س + 5.</p></div>
+<div class="ex"><p class="q">مثال 5: أوجد معادلة المستقيم العمودي على المستقيم ص = 2س + 1 والمار بالنقطة (0، 1).</p><p class="a">الإجابة: <b>ص = -<bdi dir="ltr"><span class="frac"><span class="num">س</span><span class="den">2</span></span></bdi> + 1</b></p><p class="s">ميل العمودي = -<bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">2</span></span></bdi>، والمقطع 1، فالمعادلة ص = -<bdi dir="ltr"><span class="frac"><span class="num">س</span><span class="den">2</span></span></bdi> + 1.</p></div>
+<div class="ex"><p class="q">مثال 6: أوجد معادلة المستقيم المار بالنقطتين (2، -1) و(4، 3).</p><p class="a">الإجابة: <b>ص = 2س - 5</b></p><p class="s">الميل = (3 + 1) ÷ (4 - 2) = 2، و-1 = 2(2) + ب، إذن ب = -5.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيحسب الميل بقلب الفرقين، فيطلع الميل مقلوب الإشارة أو مقلوب القيمة.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. مستقيم يقطع محور y عند 2 وميله 3. ما معادلته؟</p><p>2. هل النقطة (2، 7) تقع على المستقيم y = 3x + 1؟ علّل.</p><p>3. أوجد معادلة المستقيم الذي ميله صفر ويمر بالنقطة (0، 4).</p><p>4. أوجد معادلة المستقيم المار بالنقطتين (0، 0) و(3، 6).</p></div>
+<div class="prac"><p>1. مستقيم يقطع محور ص عند 2 وميله 3. ما معادلته؟</p><p>2. هل النقطة (2، 7) تقع على المستقيم ص = 3س + 1؟ علّل.</p><p>3. أوجد معادلة المستقيم الذي ميله صفر ويمر بالنقطة (0، 4).</p><p>4. أوجد معادلة المستقيم المار بالنقطتين (0، 0) و(3، 6).</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p3-u3-l7">حل الامتحان التفاعلي على الدرس</a>

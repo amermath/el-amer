@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس دوال الكسور الجبرية النسبية — الثالث الإعدادي","description":"دوال الكسور الجبرية النسبية — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u2-l3/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["مجال الدالة = كل الأعداد ما عدا قيم المقام اللي بتخليه صفر.","في د(س) = 1/(س − 3)، المجال كل الأعداد ما عدا 3.","الاختصار مش بيغيّر المجال؛ لازم نحدد القيم المستبعدة قبل الاختصار."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس دوال الكسور الجبرية النسبية","item":"https://amermath.github.io/el-amer/p3/l/p3-u2-l3/"}]}]}</script>
 </head>
@@ -64,17 +70,17 @@ footer a{color:#14213d}
 <div class="card"><ol class="rules"><li>مجال الدالة = كل الأعداد ما عدا قيم المقام اللي بتخليه صفر.</li><li>في د(س) = 1/(س − 3)، المجال كل الأعداد ما عدا 3.</li><li>الاختصار مش بيغيّر المجال؛ لازم نحدد القيم المستبعدة قبل الاختصار.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: أي مما يأتي كسر جبري نسبي؟</p><p class="a">الإجابة: <b>2/(x - 2)</b></p><p class="s">الكسر الجبري النسبي بسطه ومقامه كثيرا حدود، مثل 2/(x - 2)، أما وجود جذر في المقام فيخرجه عن النسبية.</p></div>
-<div class="ex"><p class="q">مثال 2: أوجد قيمة الدالة f(x) = (x - 3)/(x + 1) عند x = 5.</p><p class="a">الإجابة: <b>1/3</b></p><p class="s">f(5) = (5 - 3)/(5 + 1) = 2/6 = 1/3.</p></div>
-<div class="ex"><p class="q">مثال 3: ما القيمة التي لا تنتمي إلى مجال الدالة f(x) = 1/(x - 4)؟</p><p class="a">الإجابة: <b>4</b></p><p class="s">المقام لا يساوي صفرًا، فـ x ≠ 4.</p></div>
-<div class="ex"><p class="q">مثال 4: أوجد مجال الدالة f(x) = 2x/(x + 5).</p><p class="a">الإجابة: <b>ح - {-5}</b></p><p class="s">نستبعد القيمة التي تجعل المقام صفرًا: x = -5.</p></div>
-<div class="ex"><p class="q">مثال 5: أوجد القيم التي تجعل الدالة f(x) = (x - 1)/(x² - 4) غير معرفة.</p><p class="a">الإجابة: <b>2 و-2</b></p><p class="s">x² - 4 = 0 عند x = 2 أو x = -2.</p></div>
-<div class="ex"><p class="q">مثال 6: بسّط: (x² - 9)/(x - 3) مع ذكر المجال.</p><p class="a">الإجابة: <b>x + 3، والمجال ح - {3}</b></p><p class="s">(x - 3)(x + 3)/(x - 3) = x + 3، بشرط x ≠ 3.</p></div>
+<div class="ex"><p class="q">مثال 1: أي مما يأتي كسر جبري نسبي؟</p><p class="a">الإجابة: <b><bdi dir="ltr"><span class="frac"><span class="num">2</span><span class="den">(س - 2)</span></span></bdi></b></p><p class="s">الكسر الجبري النسبي بسطه ومقامه كثيرا حدود، مثل <bdi dir="ltr"><span class="frac"><span class="num">2</span><span class="den">(س - 2)</span></span></bdi>، أما وجود جذر في المقام فيخرجه عن النسبية.</p></div>
+<div class="ex"><p class="q">مثال 2: أوجد قيمة الدالة ف(س) = (س - 3)/(س + 1) عند س = 5.</p><p class="a">الإجابة: <b><bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">3</span></span></bdi></b></p><p class="s">ف(5) = (5 - 3)/(5 + 1) = <bdi dir="ltr"><span class="frac"><span class="num">2</span><span class="den">6</span></span></bdi> = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">3</span></span></bdi>.</p></div>
+<div class="ex"><p class="q">مثال 3: ما القيمة التي لا تنتمي إلى مجال الدالة ف(س) = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">(س - 4)</span></span></bdi>؟</p><p class="a">الإجابة: <b>4</b></p><p class="s">المقام لا يساوي صفرًا، فـ س ≠ 4.</p></div>
+<div class="ex"><p class="q">مثال 4: أوجد مجال الدالة ف(س) = 2س/(س + 5).</p><p class="a">الإجابة: <b>ح - {-5}</b></p><p class="s">نستبعد القيمة التي تجعل المقام صفرًا: س = -5.</p></div>
+<div class="ex"><p class="q">مثال 5: أوجد القيم التي تجعل الدالة ف(س) = (س - 1)/(س<sup>2</sup> - 4) غير معرفة.</p><p class="a">الإجابة: <b>2 و-2</b></p><p class="s">س<sup>2</sup> - 4 = 0 عند س = 2 أو س = -2.</p></div>
+<div class="ex"><p class="q">مثال 6: بسّط: (س<sup>2</sup> - 9)/(س - 3) مع ذكر المجال.</p><p class="a">الإجابة: <b>س + 3، والمجال ح - {3}</b></p><p class="s">(س - 3)(س + 3)/(س - 3) = س + 3، بشرط س ≠ 3.</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيختصر العامل المشترك وينسى إن القيمة اللي بتخليه صفر لسه مستبعدة من المجال.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. بسّط: (x² + 5x)/x مع ذكر المجال.</p><p>2. أوجد قيمة الدالة f(x) = (x² - 1)/(x + 1) عند x = 3.</p><p>3. أوجد مجال الدالة f(x) = 1/(x + 2).</p><p>4. بسّط: (x² - 4)/(x - 2).</p></div>
+<div class="prac"><p>1. بسّط: (س^2 + 5س)/س مع ذكر المجال.</p><p>2. أوجد قيمة الدالة ف(س) = (س^2 - 1)/(س + 1) عند س = 3.</p><p>3. أوجد مجال الدالة ف(س) = 1/(س + 2).</p><p>4. بسّط: (س^2 - 4)/(س - 2).</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p3-u2-l3">حل الامتحان التفاعلي على الدرس</a>

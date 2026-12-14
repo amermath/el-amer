@@ -48,8 +48,14 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس القصص والأعداد — الخامس الابتدائي","description":"القصص والأعداد — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات خامسة ابتدائي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p5/l/p5-u2-l3/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الخامس الابتدائي","teaches":["حدد المجهول وسمّيه بحرف.","اكتب المعادلة من نص القصة: «معاه 20 جنيه وصرف x وباقي 7» تعني 20 − x = 7.","حل المعادلة وتأكد إن الإجابة منطقية في سياق القصة."],"isPartOf":{"@type":"Course","name":"رياضيات الخامس الابتدائي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الخامس الابتدائي","item":"https://amermath.github.io/el-amer/p5/"},{"@type":"ListItem","position":3,"name":"شرح درس القصص والأعداد","item":"https://amermath.github.io/el-amer/p5/l/p5-u2-l3/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس القصص والأعداد — الخامس الابتدائي","description":"القصص والأعداد — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات خامسة ابتدائي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p5/l/p5-u2-l3/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الخامس الابتدائي","teaches":["حدد المجهول وسمّيه بحرف.","اكتب المعادلة من نص القصة: «معاه 20 جنيه وصرف س وباقي 7» تعني 20 − س = 7.","حل المعادلة وتأكد إن الإجابة منطقية في سياق القصة."],"isPartOf":{"@type":"Course","name":"رياضيات الخامس الابتدائي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الخامس الابتدائي","item":"https://amermath.github.io/el-amer/p5/"},{"@type":"ListItem","position":3,"name":"شرح درس القصص والأعداد","item":"https://amermath.github.io/el-amer/p5/l/p5-u2-l3/"}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -61,17 +67,17 @@ footer a{color:#14213d}
 <p class="lead">الوحدة الثانية: العلاقات بين الأعداد · الدرس 14 من 46 في شرح الخامس الابتدائي الترم الأول.</p>
 
 <h2>القواعد اللي محتاجها في الدرس</h2>
-<div class="card"><ol class="rules"><li>حدد المجهول وسمّيه بحرف.</li><li>اكتب المعادلة من نص القصة: «معاه 20 جنيه وصرف x وباقي 7» تعني 20 − x = 7.</li><li>حل المعادلة وتأكد إن الإجابة منطقية في سياق القصة.</li></ol></div>
+<div class="card"><ol class="rules"><li>حدد المجهول وسمّيه بحرف.</li><li>اكتب المعادلة من نص القصة: «معاه 20 جنيه وصرف س وباقي 7» تعني 20 − س = 7.</li><li>حل المعادلة وتأكد إن الإجابة منطقية في سياق القصة.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: إذا كان m + 3.75 = 13.5 فما قيمة m؟</p><p class="a">الإجابة: <b>9.75</b></p><p class="s">m = 13.5 - 3.75 = 9.75.</p></div>
-<div class="ex"><p class="q">مثال 2: إذا كان 125.6 - x = 48.9 فما قيمة x؟</p><p class="a">الإجابة: <b>76.7</b></p><p class="s">x = 125.6 - 48.9 = 76.7.</p></div>
-<div class="ex"><p class="q">مثال 3: أوجد قيمة المتغير في المعادلة: z - 0.8 = 4.05</p><p class="a">الإجابة: <b>4.85</b></p><p class="s">z = 4.05 + 0.8 = 4.85.</p></div>
+<div class="ex"><p class="q">مثال 1: إذا كان م + 3.75 = 13.5 فما قيمة م؟</p><p class="a">الإجابة: <b>9.75</b></p><p class="s">م = 13.5 - 3.75 = 9.75.</p></div>
+<div class="ex"><p class="q">مثال 2: إذا كان 125.6 - س = 48.9 فما قيمة س؟</p><p class="a">الإجابة: <b>76.7</b></p><p class="s">س = 125.6 - 48.9 = 76.7.</p></div>
+<div class="ex"><p class="q">مثال 3: أوجد قيمة المتغير في المعادلة: ع - 0.8 = 4.05</p><p class="a">الإجابة: <b>4.85</b></p><p class="s">ع = 4.05 + 0.8 = 4.85.</p></div>
 <div class="ex"><p class="q">مثال 4: ارتفاع قمة جبل 45 مترًا وارتفاع قمة أخرى 23.25 مترًا. اكتب معادلة تعبر عن الفرق بينهما.</p><p class="a">الإجابة: <b>45 - 23.25 = ن</b></p><p class="s">الفرق = ارتفاع الأكبر - ارتفاع الأصغر = 45 - 23.25.</p></div>
-<div class="ex"><p class="q">مثال 5: اكتب مسألة كلامية تمثل المعادلة X = 120.5 - 12.5 ثم حلها.</p><p class="a">الإجابة: <b>كان معي 120.5 جنيهًا صرفت 12.5، فبقي 108 جنيهات</b></p><p class="s">X = 120.5 - 12.5 = 108.</p></div>
+<div class="ex"><p class="q">مثال 5: اكتب مسألة كلامية تمثل المعادلة ص = 120.5 - 12.5 ثم حلها.</p><p class="a">الإجابة: <b>كان معي 120.5 جنيهًا صرفت 12.5، فبقي 108 جنيهات</b></p><p class="s">ص = 120.5 - 12.5 = 108.</p></div>
 <div class="ex"><p class="q">مثال 6: إذا كان ن - 7.5 = 2.5 فما قيمة ن؟</p><p class="a">الإجابة: <b>10</b></p><p class="s">ن = 2.5 + 7.5 = 10.</p></div>
 
-<h2>غلطة شائعة</h2><div class="card"><p>قلب المعادلة: 20 − x = 7 بتطلع x = 13، مش 27.</p></div>
+<h2>غلطة شائعة</h2><div class="card"><p>قلب المعادلة: 20 − س = 7 بتطلع س = 13، مش 27.</p></div>
 
 <h2>جرّب بنفسك</h2>
 <div class="prac"><p>1. إذا كان ن + 0.25 = 1 فما قيمة ن؟</p><p>2. إذا كان 8 - ن = 3.5 فما قيمة ن؟</p><p>3. مع سامي 50 جنيهًا، اشترى كتابًا وبقي معه 27.5 جنيهًا. ما ثمن الكتاب؟</p><p>4. إذا كان 3.6 + ن = 9 فما قيمة ن؟</p></div>

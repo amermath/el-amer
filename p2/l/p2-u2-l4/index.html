@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس التحليل بالتقسيم — الثاني الإعدادي","description":"التحليل بالتقسيم — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تانية إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p2/l/p2-u2-l4/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثاني الإعدادي","teaches":["قسّم الحدود لمجموعتين.","اطلع عامل مشترك من كل مجموعة.","لو القوسين اتساووا، اطلع القوس المشترك كعامل."],"isPartOf":{"@type":"Course","name":"رياضيات الثاني الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثاني الإعدادي","item":"https://amermath.github.io/el-amer/p2/"},{"@type":"ListItem","position":3,"name":"شرح درس التحليل بالتقسيم","item":"https://amermath.github.io/el-amer/p2/l/p2-u2-l4/"}]}]}</script>
 </head>
@@ -64,17 +70,17 @@ footer a{color:#14213d}
 <div class="card"><ol class="rules"><li>قسّم الحدود لمجموعتين.</li><li>اطلع عامل مشترك من كل مجموعة.</li><li>لو القوسين اتساووا، اطلع القوس المشترك كعامل.</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: حلّل: 3x² + 12x - x - 4.</p><p class="a">الإجابة: <b>(x + 4)(3x - 1)</b></p><p class="s">3x(x + 4) - 1(x + 4) = (x + 4)(3x - 1).</p></div>
-<div class="ex"><p class="q">مثال 2: حلّل: x³ + 2x² + 3x + 6.</p><p class="a">الإجابة: <b>(x + 2)(x² + 3)</b></p><p class="s">x²(x + 2) + 3(x + 2) = (x + 2)(x² + 3).</p></div>
-<div class="ex"><p class="q">مثال 3: حلّل: 6x² + 9x + 4x + 6.</p><p class="a">الإجابة: <b>(2x + 3)(3x + 2)</b></p><p class="s">3x(2x + 3) + 2(2x + 3) = (2x + 3)(3x + 2).</p></div>
-<div class="ex"><p class="q">مثال 4: حلّل: 2x³ - 4x² + 3x - 6.</p><p class="a">الإجابة: <b>(x - 2)(2x² + 3)</b></p><p class="s">2x²(x - 2) + 3(x - 2) = (x - 2)(2x² + 3).</p></div>
-<div class="ex"><p class="q">مثال 5: حلّل: x³ - 3x² + 4x - 12.</p><p class="a">الإجابة: <b>(x - 3)(x² + 4)</b></p><p class="s">x²(x - 3) + 4(x - 3) = (x - 3)(x² + 4).</p></div>
-<div class="ex"><p class="q">مثال 6: حلّل: 10x² - 15x + 4x - 6.</p><p class="a">الإجابة: <b>(2x - 3)(5x + 2)</b></p><p class="s">5x(2x - 3) + 2(2x - 3) = (2x - 3)(5x + 2).</p></div>
+<div class="ex"><p class="q">مثال 1: حلّل: 3س<sup>2</sup> + 12س - س - 4.</p><p class="a">الإجابة: <b>(س + 4)(3س - 1)</b></p><p class="s">3س(س + 4) - 1(س + 4) = (س + 4)(3س - 1).</p></div>
+<div class="ex"><p class="q">مثال 2: حلّل: س<sup>3</sup> + 2س<sup>2</sup> + 3س + 6.</p><p class="a">الإجابة: <b>(س + 2)(س<sup>2</sup> + 3)</b></p><p class="s">س<sup>2</sup>(س + 2) + 3(س + 2) = (س + 2)(س<sup>2</sup> + 3).</p></div>
+<div class="ex"><p class="q">مثال 3: حلّل: 6س<sup>2</sup> + 9س + 4س + 6.</p><p class="a">الإجابة: <b>(2س + 3)(3س + 2)</b></p><p class="s">3س(2س + 3) + 2(2س + 3) = (2س + 3)(3س + 2).</p></div>
+<div class="ex"><p class="q">مثال 4: حلّل: 2س<sup>3</sup> - 4س<sup>2</sup> + 3س - 6.</p><p class="a">الإجابة: <b>(س - 2)(2س<sup>2</sup> + 3)</b></p><p class="s">2س<sup>2</sup>(س - 2) + 3(س - 2) = (س - 2)(2س<sup>2</sup> + 3).</p></div>
+<div class="ex"><p class="q">مثال 5: حلّل: س<sup>3</sup> - 3س<sup>2</sup> + 4س - 12.</p><p class="a">الإجابة: <b>(س - 3)(س<sup>2</sup> + 4)</b></p><p class="s">س<sup>2</sup>(س - 3) + 4(س - 3) = (س - 3)(س<sup>2</sup> + 4).</p></div>
+<div class="ex"><p class="q">مثال 6: حلّل: 10س<sup>2</sup> - 15س + 4س - 6.</p><p class="a">الإجابة: <b>(2س - 3)(5س + 2)</b></p><p class="s">5س(2س - 3) + 2(2س - 3) = (2س - 3)(5س + 2).</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيوقف لما القوسين ميتساووش؛ وقتها بيغير التقسيم أو يرتب الحدود تاني.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. حلّل: 8x³ + 4x² - 6x - 3.</p><p>2. حلّل: x³ + x² - x - 1.</p><p>3. حلّل: x³ + 3x² + 2x + 6.</p><p>4. حلّل: 2x² + 6x + x + 3.</p></div>
+<div class="prac"><p>1. حلّل: 8س^3 + 4س^2 - 6س - 3.</p><p>2. حلّل: س^3 + س^2 - س - 1.</p><p>3. حلّل: س^3 + 3س^2 + 2س + 6.</p><p>4. حلّل: 2س^2 + 6س + س + 3.</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p2-u2-l4">حل الامتحان التفاعلي على الدرس</a>

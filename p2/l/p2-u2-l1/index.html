@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس التحليل بإخراج العامل المشترك الأكبر — الثاني الإعدادي","description":"التحليل بإخراج العامل المشترك الأكبر — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تانية إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p2/l/p2-u2-l1/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثاني الإعدادي","teaches":["لاقي ع.م.أ لمعاملات الحدود ولو نفس المتغير بأصغر أس.","اقسم كل حد على العامل المشترك واكتب الباقي جوه القوس.","6س + 9 = 3(2س + 3)."],"isPartOf":{"@type":"Course","name":"رياضيات الثاني الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثاني الإعدادي","item":"https://amermath.github.io/el-amer/p2/"},{"@type":"ListItem","position":3,"name":"شرح درس التحليل بإخراج العامل المشترك الأكبر","item":"https://amermath.github.io/el-amer/p2/l/p2-u2-l1/"}]}]}</script>
 </head>
@@ -64,17 +70,17 @@ footer a{color:#14213d}
 <div class="card"><ol class="rules"><li>لاقي ع.م.أ لمعاملات الحدود ولو نفس المتغير بأصغر أس.</li><li>اقسم كل حد على العامل المشترك واكتب الباقي جوه القوس.</li><li>6س + 9 = 3(2س + 3).</li></ol></div>
 
 <h2>أمثلة محلولة</h2>
-<div class="ex"><p class="q">مثال 1: حلّل: 6x + 9.</p><p class="a">الإجابة: <b>3(2x + 3)</b></p><p class="s">العامل المشترك الأكبر 3، و6x + 9 = 3(2x + 3).</p></div>
-<div class="ex"><p class="q">مثال 2: أوجد العامل المشترك الأكبر للحدين 8x³ و12x².</p><p class="a">الإجابة: <b>4x²</b></p><p class="s">8 = 2³ و12 = 2² × 3، فالعامل العددي 4، وأصغر أُس للمتغير 2، إذن 4x².</p></div>
-<div class="ex"><p class="q">مثال 3: حلّل: 9m³ - 3m².</p><p class="a">الإجابة: <b>3m²(3m - 1)</b></p><p class="s">العامل المشترك 3m²، و9m³ - 3m² = 3m²(3m - 1).</p></div>
-<div class="ex"><p class="q">مثال 4: حلّل: 12x² - 18x.</p><p class="a">الإجابة: <b>6x(2x - 3)</b></p><p class="s">العامل المشترك 6x، و12x² - 18x = 6x(2x - 3).</p></div>
-<div class="ex"><p class="q">مثال 5: حلّل: 5a²b - 10ab² + 15ab.</p><p class="a">الإجابة: <b>5ab(a - 2b + 3)</b></p><p class="s">العامل المشترك 5ab، وبتوزيعه: 5ab(a - 2b + 3).</p></div>
-<div class="ex"><p class="q">مثال 6: حلّل بالتجميع: 2x + 2y + ax + ay.</p><p class="a">الإجابة: <b>(x + y)(2 + a)</b></p><p class="s">2(x + y) + a(x + y) = (x + y)(2 + a).</p></div>
+<div class="ex"><p class="q">مثال 1: حلّل: 6س + 9.</p><p class="a">الإجابة: <b>3(2س + 3)</b></p><p class="s">العامل المشترك الأكبر 3، و6س + 9 = 3(2س + 3).</p></div>
+<div class="ex"><p class="q">مثال 2: أوجد العامل المشترك الأكبر للحدين 8س<sup>3</sup> و12س<sup>2</sup>.</p><p class="a">الإجابة: <b>4س<sup>2</sup></b></p><p class="s">8 = 2<sup>3</sup> و12 = 2<sup>2</sup> × 3، فالعامل العددي 4، وأصغر أُس للمتغير 2، إذن 4س<sup>2</sup>.</p></div>
+<div class="ex"><p class="q">مثال 3: حلّل: 9م<sup>3</sup> - 3م<sup>2</sup>.</p><p class="a">الإجابة: <b>3م<sup>2</sup>(3م - 1)</b></p><p class="s">العامل المشترك 3م<sup>2</sup>، و9م<sup>3</sup> - 3م<sup>2</sup> = 3م<sup>2</sup>(3م - 1).</p></div>
+<div class="ex"><p class="q">مثال 4: حلّل: 12س<sup>2</sup> - 18س.</p><p class="a">الإجابة: <b>6س(2س - 3)</b></p><p class="s">العامل المشترك 6س، و12س<sup>2</sup> - 18س = 6س(2س - 3).</p></div>
+<div class="ex"><p class="q">مثال 5: حلّل: 5أ<sup>2</sup>ب - 10أب<sup>2</sup> + 15أب.</p><p class="a">الإجابة: <b>5أب(أ - 2ب + 3)</b></p><p class="s">العامل المشترك 5أب، وبتوزيعه: 5أب(أ - 2ب + 3).</p></div>
+<div class="ex"><p class="q">مثال 6: حلّل بالتجميع: 2س + 2ص + أس + أص.</p><p class="a">الإجابة: <b>(س + ص)(2 + أ)</b></p><p class="s">2(س + ص) + أ(س + ص) = (س + ص)(2 + أ).</p></div>
 
 <h2>غلطة شائعة</h2><div class="card"><p>الطالب بيطلع عامل مشترك أصغر من الأكبر، فالتحليل بيفضل ناقص.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. حلّل: 4x(x - 1) - 3(x - 1).</p><p>2. حلّل: 2x³y - 8x²y² + 6xy³.</p><p>3. حلّل: 10x + 15.</p><p>4. حلّل: 7a² - 14a.</p></div>
+<div class="prac"><p>1. حلّل: 4س(س - 1) - 3(س - 1).</p><p>2. حلّل: 2س^3ص - 8س^2ص^2 + 6سص^3.</p><p>3. حلّل: 10س + 15.</p><p>4. حلّل: 7أ^2 - 14أ.</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p2-u2-l1">حل الامتحان التفاعلي على الدرس</a>

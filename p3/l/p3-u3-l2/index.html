@@ -48,6 +48,12 @@ ol.rules li{margin:8px 0;font-size:15px}
 .nav a{background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(14,30,58,.06)}
 footer{margin-top:30px;border-top:1px solid #e3ddcd;padding-top:14px;font-size:13px;color:#5a6272}
 footer a{color:#14213d}
+
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","alternateName":"سلسلة العامر","url":"https://amermath.github.io/el-amer/","logo":"https://amermath.github.io/el-amer/icons/icon-512.png","telephone":"+201100245303","areaServed":"EG","founder":{"@type":"Person","name":"عامر عبدالناصر"}},{"@type":"LearningResource","name":"شرح درس تشابه المثلثات — الثالث الإعدادي","description":"تشابه المثلثات — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات تالتة إعدادي الترم الأول 2026 / 2027، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.","url":"https://amermath.github.io/el-amer/p3/l/p3-u3-l2/","inLanguage":"ar","learningResourceType":"شرح درس","educationalLevel":"الثالث الإعدادي","teaches":["حالة زز: زاويتان متساويتان تكفي للتشابه.","حالة ضلعين وزاوية محصورة متناسبة.","حالة ضلع وضلع وضلع: الأضلاع المتناظرة متناسبة."],"isPartOf":{"@type":"Course","name":"رياضيات الثالث الإعدادي — الترم الأول","provider":{"@type":"EducationalOrganization","name":"مستر عامر للرياضيات","url":"https://amermath.github.io/el-amer/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://amermath.github.io/el-amer/"},{"@type":"ListItem","position":2,"name":"الثالث الإعدادي","item":"https://amermath.github.io/el-amer/p3/"},{"@type":"ListItem","position":3,"name":"شرح درس تشابه المثلثات","item":"https://amermath.github.io/el-amer/p3/l/p3-u3-l2/"}]}]}</script>
 </head>
@@ -65,8 +71,8 @@ footer a{color:#14213d}
 
 <h2>أمثلة محلولة</h2>
 <div class="ex"><p class="q">مثال 1: أي الحالات الآتية لا تكفي للحكم بتشابه مثلثين؟</p><p class="a">الإجابة: <b>تطابق ضلعين</b></p><p class="s">تطابق ضلعين فقط لا يضمن التشابه، لأن الزاوية بينهما قد تختلف.</p></div>
-<div class="ex"><p class="q">مثال 2: مثلث طولا ضلعين فيه 3 سم و4 سم، ومثلث آخر طولا الضلعين المناظرين 6 سم و8 سم. ما معامل التشابه؟</p><p class="a">الإجابة: <b>1 : 2</b></p><p class="s">3/6 = 4/8 = 1/2، فمعامل التشابه 1 : 2.</p></div>
-<div class="ex"><p class="q">مثال 3: عمود ارتفاعه 2 متر وظله 3 أمتار، وشجرة ظلها 12 مترًا في نفس الوقت. أوجد ارتفاع الشجرة.</p><p class="a">الإجابة: <b>8 أمتار</b></p><p class="s">المثلثان متشابهان: 2/3 = ارتفاع/12، إذن الارتفاع = 8 أمتار.</p></div>
+<div class="ex"><p class="q">مثال 2: مثلث طولا ضلعين فيه 3 سم و4 سم، ومثلث آخر طولا الضلعين المناظرين 6 سم و8 سم. ما معامل التشابه؟</p><p class="a">الإجابة: <b>1 : 2</b></p><p class="s"><bdi dir="ltr"><span class="frac"><span class="num">3</span><span class="den">6</span></span></bdi> = <bdi dir="ltr"><span class="frac"><span class="num">4</span><span class="den">8</span></span></bdi> = <bdi dir="ltr"><span class="frac"><span class="num">1</span><span class="den">2</span></span></bdi>، فمعامل التشابه 1 : 2.</p></div>
+<div class="ex"><p class="q">مثال 3: عمود ارتفاعه 2 متر وظله 3 أمتار، وشجرة ظلها 12 مترًا في نفس الوقت. أوجد ارتفاع الشجرة.</p><p class="a">الإجابة: <b>8 أمتار</b></p><p class="s">المثلثان متشابهان: <bdi dir="ltr"><span class="frac"><span class="num">2</span><span class="den">3</span></span></bdi> = ارت<bdi dir="ltr"><span class="frac"><span class="num">فاع</span><span class="den">12</span></span></bdi>، إذن الارتفاع = 8 أمتار.</p></div>
 <div class="ex"><p class="q">مثال 4: مثلثان متشابهان نسبة التشابه بينهما 2 : 3، ومحيط الأول 24 سم. أوجد محيط الثاني.</p><p class="a">الإجابة: <b>36 سم</b></p><p class="s">محيط الثاني = 24 × 3 ÷ 2 = 36 سم.</p></div>
 <div class="ex"><p class="q">مثال 5: هل يتشابه مثلث زاويتاه 50° و60° مع مثلث زاويتاه 60° و70°؟ علّل.</p><p class="a">الإجابة: <b>نعم، لأن زوايا الأول 50° و60° و70° وهي نفس زوايا الثاني</b></p><p class="s">مجموع زوايا المثلث 180°، فزوايا الأول 50 و60 و70، والثاني 60 و70 و50، فهما متشابهان.</p></div>
 <div class="ex"><p class="q">مثال 6: مثلثان متشابهان، وطول ضلع في الأول 9 سم ويقابله في الثاني ضلع طوله 6 سم. إذا كان محيط الأول 36 سم، فما محيط الثاني؟</p><p class="a">الإجابة: <b>24 سم</b></p><p class="s">معامل التشابه 9 : 6 = 3 : 2، فمحيط الثاني = 36 × 2 ÷ 3 = 24 سم.</p></div>
@@ -74,7 +80,7 @@ footer a{color:#14213d}
 <h2>غلطة شائعة</h2><div class="card"><p>تطبيق حالة (ضلع، ضلع، زاوية) بزاوية مش محصورة، وده مش شرط صحيح للتشابه.</p></div>
 
 <h2>جرّب بنفسك</h2>
-<div class="prac"><p>1. مثلثان متشابهان مساحتهما 25 سم² و64 سم². أوجد النسبة بين محيطيهما.</p><p>2. مثلثان متشابهان محيطاهما 20 سم و30 سم. أوجد النسبة بين مساحتيهما.</p><p>3. مثلثان متشابهان معامل التشابه 2، ومحيط الثاني 10 سم. أوجد محيط الأول.</p><p>4. مثلث زواياه 30° و60° و90° ومثلث آخر زواياه 30° و60° و90°. ما العلاقة بينهما؟</p></div>
+<div class="prac"><p>1. مثلثان متشابهان مساحتهما 25 سم^2 و64 سم^2. أوجد النسبة بين محيطيهما.</p><p>2. مثلثان متشابهان محيطاهما 20 سم و30 سم. أوجد النسبة بين مساحتيهما.</p><p>3. مثلثان متشابهان معامل التشابه 2، ومحيط الثاني 10 سم. أوجد محيط الأول.</p><p>4. مثلث زواياه 30° و60° و90° ومثلث آخر زواياه 30° و60° و90°. ما العلاقة بينهما؟</p></div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/p3-u3-l2">حل الامتحان التفاعلي على الدرس</a>

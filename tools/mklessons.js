@@ -4,6 +4,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const BASE = 'https://amermath.github.io/el-amer';
+const MATH_CSS = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8').split('/* ---- التعبيرات الرياضية')[1].split('*/')[1];
 global.window = {};
 eval(fs.readFileSync(path.join(ROOT, 'data/content.js'), 'utf8'));
 const D = window.ELAMER_CONTENT;
@@ -46,6 +47,10 @@ footer a{color:#14213d}
 `;
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = t => esc(t)
+  .replace(/([0-9٠-٩]+)\s*\/\s*\(([^()]+)\)/g, '<bdi dir="ltr"><span class="frac"><span class="num">$1</span><span class="den">($2)</span></span></bdi>')
+  .replace(/([0-9٠-٩]+|[ء-ي]{1,3})\s*\/\s*([0-9٠-٩]+|[ء-ي]{1,3})(?![ء-ي])/g, '<bdi dir="ltr"><span class="frac"><span class="num">$1</span><span class="den">$2</span></span></bdi>')
+  .replace(/\^([0-9٠-٩]+)/g, '<sup>$1</sup>');
 const url = p => BASE + p;
 
 function lessonTitle(exTitle) {
@@ -104,7 +109,13 @@ Object.keys(specs).forEach(grade => {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/el-amer/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/el-amer/icons/apple-touch-icon-180.png">
-<style>${CSS}</style>
+<style>${CSS}
+.ex sup{font-size:.65em;vertical-align:0.42em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .18em;font-size:.95em}
+.frac>.num,.frac>.den{white-space:nowrap}
+.frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
+.frac>.den{padding:.02em .22em 0}
+</style>
 <script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
@@ -130,7 +141,7 @@ Object.keys(specs).forEach(grade => {
 <div class="card"><ol class="rules">${c.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
 
 <h2>أمثلة محلولة</h2>
-${examples.map((x, k) => `<div class="ex"><p class="q">مثال ${esc(String(k + 1))}: ${esc(x.q)}</p><p class="a">الإجابة: <b>${esc(x.a)}</b></p><p class="s">${esc(x.s)}</p></div>`).join('\n')}
+${examples.map((x, k) => `<div class="ex"><p class="q">مثال ${esc(String(k + 1))}: ${fmt(x.q)}</p><p class="a">الإجابة: <b>${fmt(x.a)}</b></p><p class="s">${fmt(x.s)}</p></div>`).join('\n')}
 
 ${c.trap ? `<h2>غلطة شائعة</h2><div class="card"><p>${esc(c.trap)}</p></div>` : ''}
 
