@@ -172,6 +172,12 @@ function tokenize(s) {
 
 function symbols(t) {
   return mEsc(t)
+    .replace(/[⁰¹²³⁴-⁹]/g, function (c) {
+      var m2 = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+      var d2 = m2[c]; var arabic2 = DIGIT_HINDI || /[٠-٩]/.test(t);
+      return '<sup>' + (arabic2 ? '٠١٢٣٤٥٦٧٨٩'[+d2] : d2) + '</sup>';
+    })
+    .replace(/_([0-9٠-٩]+|[ء-ي]{1,3})(?![ء-ي])/g, '<sub>$1</sub>')
     .replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, p, g) {
       if (p) return '<sup>' + p + '</sup>';
       var arabic = DIGIT_HINDI || /[٠-٩]/.test(t);
@@ -229,7 +235,7 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
 
 function mathify(s) {
   s = String(s == null ? '' : s).replace(/[\u200e\u200f]/g, '');
@@ -252,7 +258,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   function legacyMath(str) { return mathify(str); }
 
-  function examMath(ex, s) { return mathify(normDigits(s, ex.grade === 's1')); }
+  function examMath(ex, s) { return mathify(normDigits(s, hindiDigitsFor(ex))); }
 
   function mth(str) { return mathify(str); }
 
