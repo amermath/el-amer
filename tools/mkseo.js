@@ -627,7 +627,7 @@ EX.exams.forEach(e => {
     ['sharh', `شرح رياضيات ${aliasOf(g)}`],
     ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
   ].filter(([id]) => gradeSecs.has(id));
-  const math = /^s1-u[123]-/.test(e.id);
+  const math = true; // كل صفحات الامتحانات فيها رياضيات — لازم CSS الكسور والأسس
   const hiDigits = e.grade === 's1' || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));
   const qnum = n => hiDigits ? toHindi(n) : String(n);
   const fmt = (t) => mathify(normDigits(t, hiDigits));
