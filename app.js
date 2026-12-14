@@ -175,7 +175,9 @@ function symbols(t) {
       return '<sup>' + (arabic ? (g === '²' ? '٢' : '٣') : (g === '²' ? '2' : '3')) + '</sup>';
     })
     .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
-    .replace(/[٠-٩]+/g, '<bdi dir="ltr" class="math-digits">$&</bdi>');
+    .replace(/([−-]?)([٠-٩]+)/g, function (m0, sign, digits) {
+      return '<bdi dir="ltr" class="math-digits">' + (sign || '') + digits + '</bdi>';
+    });
 }
 
 var UNIT = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|(?:[0-9٠-٩]+π?|π|[' + AR_MATH + 'θ])|\\([^()]+\\))';
