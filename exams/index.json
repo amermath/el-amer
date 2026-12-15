@@ -1,5 +1,5 @@
 {
-  "version": 68,
+  "version": 69,
   "exams": [
     {
       "id": "p1-trial-01",
@@ -2335,6 +2335,51 @@
       "file": "exams/s3-pure-u7-l4.json",
       "group": "s3-pure-u7",
       "groupLabel": "التفاضل · الوحدة الثالثة: التكامل المحدد وتطبيقاته"
+    },
+    {
+      "id": "s3-app-u1-l1",
+      "grade": "s3",
+      "title": "امتحان درس: عزم قوة بالنسبة لنقطة في نظام إحداثي ثنائي الأبعاد · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-app-u1-l1.json",
+      "group": "s3-app-u1",
+      "groupLabel": "الاستاتيكا · الوحدة الأولى"
+    },
+    {
+      "id": "s3-app-u2-l1",
+      "grade": "s3",
+      "title": "امتحان درس: محصلة القوى المتوازية المستوية · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-app-u2-l1.json",
+      "group": "s3-app-u2",
+      "groupLabel": "الاستاتيكا · الوحدة الثانية"
+    },
+    {
+      "id": "s3-app-u2-l2",
+      "grade": "s3",
+      "title": "امتحان درس: اتزان مجموعة من القوى المستوية · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-app-u2-l2.json",
+      "group": "s3-app-u2",
+      "groupLabel": "الاستاتيكا · الوحدة الثانية"
+    },
+    {
+      "id": "s3-app-u3-l1",
+      "grade": "s3",
+      "title": "امتحان درس: الازدواجات · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-app-u3-l1.json",
+      "group": "s3-app-u3",
+      "groupLabel": "الاستاتيكا · الوحدة الثالثة"
+    },
+    {
+      "id": "s3-app-u3-l2",
+      "grade": "s3",
+      "title": "امتحان درس: المحصل الازدواج · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-app-u3-l2.json",
+      "group": "s3-app-u3",
+      "groupLabel": "الاستاتيكا · الوحدة الثالثة"
     }
   ]
 }
