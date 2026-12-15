@@ -48,8 +48,16 @@ function tokenize(s) {
   return merged;
 }
 
+function wrapSeg(seg) {
+  return seg
+    .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
+    .replace(/([−-]?)([0-9٠-٩]+(?:[.٬,][0-9٠-٩]+)*)/g, function (m0, sign, num) {
+      return '<bdi dir="ltr" class="math-digits">' + (sign || '') + num + '</bdi>';
+    });
+}
+
 function symbols(t) {
-  return mEsc(t)
+  var s = mEsc(t)
     .replace(/[⁰¹²³⁴-⁹]/g, function (c) {
       var m2 = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
       var d2 = m2[c]; var arabic2 = DIGIT_HINDI || /[٠-٩]/.test(t);
@@ -60,11 +68,10 @@ function symbols(t) {
       if (p) return '<sup>' + (/[٠-٩]/.test(t) ? toHindi(p) : p) + '</sup>';
       var arabic = DIGIT_HINDI || /[٠-٩]/.test(t);
       return '<sup>' + (arabic ? (g === '²' ? '٢' : '٣') : (g === '²' ? '2' : '3')) + '</sup>';
-    })
-    .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
-    .replace(/([−-]?)([٠-٩]+)/g, function (m0, sign, digits) {
-      return '<bdi dir="ltr" class="math-digits">' + (sign || '') + digits + '</bdi>';
     });
+  return s.split(/(<sup>[\s\S]*?<\/sup>|<sub>[\s\S]*?<\/sub>)/).map(function (part) {
+    return /^<(sup|sub)>/.test(part) ? part : wrapSeg(part);
+  }).join('');
 }
 
 var UNIT = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|(?:[0-9٠-٩]+π?|π|[' + AR_MATH + 'θ])|\\([^()]+\\))';
@@ -114,7 +121,7 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.×÷½|±≠⇒∞]| +)+/g;
 
 function mathify(s) {
   s = String(s == null ? '' : s).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
@@ -122,8 +129,8 @@ function mathify(s) {
   RUN.lastIndex = 0;
   while ((m = RUN.exec(s))) {
     var whole = m[0], t = whole.trim(), start = m.index + whole.indexOf(t), end = start + t.length;
-    while (t && (/^[،,]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
-    while (t && (/[،,]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length))) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
+    while (t && (/^[،,.]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
+    while (t && (/[،,.]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length))) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
     if (t && /[0-9٠-٩πθ√^²³=<>≤≥±∞]/.test(t)) {
       out += mEsc(s.slice(pos, start)) + fmtRun(t);
       pos = end;
