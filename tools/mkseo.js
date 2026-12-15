@@ -198,7 +198,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function mth(str) { return mathify(str); }
 
 let HI = false; // هل الصفحة الحالية بأرقام هندية؟
-const isHiGrade = g => !!g && (g.id === 's1' || g.id === 's2');
+const isHiGrade = g => !!g && (g.id === 's1' || g.id === 's2' || g.id === 's3');
 const num = n => HI ? toHindi(n) : String(n);
 const sizeLbl = b => HI ? toHindi(sizeLabel(b)) : sizeLabel(b);
 const yearTxt = () => HI ? toHindi(YEAR) : YEAR;
@@ -476,7 +476,7 @@ ${lessonsBlock(g.id)}
 docs.forEach(d => {
   const g = D.grades.find(x => x.id === d.grade) || { id: d.grade, name: d.grade };
   const sec = SEC[d.section] || { id: d.section, title: d.section, lead: '' };
-  HI = (d.grade === 's1' || d.grade === 's2');
+  HI = (d.grade === 's1' || d.grade === 's2' || d.grade === 's3');
   const isLocal = !!d.file;
   const direct = isLocal ? `${BASE}/${d.file}` : (d.src || '#');
   const p = docPath(d);

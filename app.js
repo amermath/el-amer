@@ -71,7 +71,7 @@
   var digitHindi = false;
   function toHindi(v) { return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function ar(n) { return digitHindi ? toHindi(n) : String(n); }
-  function hindiDigitsFor(ex) { return !!ex && (ex.grade === 's1' || /bac|بكالوريا/i.test(String(ex.id) + ' ' + String(ex.title || ''))); }
+  function hindiDigitsFor(ex) { return !!ex && (ex.grade === 's1' || ex.grade === 's3' || /bac|بكالوريا/i.test(String(ex.id) + ' ' + String(ex.title || ''))); }
 
   /* الأرقام والتعبيرات الرياضية لازم تتقري من الشمال لليمين جوه النص العربي */
   /* ---------------- أوفلاين: تخزين الملفات اللي الطالب بيحمّلها ---------------- */
