@@ -265,7 +265,59 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   function legacyMath(str) { return mathify(str); }
 
-  function examMath(ex, s) { return mathify(normDigits(s, hindiDigitsFor(ex))); }
+  // Prep and upper primary use English notation in the interactive exam only.
+  // A formula is isolated from the Arabic sentence; the sentence itself stays RTL.
+  var WEST_SYMBOL = {س:'x', ص:'y', ع:'z', أ:'a', ب:'b', ج:'c', د:'d', ك:'k', ل:'l', م:'m', ن:'n', ف:'f', ر:'r', ط:'t', هـ:'h', ه:'h', و:'w', ت:'p', ح:'ℝ', جا:'sin', جتا:'cos', ظا:'tan'};
+  var WEST_NAME = 'جتا|جا|ظا|هـ|[سصعأبجدهكلمنفرطوتح]';
+  var WEST_RUN = new RegExp('(?:(?<![ء-ي\\u064B-\\u065F\\u0670])(?:' + WEST_NAME + ')(?![ء-ي\\u064B-\\u065F\\u0670])|[0-9A-Za-zπθℝ√∛°^/+−\\-=<>≤≥⁰¹²³⁴-⁹_()\\[\\]{}،,.×÷½|±≠≈⇒∞%]| +)+', 'g');
+  var WEST_SINGLE = new RegExp('^(?:' + WEST_NAME + '|[A-Za-zπθℝ])$');
+  var WEST_WORD = /[ء-ي]+/g;
+  function westSymbols(t) {
+    // Keep a negative or multi-digit exponent together. Preserve whitespace and delimiters.
+    return mEsc(t).split(/(\^[−-]?[0-9]+|[⁰¹²³⁴-⁹]+)/).map(function (part) {
+      if (part.charAt(0) === '^') return '<sup>' + part.slice(1) + '</sup>';
+      if (/^[⁰¹²³⁴-⁹]+$/.test(part)) return '<sup>' + part.replace(/./g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d); }) + '</sup>';
+      return wrapSeg(part);
+    }).join('');
+  }
+  function westFormula(t) {
+    t = t.replace(WEST_WORD, function (w) { return WEST_SYMBOL[w] || w; });
+    // Only unambiguous operands are stacked. Ambiguous or chained divisions retain their slash.
+    var unit = '(?:\\([^()/]+\\)|√[0-9A-Za-zθ]+|[0-9]+(?:\\.[0-9]+)?[A-Za-z]?|[A-Za-zπθ])';
+    var rx = new RegExp('(?<![A-Za-z0-9.√^/])(' + unit + ')\\s*/\\s*(' + unit + ')(?![A-Za-z0-9.^/])', 'g');
+    var body = '', pos = 0, frac;
+    while ((frac = rx.exec(t))) {
+      if (/\/\s*$/.test(t.slice(0,frac.index)) || /^\s*\//.test(t.slice(rx.lastIndex))) continue;
+      body += westSymbols(t.slice(pos,frac.index)) + '<span class="frac frac--western"><span class="num">' + westSymbols(frac[1]) + '</span><span class="den">' + westSymbols(frac[2]) + '</span></span>';
+      pos = rx.lastIndex;
+    }
+    body += westSymbols(t.slice(pos));
+    return '<bdi dir="ltr" class="mth">' + body + '</bdi>';
+  }
+  function westExamMath(s) {
+    var out = '', pos = 0, m;
+    WEST_RUN.lastIndex = 0;
+    while ((m = WEST_RUN.exec(s))) {
+      var t = m[0].trim(), start = m.index + m[0].indexOf(t), end = start + t.length;
+      // Detached punctuation belongs to the prose, not the formula.
+      while (t && /^[،,.]/.test(t)) { t = t.slice(1).trimStart(); start = end - t.length; }
+      while (t && /[،,.]$/.test(t)) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
+      if (t.startsWith(')') && !t.includes('(')) { t = t.slice(1).trimStart(); start = end - t.length; }
+      if (t.endsWith('(')) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
+      // Arabic conjunctions between clauses are prose. Keep a variable w when used with an operator.
+      if (t.endsWith(' و') && !/[+−\-=×÷/<>≤≥]\s+و$/.test(t)) { t = t.slice(0,-2).trimEnd(); end = start + t.length; }
+      var math = /[0-9A-Za-zπθℝ√∛^⁰¹²³⁴-⁹=<>≤≥±∞×÷/]/.test(t) || WEST_SINGLE.test(t);
+      if (math && (!/^(?:و|ب|أ|م|ت)$/.test(t) || t === s.trim())) {
+        out += mEsc(s.slice(pos, start)) + westFormula(t);
+        pos = end;
+      }
+    }
+    return out + mEsc(s.slice(pos));
+  }
+  function examMath(ex, s) {
+    var text = normDigits(s, hindiDigitsFor(ex));
+    return ex && /^p[1-6]$/.test(ex.grade) ? westExamMath(text) : mathify(text);
+  }
 
   function mth(str) { return mathify(str); }
 
