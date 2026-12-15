@@ -1008,6 +1008,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!d) { location.hash = '#/'; return; }
     var g = gradeById[d.grade] || {}, s = sectionById[d.section] || {};
     if (!d.file && d.src) { openExternal(d, g, s); return; }
+    digitHindi = isHiGradeId(d.grade);
     document.body.classList.add('viewer-open');
     app.innerHTML = '' +
       '<div class="viewer">' +
