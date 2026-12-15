@@ -458,6 +458,7 @@ h1,h2,h3,p{margin:0}
 .study-links a{color:#16456d;text-decoration:underline;text-underline-offset:3px}
 .study-day textarea{min-height:12rem;resize:vertical;display:block;margin-bottom:.6rem}
 
+.frac--western>.num,.frac--western>.den{align-self:stretch;text-align:center}
 /* ---- التعبيرات الرياضية: عزل الاتجاه + كسور حقيقية ---- */
 .mth{unicode-bidi:isolate;direction:ltr;display:inline-block;max-width:100%;white-space:normal}
 .math-digits{display:inline-block}
@@ -465,7 +466,6 @@ h1,h2,h3,p{margin:0}
 .frac>.num,.frac>.den{white-space:nowrap}
 .frac>.num{padding:0 .22em .02em;border-bottom:1px solid currentColor}
 .frac>.den{padding:.02em .22em 0}
-.frac--western>.num,.frac--western>.den{align-self:stretch;text-align:center}
 .rad{white-space:nowrap}
 .rad>.radicand{border-top:1px solid currentColor;padding:0 .16em 0 .1em;margin-inline-start:.06em}
 .mth sup{font-size:.65em;vertical-align:0.42em;line-height:0}
