@@ -651,7 +651,7 @@ EX.exams.forEach(e => {
     ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
   ].filter(([id]) => gradeSecs.has(id));
   const math = true; // كل صفحات الامتحانات فيها رياضيات — لازم CSS الكسور والأسس
-  const hiDigits = e.grade === 's1' || e.grade === 's2' || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));
+  const hiDigits = isHiGrade(g) || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));
   HI = hiDigits;
   const qnum = n => hiDigits ? toHindi(n) : String(n);
   const fmt = (t) => mathify(normDigits(t, hiDigits));
