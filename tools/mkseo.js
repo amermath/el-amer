@@ -135,15 +135,15 @@ function body(t) {
   return out + symbols(t.slice(i));
 }
 
-function renderInline(s, rtl) {
+function renderInline(s, rtl, keepOrder) {
   var toks = tokenize(s);
-  var ordered = rtl ? toks.slice().reverse() : toks;
+  var ordered = (rtl && !keepOrder) ? toks.slice().reverse() : toks;
   return ordered.map(function (t) { return renderToken(t, rtl); }).join(' ');
 }
 
 function renderToken(t, rtl) {
   if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
-  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '(' + renderInline(t.inner, true) + ')</bdi>';
+  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '(' + renderInline(t.inner, true, true) + ')</bdi>';
   var termDir = rtl ? 'rtl' : 'ltr';
   if (t.k === 'sqrt') return '<bdi dir="' + termDir + '" class="mtok">' + mEsc(t.sym) + renderToken(t.arg, rtl) + '</bdi>';
   if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
@@ -170,7 +170,7 @@ function fmtRun(t) {
 var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,×÷½|±≠⇒∞]| +)+/g;
 
 function mathify(s) {
-  s = String(s == null ? '' : s).replace(/[\u200e\u200f]/g, '');
+  s = String(s == null ? '' : s).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
   var out = '', pos = 0, m;
   RUN.lastIndex = 0;
   while ((m = RUN.exec(s))) {
