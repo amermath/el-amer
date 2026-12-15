@@ -1584,6 +1584,20 @@ window.ELAMER_CONTENT = {
       "localMirror": "content/s3/ministry/applied_Mathematics_ARABIC_Sec3.pdf"
     },
     {
+      "id": "s3-models-al-amer-applied-models",
+      "grade": "s3",
+      "section": "models",
+      "group": null,
+      "groupLabel": null,
+      "title": "سلسلة العامر — مذكرة النماذج الاسترشادية · الرياضيات التطبيقية · الثالث الثانوي",
+      "file": "content/s3/models/al-amer-s3-applied-models.pdf",
+      "size": 1031022,
+      "pages": 80,
+      "added": "2026-12-16",
+      "stream": "applied",
+      "week": null
+    },
+    {
       "id": "s3-sharh-al-amer-pure-mathematics",
       "grade": "s3",
       "section": "sharh",
