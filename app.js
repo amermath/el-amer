@@ -243,7 +243,7 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.×÷½|±≠⇒∞]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.٫٬×÷½|±≠⇒∞]| +)+/g;
 
 function mathify(s) {
   s = String(s == null ? '' : s).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
@@ -251,8 +251,8 @@ function mathify(s) {
   RUN.lastIndex = 0;
   while ((m = RUN.exec(s))) {
     var whole = m[0], t = whole.trim(), start = m.index + whole.indexOf(t), end = start + t.length;
-    while (t && (/^[،,.]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
-    while (t && (/[،,.]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length))) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
+    while (t && (/^[،,.٫٬]/.test(t) || (t[0] === ')' && t.lastIndexOf('(') === -1))) { start++; t = t.slice(1).trimStart(); start = end - t.length; }
+    while (t && (/[،,.٫٬]$/.test(t) || (t.endsWith('(') && (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length))) { t = t.slice(0, -1).trimEnd(); end = start + t.length; }
     if (t && /[0-9٠-٩πθ√^²³=<>≤≥±∞]/.test(t)) {
       out += mEsc(s.slice(pos, start)) + fmtRun(t);
       pos = end;
