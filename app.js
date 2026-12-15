@@ -71,7 +71,8 @@
   var digitHindi = false;
   function toHindi(v) { return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function ar(n) { return digitHindi ? toHindi(n) : String(n); }
-  function hindiDigitsFor(ex) { return !!ex && (ex.grade === 's1' || ex.grade === 's3' || /bac|بكالوريا/i.test(String(ex.id) + ' ' + String(ex.title || ''))); }
+  function isHiGradeId(id) { return id === 's1' || id === 's2' || id === 's3'; }
+  function hindiDigitsFor(ex) { return !!ex && (isHiGradeId(ex.grade) || /bac|بكالوريا/i.test(String(ex.id) + ' ' + String(ex.title || ''))); }
 
   /* الأرقام والتعبيرات الرياضية لازم تتقري من الشمال لليمين جوه النص العربي */
   /* ---------------- أوفلاين: تخزين الملفات اللي الطالب بيحمّلها ---------------- */
@@ -785,7 +786,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var meta = [];
     if (d.pages) meta.push(ar(d.pages) + ' صفحة');
     if (d.size) meta.push(fmtSize(d.size));
-    if (d.version) meta.push('نسخة ' + d.version);
+    if (d.version) meta.push('نسخة ' + ar(String(d.version).replace(/^v/i, '')));
     if (d.notice) meta.push(d.notice);
     if (extra) meta.push(extra);
     return '<a class="doc" href="#/v/' + d.id + '">' +
@@ -799,6 +800,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function renderGrade(gradeId) {
     var g = gradeById[gradeId];
     if (!g) { location.hash = '#/'; return; }
+    digitHindi = isHiGradeId(g.id);
     var html = subbar(g.name, 'اختار القسم', '#/');
     if (g.note) html += '<div class="note note--tight">' + esc(g.note) + '</div>';
     html += '<div class="list" style="padding-top:' + (g.note ? '10px' : '14px') + '">';
@@ -833,6 +835,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function renderSection(gradeId, sectionId) {
     var g = gradeById[gradeId], s = sectionById[sectionId];
     if (!g || !s) { location.hash = '#/'; return; }
+    digitHindi = isHiGradeId(g.id);
     if (s.id === 'exams') { renderExamSection(g); return; }
     var docs = docsIn(g.id, s.id);
     var html = subbar(s.name, g.name, '#/g/' + g.id);
@@ -976,6 +979,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   var V = { pdf: null, doc: null, page: 1, total: 0, zoom: 1, task: null, lib: null, token: 0, off: null };
 
   function openExternal(d, g, s) {
+    digitHindi = !!(g && isHiGradeId(g.id));
     document.body.classList.add('viewer-open');
     app.innerHTML = '' +
       '<div class="viewer">' +
