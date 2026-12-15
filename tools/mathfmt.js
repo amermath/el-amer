@@ -1,4 +1,5 @@
 /* منسّق الرياضيات المشترك بين صفحات الامتحانات وصفحات الدروس */
+const toHindi = v => String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
 /* Unified math formatter: Arabic-symbol / Hindi-digit runs render right-to-left. */
 var AR_MATH = 'سبصكلمنحأتθ';
 var FUNCS = ['جتا', 'جا', 'ظا', 'لو', 'نها', 'قا', 'قتا'];
@@ -89,7 +90,7 @@ function renderInline(s, rtl) {
 
 function renderToken(t, rtl) {
   if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
-  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '<bdi dir="ltr">(</bdi>' + renderInline(t.inner, true) + '<bdi dir="ltr">)</bdi></bdi>';
+  if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '(' + renderInline(t.inner, true) + ')</bdi>';
   var termDir = rtl ? 'rtl' : 'ltr';
   if (t.k === 'sqrt') return '<bdi dir="' + termDir + '" class="mtok">' + mEsc(t.sym) + renderToken(t.arg, rtl) + '</bdi>';
   if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
