@@ -1,5 +1,5 @@
 {
-  "version": 66,
+  "version": 67,
   "exams": [
     {
       "id": "p1-trial-01",
@@ -2155,6 +2155,60 @@
       "file": "exams/s3-pure-u1-l3.json",
       "group": "s3-pure-u1",
       "groupLabel": "الوحدة الأولى: نظرية ذات الحدين"
+    },
+    {
+      "id": "s3-pure-u2-l1",
+      "grade": "s3",
+      "title": "امتحان درس: الصورة المثلثية للعدد المركب · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-pure-u2-l1.json",
+      "group": "s3-pure-u2",
+      "groupLabel": "الوحدة الثانية: الأعداد المركبة"
+    },
+    {
+      "id": "s3-pure-u2-l2",
+      "grade": "s3",
+      "title": "امتحان درس: نظرية ديموافر · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-pure-u2-l2.json",
+      "group": "s3-pure-u2",
+      "groupLabel": "الوحدة الثانية: الأعداد المركبة"
+    },
+    {
+      "id": "s3-pure-u2-l3",
+      "grade": "s3",
+      "title": "امتحان درس: الجذور التكعيبية للواحد الصحيح · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-pure-u2-l3.json",
+      "group": "s3-pure-u2",
+      "groupLabel": "الوحدة الثانية: الأعداد المركبة"
+    },
+    {
+      "id": "s3-pure-u3-l1",
+      "grade": "s3",
+      "title": "امتحان درس: النظام الإحداثي المتعامد في ثلاثة أبعاد · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-pure-u3-l1.json",
+      "group": "s3-pure-u3",
+      "groupLabel": "الوحدة الثالثة: الهندسة والقياس في بعدين وثلاثة أبعاد"
+    },
+    {
+      "id": "s3-pure-u3-l2",
+      "grade": "s3",
+      "title": "امتحان درس: المتجهات في الفراغ · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-pure-u3-l2.json",
+      "group": "s3-pure-u3",
+      "groupLabel": "الوحدة الثالثة: الهندسة والقياس في بعدين وثلاثة أبعاد"
+    },
+    {
+      "id": "s3-pure-u3-l3",
+      "grade": "s3",
+      "title": "امتحان درس: ضرب المتجهات · تالتة ثانوي",
+      "count": 10,
+      "file": "exams/s3-pure-u3-l3.json",
+      "group": "s3-pure-u3",
+      "groupLabel": "الوحدة الثالثة: الهندسة والقياس في بعدين وثلاثة أبعاد"
     }
   ]
 }
