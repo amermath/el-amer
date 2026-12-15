@@ -492,7 +492,7 @@ docs.forEach(d => {
   const sibBlock = siblings.length
     ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docHref(x))}">${esc(TXT(x.title))}</a><em>${x.pages ? dnum(x.pages) + ' صفحة' : ''}${x.file ? (HI ? ' · ملف' : ' · ملف PDF') : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
     : '';
-  const desc = `${TXT(d.title)} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + dnum(d.pages) + ' صفحة' : ''}. ${sec.hint} — إعداد مستر عامر عبدالناصر.`;
+  const desc = `${TXT(d.title)} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + dnum(d.pages) + ' صفحة' : ''}. ${sec.hint} — ${d.author ? 'إعداد ' + d.author + ' · مرجع خارجي.' : 'إعداد مستر عامر عبدالناصر.'}`;
   const ldDoc = {
     '@type': isLocal ? 'DigitalDocument' : 'WebPage',
     name: TXT(d.title),
@@ -515,7 +515,7 @@ docs.forEach(d => {
     lead: `رياضيات ${g.name} · الترم الأول · ${sec.title}`,
     body: `<div class="card"><p style="margin:0">${facts.map(f => f.indexOf('<span') !== -1 ? f : esc(f)).join(' · ')}</p></div>
 <h2>إيه اللي في الملف</h2>
-<p>${esc(sec.lead)} الملف ده ${esc(TXT(d.title))} لمادة الرياضيات للصف ${esc(g.name)} الترم الأول، من إعداد مستر عامر عبدالناصر.</p>
+<p>${esc(sec.lead)} الملف ده ${esc(TXT(d.title))} لمادة الرياضيات للصف ${esc(g.name)} الترم الأول، ${d.author ? 'من إعداد ' + esc(d.author) + ' — مرجع خارجي، مش ضمن سلسلة العامر.' : 'من إعداد مستر عامر عبدالناصر.'}</p>
 ${sibBlock}`,
     cta: `<a class="btn" href="/el-amer/#/v/${esc(d.id)}">افتح الملف في التطبيق</a>
 <a class="btn ghost" href="${esc(direct)}" rel="noopener">${isLocal ? (HI ? 'حمّل الملف' : 'حمّل PDF') : 'افتح من موقع الوزارة'}</a>`,
