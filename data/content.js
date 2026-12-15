@@ -1598,22 +1598,6 @@ window.ELAMER_CONTENT = {
       "week": null
     },
     {
-      "id": "s3-models-estershadeya-pure-math-2026-elawany",
-      "grade": "s3",
-      "section": "models",
-      "group": null,
-      "groupLabel": null,
-      "title": "حلول النماذج الاسترشادية ٢٠٢٦ — الرياضيات البحتة — أ. أحمد العواني",
-      "author": "أ. أحمد العواني",
-      "file": "content/s3/models/estershadeya-pure-math-2026-solutions-ahmed-elawany.pdf",
-      "size": 15056213,
-      "pages": 137,
-      "added": "2026-12-15",
-      "stream": "pure",
-      "week": null,
-      "notice": "مرجع خارجي من إعداد أ. أحمد العواني، وليس من سلسلة العامر."
-    },
-    {
       "id": "p4-summaries-1",
       "grade": "p4",
       "section": "summaries",
