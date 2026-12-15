@@ -104,7 +104,7 @@ function tokenize(s) {
 function wrapSeg(seg) {
   return seg
     .replace(/[\u0621-\u064a]+/g, '<bdi dir="rtl">$&</bdi>')
-    .replace(/([−-]?)([0-9٠-٩]+(?:[.٬,][0-9٠-٩]+)*)/g, function (m0, sign, num) {
+    .replace(/([−-]?)([0-9٠-٩]+(?:[.٬٫,][0-9٠-٩]+)*)/g, function (m0, sign, num) {
       return '<bdi dir="ltr" class="math-digits">' + (sign || '') + num + '</bdi>';
     });
 }
