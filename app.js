@@ -647,6 +647,39 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     bindChrome();
   }
 
+  function resultCardCanvas(o) {
+    var W = 1080, H = 1350, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.direction = 'rtl';
+    g.fillStyle = '#F7F3E9'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#0E1E3A'; g.fillRect(0, 0, W, 190);
+    g.fillStyle = '#C9A227'; g.fillRect(0, 190, W, 10);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#FFFFFF'; g.font = '700 58px Cairo, Tahoma, sans-serif';
+    g.fillText('سلسلة العامر', W / 2, 88);
+    g.fillStyle = '#C8D2E6'; g.font = '600 34px Cairo, Tahoma, sans-serif';
+    g.fillText('رياضيات · ' + o.grade, W / 2, 145);
+    g.fillStyle = '#68718A'; g.font = '600 40px Cairo, Tahoma, sans-serif';
+    g.fillText('نتيجة امتحان', W / 2, 300);
+    g.fillStyle = '#111C33'; g.font = '800 52px Cairo, Tahoma, sans-serif';
+    g.fillText(o.lesson, W / 2, 380);
+    g.fillStyle = '#C9A227'; g.beginPath(); g.arc(W / 2, 620, 190, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#FFFFFF'; g.font = '800 140px Cairo, Tahoma, sans-serif';
+    g.fillText(o.score, W / 2, 600);
+    g.font = '700 46px Cairo, Tahoma, sans-serif';
+    g.fillText('من ' + o.total, W / 2, 700);
+    g.fillStyle = '#0E1E3A'; g.font = '800 60px Cairo, Tahoma, sans-serif';
+    g.fillText(o.pct + '%', W / 2, 880);
+    g.fillStyle = '#26324A'; g.font = '600 40px Cairo, Tahoma, sans-serif';
+    g.fillText(o.msg, W / 2, 960);
+    g.fillStyle = '#68718A'; g.font = '600 34px Cairo, Tahoma, sans-serif';
+    g.fillText('امتحان على الدرس · ' + o.total + ' أسئلة · تصحيح فوري', W / 2, 1060);
+    g.fillStyle = '#0E1E3A'; g.font = '700 34px Cairo, Tahoma, sans-serif';
+    g.fillText('amermath.github.io/el-amer', W / 2, 1240);
+    return c;
+  }
+
   function renderResult() {
     digitHindi = hindiDigitsFor(X.exam);
     var ex = X.exam, n = ex.questions.length, score = 0;
@@ -660,10 +693,20 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       : pct >= 50 ? 'محتاج مراجعة للدروس اللي غلطت فيها'
       : 'ابدأ من قواعد الدرس وبعدين جرّب تاني';
     var html = subbar(ex.title, 'النتيجة', '#/g/' + ex.grade + '/exams');
+    var gName = (gradeById[ex.grade] && gradeById[ex.grade].name) || ex.grade;
+    var lessonName = String(ex.title || '').replace(/^امتحان درس:\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '');
+    var shareUrl = 'https://amermath.github.io/el-amer/#/x/' + ex.id;
     html += '<div class="result">' +
       '<div class="ring"><b>' + ar(score) + '</b><span>من ' + ar(n) + '</span></div>' +
       '<p class="result__pct">' + ar(pct) + '%</p>' +
       '<p class="result__msg">' + esc(msg) + '</p>' +
+      '<div class="resultcard__meta">' + esc(lessonName) + ' · ' + esc(gName) + ' · ' + ar(n) + ' سؤال</div>' +
+      '</div>';
+    html += '<div class="result__acts">' +
+      '<button class="btn btn--gold btn--block" id="xShare" type="button">شارك النتيجة على واتساب</button>' +
+      '<button class="btn btn--block" id="xCard" type="button">نزّل كارت النتيجة صورة</button>' +
+      '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
+      '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
       '</div>';
     html += '<div class="grouphead">مراجعة الإجابات</div><div class="review">';
     ex.questions.forEach(function (q, i) {
@@ -679,13 +722,28 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     });
     html += '</div>';
     html += '<div class="result__acts">' +
-      '<button class="btn btn--gold btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
+      '<button class="btn btn--gold btn--block" id="xShare" type="button">شارك النتيجة على واتساب</button>' +
+      '<button class="btn btn--block" id="xCard" type="button">نزّل كارت النتيجة صورة</button>' +
+      '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
       '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
       '</div>';
     app.innerHTML = html;
     document.title = 'نتيجة ' + ex.title + ' · مستر عامر';
     var again = document.getElementById('xAgain');
     if (again) again.addEventListener('click', function () { renderExamIntro(); window.scrollTo(0, 0); });
+    var shareBtn = document.getElementById('xShare');
+    if (shareBtn) shareBtn.addEventListener('click', function () {
+      var text = 'حليت «' + lessonName + '» على سلسلة العامر وجبت ' + ar(score) + ' من ' + ar(n) + ' (' + ar(pct) + '%). جرّب انت كمان: ' + shareUrl;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    });
+    var cardBtn = document.getElementById('xCard');
+    if (cardBtn) cardBtn.addEventListener('click', function () {
+      var cv = resultCardCanvas({ lesson: lessonName, grade: gName, score: ar(score), total: ar(n), pct: ar(pct), msg: msg });
+      var a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'natiga-' + ex.id + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
     bindChrome();
   }
 

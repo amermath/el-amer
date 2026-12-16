@@ -471,3 +471,8 @@ h1,h2,h3,p{margin:0}
 .rad>.radicand{border-top:1px solid currentColor;padding:0 .16em 0 .1em;margin-inline-start:.06em}
 .mth sup{font-size:.65em;vertical-align:0.42em;line-height:0}
 .mth sub{font-size:.65em;vertical-align:-0.25em;line-height:0}
+
+/* ---------- كارت النتيجة والمشاركة ---------- */
+.resultcard__meta{margin:10px auto 0;font-size:14px;font-weight:700;color:var(--muted);line-height:1.8}
+.result__acts .btn{margin-top:8px}
+.result__acts .btn:first-child{margin-top:0}
