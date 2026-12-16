@@ -4,60 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>عيّنة: تدريب من كتاب الوزارة · مستر عامر</title>
-<link rel="stylesheet" href="../styles.css">
 <style>
-  body{background:#F7F3E9}
-  .wrap{max-width:720px;margin:0 auto;padding:18px 14px 40px}
-  .wz-head{background:#0E1E3A;color:#fff;border-radius:16px;padding:18px;margin-bottom:16px}
-  .wz-head h1{font-size:19px;margin:0 0 6px}
-  .wz-head p{margin:0;font-size:13px;color:#C8D2E6;line-height:1.8}
-  .wz-note{background:#fffdf5;border:1px solid #e0c98a;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#6b6248;line-height:1.8;margin-bottom:16px}
-  .wz-q{background:#fff;border:1px solid #e6ddc6;border-radius:14px;padding:14px;margin-bottom:12px}
-  .wz-q__n{display:inline-block;background:#C9A227;color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:2px 9px;margin-bottom:8px}
-  .wz-q__src{float:left;font-size:11px;color:#8a7f63}
-  .wz-q__body{font-size:15px;line-height:2.1;color:#111c33}
-  .wz-ans{margin-top:10px;border-top:1px dashed #e0d6bd;padding-top:8px;font-size:14px;color:#0b6b3a;line-height:2}
-  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
-  .frac .num{border-bottom:1.4px solid currentColor;padding:0 4px}
-  .frac .den{padding:0 4px}
-  .wz-tag{display:inline-block;background:#eef3ff;color:#1d3f8f;border-radius:8px;font-size:11px;padding:2px 8px;margin-inline-start:6px}
+  :root{--navy:#0E1E3A;--gold:#C9A227;--ink:#111c33;--line:#e6ddc6;--bg:#F7F3E9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal","Noto Naskh Arabic",Tahoma,sans-serif;direction:rtl}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+  .head{background:var(--navy);color:#fff;border-radius:18px;padding:22px 20px}
+  .head h1{margin:0 0 8px;font-size:23px;font-weight:800}
+  .head p{margin:0;font-size:14.5px;line-height:1.9;color:#C8D2E6}
+  .note{background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.9;color:#5f5742;margin:16px 0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(14,30,58,.05)}
+  .card__top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .num{background:var(--gold);color:#fff;font-weight:800;font-size:14px;border-radius:9px;padding:3px 11px}
+  .src{font-size:12px;color:#8a7f63;margin-inline-start:auto}
+  .q{font-size:19px;line-height:2.4;font-weight:600}
+  .q .lbl{font-weight:800;color:var(--navy)}
+  .frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 6px;font-size:19px;line-height:1.25}
+  .frac>.n{display:block;padding:0 8px 2px;border-bottom:2px solid currentColor}
+  .frac>.d{display:block;padding:2px 8px 0}
+  .op{display:inline-block;margin:0 6px;font-size:19px;vertical-align:middle}
+  details{margin-top:14px;border-top:1px dashed #e0d6bd;padding-top:12px}
+  summary{cursor:pointer;list-style:none;display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:14px;border-radius:11px;padding:9px 18px}
+  summary::-webkit-details-marker{display:none}
+  .ans{margin-top:12px;font-size:18px;line-height:2.3;color:#0b6b3a;font-weight:700}
+  .ans small{display:block;color:#4b5568;font-weight:500;font-size:13px;margin-top:6px}
+  .foot{font-size:13.5px;line-height:1.9;color:#6b6248;background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:14px 16px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="wz-head">
+  <div class="head">
     <h1>تدريب من كتاب الوزارة</h1>
     <p>رياضيات — الصف الثاني بكالوريا · الجزء الأول · الفصل الأول: البراهين الجبرية · الدرس ١-٦: ضرب وقسمة المقادير النسبية</p>
   </div>
-  <div class="wz-note">
-    الأسئلة من كتاب الطالب الرسمي (وزارة التربية والتعليم) — صفحة ١٧، تمارين الدرس ١-٦. كل إجابة اتأكدت حسابيًا قبل النشر.
+
+  <div class="note">الأسئلة من كتاب الطالب الرسمي (وزارة التربية والتعليم) — صفحة ١٧، تمارين الدرس ١-٦. اضغط «شوف الحل» بعد ما تحاول.</div>
+
+  <div class="card">
+    <div class="card__top"><span class="num">١ (أ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="q"><span class="lbl">بسّط:</span>
+      <span class="frac"><span class="n">٦أ²ب ج²</span><span class="d">٨أ ب² ج²</span></span>
+    </div>
+    <details>
+      <summary>شوف الحل</summary>
+      <div class="ans">= <span class="frac"><span class="n">٣أ</span><span class="d">٤ب</span></span>
+        <small>نقسم الأعداد (٦÷٨ = ٣÷٤)، ونختصر أ و ج²، فيفضل ب في المقام.</small></div>
+    </details>
   </div>
 
-  <div class="wz-q">
-    <span class="wz-q__n">١ (أ)</span><span class="wz-q__src">كتاب الوزارة · ص١٧</span>
-    <div class="wz-q__body">بسّط: <span class="frac"><span class="num">٦أ²ب ج²</span><span class="den">٨أ ب² ج²</span></span></div>
-    <div class="wz-ans">الحل: <span class="frac"><span class="num">٣أ</span><span class="den">٤ب</span></span></div>
+  <div class="card">
+    <div class="card__top"><span class="num">١ (ج)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="q"><span class="lbl">بسّط:</span>
+      <span class="frac"><span class="n">س² + ٣س</span><span class="d">س² − ٩</span></span>
+    </div>
+    <details>
+      <summary>شوف الحل</summary>
+      <div class="ans">= <span class="frac"><span class="n">س</span><span class="d">س − ٣</span></span>
+        <small>البسط: س(س + ٣)، والمقام: (س − ٣)(س + ٣)، فنختصر (س + ٣). الشرط: س ≠ ٣ و س ≠ −٣.</small></div>
+    </details>
   </div>
 
-  <div class="wz-q">
-    <span class="wz-q__n">١ (ج)</span><span class="wz-q__src">كتاب الوزارة · ص١٧</span>
-    <div class="wz-q__body">بسّط: <span class="frac"><span class="num">س² + ٣س</span><span class="den">س² − ٩</span></span></div>
-    <div class="wz-ans">الحل: <span class="frac"><span class="num">س</span><span class="den">س − ٣</span></span> &nbsp;(بعد التحليل والاختصار، س ≠ ٣، س ≠ −٣)</div>
+  <div class="card">
+    <div class="card__top"><span class="num">١ (هـ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="q"><span class="lbl">بسّط:</span>
+      <span class="frac"><span class="n">٢س² − ٤س ص + ٢ص²</span><span class="d">س³ + ٣س²ص − ٤س ص²</span></span>
+    </div>
+    <details>
+      <summary>شوف الحل</summary>
+      <div class="ans">= <span class="frac"><span class="n">٢(س − ص)</span><span class="d">س(س + ٤ص)</span></span>
+        <small>البسط: ٢(س − ص)²، والمقام: س(س − ص)(س + ٤ص)، فنختصر (س − ص).</small></div>
+    </details>
   </div>
 
-  <div class="wz-q">
-    <span class="wz-q__n">١ (هـ)</span><span class="wz-q__src">كتاب الوزارة · ص١٧</span>
-    <div class="wz-q__body">بسّط: <span class="frac"><span class="num">٢س² − ٤س ص + ٢ص²</span><span class="den">س³ + ٣س²ص − ٤س ص²</span></span></div>
-    <div class="wz-ans">الحل: <span class="frac"><span class="num">٢(س − ص)</span><span class="den">س(س + ٤ص)</span></span></div>
+  <div class="card">
+    <div class="card__top"><span class="num">٢ (أ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="q"><span class="lbl">احسب:</span>
+      <span class="frac"><span class="n">٣ج²</span><span class="d">أ²ب</span></span>
+      <span class="op">×</span>
+      <span class="frac"><span class="n">٩ج²</span><span class="d">٤أ ب²</span></span>
+    </div>
+    <details>
+      <summary>شوف الحل</summary>
+      <div class="ans">= <span class="frac"><span class="n">٢٧ج⁴</span><span class="d">٤أ³ب³</span></span>
+        <small>نضرب البسط في البسط (٣×٩ = ٢٧) والمقام في المقام (٤أ³ب³)، ونجمع أسس ج.</small></div>
+    </details>
   </div>
 
-  <div class="wz-q">
-    <span class="wz-q__n">٢ (أ)</span><span class="wz-q__src">كتاب الوزارة · ص١٧</span>
-    <div class="wz-q__body">احسب: <span class="frac"><span class="num">٣ج²</span><span class="den">أ²ب</span></span> × <span class="frac"><span class="num">٩ج²</span><span class="den">٤أ ب²</span></span></div>
-    <div class="wz-ans">الحل: <span class="frac"><span class="num">٢٧ج⁴</span><span class="den">٤أ³ب³</span></span></div>
-  </div>
-
-  <p class="wz-note">دي عيّنة على درس واحد بس. لو المستر وافق، هنعمل نفس الحاجة لكل درس: أسئلة كتاب الوزارة للدرس ده، بإجابات متأكدين منها، وجنبها رقم الصفحة.</p>
+  <div class="foot">دي عيّنة على درس واحد. لو المستر وافق، هنعمل نفس الحاجة لكل درس: أسئلة كتاب الوزارة للدرس، بإجابات محسوبة ومتأكد منها عدديًا، ورقم الصفحة جنب كل سؤال.</div>
 </div>
 </body>
 </html>
