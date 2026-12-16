@@ -1484,9 +1484,119 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   /* ---------------- router ---------------- */
-  /* ---------------- وضع المدرس: فصل افتراضي بدون أي سيرفر ---------------- */
+  /* ---------------- وضع المدرس: فصل افتراضي بكود قصير، بدون أي سيرفر ---------------- */
+  var CODE_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   function hi(n) {
     return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+  function b36(n) {
+    n = Math.max(0, Math.floor(n || 0));
+    if (n === 0) return '0';
+    var s = '';
+    while (n > 0) { s = CODE_CHARS[n % 36] + s; n = Math.floor(n / 36); }
+    return s;
+  }
+  function pad36(s, len) { s = String(s); while (s.length < len) s = '0' + s; return s; }
+  function unb36(s) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var d = CODE_CHARS.indexOf(String(s[i]).toUpperCase());
+      if (d < 0) return -1;
+      n = n * 36 + d;
+    }
+    return n;
+  }
+  function codeCheck(body) {
+    var sum = 0;
+    for (var i = 0; i < body.length; i++) sum = (sum * 31 + body.charCodeAt(i)) % 36;
+    return CODE_CHARS[sum];
+  }
+  function cleanCode(c) {
+    return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  }
+  function gradeList() {
+    return D.grades.filter(function (g) { return unitsFor(g.id).length > 0; });
+  }
+  function unitsFor(gid) {
+    var list = ((EXAMS && EXAMS.list) || []).filter(function (x) { return x.grade === gid; });
+    var units = [], map = {};
+    list.forEach(function (x) {
+      var k = x.group || x.groupLabel || 'دروس';
+      if (!map[k]) { map[k] = { key: k, label: x.groupLabel || 'دروس', exams: [] }; units.push(map[k]); }
+      map[k].exams.push(x);
+    });
+    return units;
+  }
+  function gradeIdxOf(gid) {
+    var list = gradeList();
+    for (var i = 0; i < list.length; i++) if (list[i].id === gid) return i + 1;
+    return -1;
+  }
+  function encodeClass(gid, units, lessonPicks) {
+    var gi = gradeIdxOf(gid);
+    if (gi < 1 || units.length > 31) return null;
+    var mask = 0;
+    units.forEach(function (u) { mask |= (1 << u); });
+    var body = 'AM' + b36(gi) + pad36(b36(mask), 2);
+    var anyLessons = false;
+    units.forEach(function (u) {
+      var sel = lessonPicks[u];
+      if (sel && sel.length && sel.length < unitsFor(gid)[u].exams.length) anyLessons = true;
+    });
+    if (anyLessons) {
+      body += 'L';
+      units.forEach(function (u) {
+        var all = unitsFor(gid)[u].exams.length;
+        var sel = lessonPicks[u] || [];
+        var m = 0;
+        if (!sel.length || sel.length === all) { for (var i = 0; i < all; i++) m |= (1 << i); }
+        else sel.forEach(function (i) { m |= (1 << i); });
+        body += pad36(b36(m), 4);
+      });
+    } else {
+      body += 'U';
+    }
+    return body + codeCheck(body);
+  }
+  function decodeClass(raw) {
+    var code = cleanCode(raw);
+    var m = code.match(/^AM([0-9A-Z])([0-9A-Z]{2})([UL])([0-9A-Z]*)([0-9A-Z])$/);
+    if (!m) return null;
+    var body = code.slice(0, -1);
+    if (codeCheck(body) !== code.slice(-1)) return null;
+    var list = gradeList();
+    var gi = unb36(m[1]);
+    var g = list[gi - 1];
+    if (!g) return null;
+    var mask = unb36(m[2]);
+    var units = unitsFor(g.id);
+    var picked = [], i;
+    for (i = 0; i < units.length; i++) if (mask & (1 << i)) picked.push(i);
+    if (!picked.length) return null;
+    var rest = m[4] || '';
+    var out = [];
+    picked.forEach(function (ui, n) {
+      var u = units[ui], exams = u.exams.slice();
+      if (m[3] === 'L' && rest.length >= (n + 1) * 4) {
+        var um = unb36(rest.slice(n * 4, n * 4 + 4));
+        var sel = exams.filter(function (x, xi) { return um & (1 << xi); });
+        if (sel.length) exams = sel;
+      }
+      out.push({ label: u.label, exams: exams });
+    });
+    return { code: code, grade: g, units: out };
+  }
+  function classLabel(code) {
+    var saved = savedClasses().filter(function (c) { return c.code === code; })[0];
+    if (saved && saved.name) return saved.name;
+    var d = decodeClass(code);
+    if (!d) return 'فصل';
+    return d.grade.name + ' · ' + d.units.map(function (u) { return u.label.split(':').pop().trim(); }).join(' + ');
+  }
+  function classKey(code) {
+    var h = 5381, s = String(code || '');
+    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return ('0000000' + h.toString(16)).slice(-8);
   }
   function b64u(o) {
     var s = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -1496,16 +1606,6 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
     while (s.length % 4) s += '=';
     return JSON.parse(decodeURIComponent(escape(atob(s))));
-  }
-  function classKey(code) {
-    var h = 5381, s = String(code || '');
-    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-    return ('0000000' + h.toString(16)).slice(-8);
-  }
-  function parseClassCode(code) {
-    var m = String(code || '').match(/AMC-([A-Za-z0-9_-]+)/);
-    if (!m) return null;
-    try { var p = unb64u(m[1]); return (p && p.t === 'c' && p.g) ? p : null; } catch (e) { return null; }
   }
   function resultCode(p) { return 'AMR-' + b64u(p); }
   function parseResultCode(text) {
@@ -1518,29 +1618,20 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     return out;
   }
+  function examById(id) {
+    var E = (EXAMS && EXAMS.list) || [];
+    for (var i = 0; i < E.length; i++) if (E[i].id === id) return E[i];
+    return null;
+  }
   function cleanExamTitle(t) {
     return String(t || '')
       .replace(/^امتحان (درس|مفهوم|مذكرة الأسئلة|تجريبي):\s*/, '')
       .replace(/\s*·\s*[^·]+$/, '')
       .trim();
   }
-  function lessonsOfGrade(gid) {
-    var E = (EXAMS && EXAMS.list) || [];
-    return E.filter(function (x) { return x.grade === gid; }).map(function (x) {
-      return { id: x.id, grade: x.grade, title: cleanExamTitle(x.title), unit: x.groupLabel || 'دروس', count: x.count };
-    });
-  }
-  function examById(id) {
-    var E = (EXAMS && EXAMS.list) || [];
-    for (var i = 0; i < E.length; i++) if (E[i].id === id) return E[i];
-    return null;
-  }
   function lessonTitleOf(examId) {
     var x = examById(examId);
-    if (x) return cleanExamTitle(x.title);
-    var L = window.ELAMER_LESSONS || [];
-    for (var i = 0; i < L.length; i++) if (L[i].id === examId) return L[i].title;
-    return examId;
+    return x ? cleanExamTitle(x.title) : examId;
   }
   function todayKey() {
     var d = new Date();
@@ -1555,15 +1646,18 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function classRows(code) { return store.get('elamer.rows.' + classKey(code), []) || []; }
   function saveClassRows(code, rows) { store.set('elamer.rows.' + classKey(code), rows); }
 
+  var TNEW = { gid: null, units: {} };
+
   function renderTeacherNew() {
     if (!EXAMS.ready) { EXAMS.loadIndex(); app.innerHTML = subbar('وضع المدرس', 'بيحمّل الدروس…', '#/'); setTimeout(function () { route(); }, 800); return; }
-    var grades = D.grades.filter(function (g) { return lessonsOfGrade(g.id).length > 0; });
+    var grades = gradeList();
     var gid = store.get('elamer.tgrade', grades.length ? grades[0].id : 's2');
     if (!grades.some(function (g) { return g.id === gid; })) gid = grades[0].id;
-    var html = subbar('وضع المدرس', 'اعمل فصل وابعت اللينك لطلابك', '#/');
+    TNEW.gid = gid; TNEW.units = {};
+    var html = subbar('وضع المدرس', 'اعمل فصل بكود قصير', '#/');
     html += '<div class="tch">' +
-      '<p class="tch__lead">اختار الصف والدروس، وهيطلعلك كود فصل ولينك جاهز. الطالب يفتح اللينك ويحل، وفي الآخر يطلعله كود نتيجة يبعتهولك على واتساب، وانت تلزق الأكواد في لوحة الفصل وتشوف مين حل وجاب كام.</p>' +
-      '<label class="tch__lbl">اسم الفصل</label>' +
+      '<p class="tch__lead">اختار الصف والفصول (أو دروس معيّنة)، وهيطلعلك كود قصير تقوله للطلبة أو تكتبه على السبورة. الطالب يفتح التطبيق ويكتب الكود، يحل، وفي الآخر ياخد كود نتيجة يبعتهولك على واتساب، وانت تلزقه في لوحة الفصل وتشوف مين حل وجاب كام.</p>' +
+      '<label class="tch__lbl">اسم الفصل (عندك انت بس)</label>' +
       '<input class="tch__inp" id="tName" type="text" value="' + esc(store.get('elamer.tname', 'فصل رياضيات')) + '" placeholder="مثال: ٢ بكالوريا — مجموعة الأحد">' +
       '<label class="tch__lbl">الصف</label>' +
       '<select class="tch__inp" id="tGrade">' +
@@ -1571,100 +1665,103 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         return '<option value="' + esc(g.id) + '"' + (g.id === gid ? ' selected' : '') + '>' + esc(g.name) + '</option>';
       }).join('') +
       '</select>' +
-      '<div id="tLessons" class="tch__lessons"></div>' +
-      '<div class="tch__acts">' +
-      '<button class="btn btn--gold btn--block" id="tMake" type="button">اعمل الفصل وطلّع الكود</button>' +
-      '</div>' +
+      '<div id="tUnits" class="tch__lessons"></div>' +
+      '<div class="tch__acts"><button class="btn btn--gold btn--block" id="tMake" type="button">اعمل الفصل وطلّع الكود</button></div>' +
+      '<p class="tch__hint">طالب عندك؟ <a href="#/j">افتح صفحة «عندي كود فصل»</a>.</p>' +
       '<div id="tOut"></div>' +
       '<div id="tMine"></div>' +
       '</div>';
     app.innerHTML = html;
     document.title = 'وضع المدرس · مستر عامر';
-    paintLessonPicker(gid);
+    paintUnits(gid);
     document.getElementById('tGrade').addEventListener('change', function () {
       store.set('elamer.tgrade', this.value);
-      paintLessonPicker(this.value);
+      TNEW.gid = this.value; TNEW.units = {};
+      paintUnits(this.value);
     });
     document.getElementById('tMake').addEventListener('click', makeClass);
     paintMyClasses();
     bindChrome();
   }
 
-  function paintLessonPicker(gid) {
-    var box = document.getElementById('tLessons');
+  function paintUnits(gid) {
+    var box = document.getElementById('tUnits');
     if (!box) return;
-    var lessons = lessonsOfGrade(gid), units = [], byUnit = {};
-    lessons.forEach(function (l) {
-      var u = l.unit || 'دروس';
-      if (!byUnit[u]) { byUnit[u] = []; units.push(u); }
-      byUnit[u].push(l);
-    });
-    if (!lessons.length) { box.innerHTML = '<p class="tch__hint">الصف ده لسه مفيش فيه دروس.</p>'; return; }
-    var html = '<label class="tch__lbl">دروس الفصل <span class="tch__count" id="tCount"></span></label>';
+    var units = unitsFor(gid);
+    if (!units.length) { box.innerHTML = '<p class="tch__hint">الصف ده لسه مفيش فيه امتحانات.</p>'; return; }
+    var html = '<label class="tch__lbl">فصول/وحدات الفصل <span class="tch__count" id="tCount"></span></label>';
     units.forEach(function (u, ui) {
-      html += '<div class="tch__unit"><button class="tch__uhead" type="button" data-unit="' + ui + '">' + esc(u) + '</button><div class="tch__ulist">' +
-        byUnit[u].map(function (l) {
-          var has = !!examById(l.id);
-          return '<label class="tch__row' + (has ? '' : ' tch__row--off') + '">' +
-            '<input type="checkbox" class="tch__cb" value="' + esc(l.id) + '"' + (has ? '' : ' disabled') + '>' +
-            '<span>' + esc(l.title) + '</span>' +
-            (has ? '' : '<small>مفيش امتحان</small>') + '</label>';
-        }).join('') + '</div></div>';
+      html += '<div class="tch__unit">' +
+        '<label class="tch__urow"><input type="checkbox" class="tch__ub" value="' + ui + '" data-unit="' + ui + '">' +
+        '<span>' + esc(u.label) + '</span><small>' + hi(u.exams.length) + ' امتحان</small></label>' +
+        '<details class="tch__adv"><summary>تخصيص دروس الوحدة</summary><div class="tch__ulist">' +
+        u.exams.map(function (x, xi) {
+          return '<label class="tch__row"><input type="checkbox" class="tch__lb" data-unit="' + ui + '" data-exam="' + xi + '" checked>' +
+            '<span>' + esc(cleanExamTitle(x.title)) + '</span></label>';
+        }).join('') + '</div></details>' +
+        '</div>';
     });
     box.innerHTML = html;
-    var boxes = box.querySelectorAll('.tch__cb');
-    for (var i = 0; i < boxes.length; i++) boxes[i].addEventListener('change', paintCount);
-    var heads = box.querySelectorAll('.tch__uhead');
-    for (var j = 0; j < heads.length; j++) {
-      heads[j].addEventListener('click', function () {
-        var list = this.parentNode.querySelectorAll('.tch__cb');
-        var all = true;
-        for (var k = 0; k < list.length; k++) if (!list[k].checked && !list[k].disabled) all = false;
-        for (var k2 = 0; k2 < list.length; k2++) if (!list[k2].disabled) list[k2].checked = !all;
-        paintCount();
-      });
-    }
-    paintCount();
+    var ubs = box.querySelectorAll('.tch__ub');
+    for (var i = 0; i < ubs.length; i++) ubs[i].addEventListener('change', function () {
+      TNEW.units[this.getAttribute('data-unit')] = null;
+      paintUnitCount();
+    });
+    var lbs = box.querySelectorAll('.tch__lb');
+    for (var j = 0; j < lbs.length; j++) lbs[j].addEventListener('change', function () {
+      var u = this.getAttribute('data-unit');
+      var list = box.querySelectorAll('.tch__lb[data-unit="' + u + '"]');
+      var picks = [];
+      for (var k = 0; k < list.length; k++) if (list[k].checked) picks.push(+list[k].getAttribute('data-exam'));
+      TNEW.units[u] = picks;
+      paintUnitCount();
+    });
+    paintUnitCount();
   }
 
-  function paintCount() {
+  function paintUnitCount() {
     var el = document.getElementById('tCount');
     if (!el) return;
-    var n = document.querySelectorAll('.tch__cb:checked').length;
-    el.textContent = n ? '· ' + hi(n) + ' درس مختار' : '';
+    var n = document.querySelectorAll('.tch__ub:checked').length;
+    el.textContent = n ? '· ' + hi(n) + (n === 1 ? ' وحدة مختارة' : ' وحدات مختارة') : '';
   }
 
   function makeClass() {
     var name = (document.getElementById('tName').value || '').trim() || 'فصل رياضيات';
     var gid = document.getElementById('tGrade').value;
-    var ids = [];
-    var boxes = document.querySelectorAll('.tch__cb:checked');
-    for (var i = 0; i < boxes.length; i++) ids.push(boxes[i].value);
+    var picked = [];
+    var ubs = document.querySelectorAll('.tch__ub:checked');
+    for (var i = 0; i < ubs.length; i++) picked.push(+ubs[i].getAttribute('data-unit'));
     var out = document.getElementById('tOut');
-    if (!ids.length) { out.innerHTML = '<p class="tch__warn">اختار درس واحد على الأقل.</p>'; return; }
+    if (!picked.length) { out.innerHTML = '<p class="tch__warn">اختار فصل/وحدة واحدة على الأقل.</p>'; return; }
+    var picks = {};
+    picked.forEach(function (u) {
+      var sel = TNEW.units[u];
+      if (sel && sel.length) picks[u] = sel;
+    });
+    var code = encodeClass(gid, picked, picks);
+    if (!code) { out.innerHTML = '<p class="tch__warn">مش قادر يعمل كود للاختيار ده. قلّل عدد الوحدات.</p>'; return; }
     store.set('elamer.tname', name);
-    var payload = { v: 1, t: 'c', g: gid, n: name, l: ids, d: todayKey() };
-    var code = 'AMC-' + b64u(payload);
     saveClass(code, name);
     var link = location.origin + location.pathname + '#/c/' + code;
     out.innerHTML = '<div class="tch__out">' +
-      '<div class="tch__ok">الفصل جاهز · ' + esc(name) + ' · ' + hi(ids.length) + (ids.length === 1 ? ' درس' : ' دروس') + '</div>' +
-      '<label class="tch__lbl">كود الفصل</label>' +
-      '<textarea class="tch__code" id="tCode" readonly rows="3">' + esc(code) + '</textarea>' +
-      '<label class="tch__lbl">لينك الطلاب</label>' +
-      '<textarea class="tch__code" id="tLink" readonly rows="3">' + esc(link) + '</textarea>' +
+      '<div class="tch__ok">الفصل جاهز · ' + esc(name) + '</div>' +
+      '<label class="tch__lbl">كود الفصل (قوله للطلبة)</label>' +
+      '<div class="tch__bigcode" id="tCode">' + esc(code) + '</div>' +
+      '<label class="tch__lbl">لينك الطلاب (اختياري)</label>' +
+      '<textarea class="tch__code" id="tLink" readonly rows="2">' + esc(link) + '</textarea>' +
       '<div class="tch__acts">' +
-      '<button class="btn btn--block" id="tCopy" type="button">انسخ لينك الطلاب</button>' +
+      '<button class="btn btn--block" id="tCopy" type="button">انسخ اللينك</button>' +
       '<a class="btn btn--gold btn--block" href="#/c/' + esc(code) + '">افتح صفحة الطالب</a>' +
       '<a class="btn btn--block" href="#/m/' + esc(code) + '">افتح لوحة الفصل</a>' +
       '</div>' +
-      '<p class="tch__hint">اللينك فيه كل حاجة (الصف والدروس)، فمحتاجش سيرفر ولا حساب.</p>' +
+      '<p class="tch__hint">الطالب بيفتح التطبيق ويدوس «وضع المدرس» ← «عندي كود فصل» ويكتب الكود. الكود فيه الصف والوحدات اللي اختارتها.</p>' +
       '</div>';
     var copy = document.getElementById('tCopy');
     if (copy) copy.addEventListener('click', function () {
       var t = document.getElementById('tLink');
       t.select();
-      try { document.execCommand('copy'); toast('اتنسخ اللينك'); } catch (e) { toast('انسخه بإيدك من الخانة'); }
+      try { document.execCommand('copy'); toast('اتنسخ اللينك'); } catch (e) { toast('انسخه بإيدك'); }
     });
     paintMyClasses();
     out.scrollIntoView({ block: 'center' });
@@ -1678,33 +1775,51 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     box.innerHTML = '<div class="grouphead">فصولك على الجهاز ده</div><div class="tch__mine">' +
       list.map(function (c) {
         var rows = classRows(c.code);
-        return '<div class="tch__mineRow"><a href="#/m/' + esc(c.code) + '">' + esc(c.name) + '</a>' +
-          '<small>' + hi(rows.length) + ' نتيجة</small></div>';
+        return '<div class="tch__mineRow"><a href="#/m/' + esc(c.code) + '">' + esc(c.name || c.code) + '</a>' +
+          '<small>' + esc(c.code) + ' · ' + hi(rows.length) + ' نتيجة</small></div>';
       }).join('') + '</div>';
+  }
+
+  function renderClassJoin() {
+    var html = subbar('عندي كود فصل', 'اكتب الكود اللي خده من المدرس', '#/');
+    html += '<div class="tch">' +
+      '<input class="tch__inp tch__inp--code" id="jCode" type="text" inputmode="latin" autocapitalize="characters" placeholder="مثال: AM8U1K7" dir="ltr">' +
+      '<div class="tch__acts"><button class="btn btn--gold btn--block" id="jGo" type="button">افتح الفصل</button></div>' +
+      '<div id="jMsg"></div>' +
+      '</div>';
+    app.innerHTML = html;
+    document.title = 'عندي كود فصل · مستر عامر';
+    document.getElementById('jGo').addEventListener('click', function () {
+      var c = cleanCode(document.getElementById('jCode').value);
+      if (!decodeClass(c)) { document.getElementById('jMsg').innerHTML = '<p class="tch__warn">الكود مش مظبوط. راجعه مع المدرس.</p>'; return; }
+      location.hash = '#/c/' + c;
+    });
+    bindChrome();
   }
 
   function renderClassView(code) {
     if (!EXAMS.ready) { EXAMS.loadIndex(); app.innerHTML = subbar('فصل', 'بيحمّل الدروس…', '#/'); setTimeout(function () { route(); }, 800); return; }
-    var p = parseClassCode(code);
-    if (!p) {
-      app.innerHTML = subbar('فصل', 'كود غير مقروء', '#/') + '<div class="tch"><p class="tch__warn">الكود ده مش مظبوط. اطلب اللينك من المدرس تاني.</p></div>';
+    var d = decodeClass(code);
+    if (!d) {
+      app.innerHTML = subbar('فصل', 'كود غير مقروء', '#/t') + '<div class="tch"><p class="tch__warn">الكود ده مش مظبوط. اطلبه من المدرس تاني.</p></div>';
       return;
     }
-    var full = 'AMC-' + String(code).replace(/^AMC-/, '');
-    store.set('elamer.classctx', { code: full, name: p.n, g: p.g });
-    var g = gradeById[p.g] || {};
-    var html = subbar(p.n, (g.name || p.g) + ' · ' + hi(p.l.length) + ' درس', '#/');
+    store.set('elamer.classctx', { code: d.code, name: classLabel(d.code), g: d.grade.id });
+    var lessons = [];
+    d.units.forEach(function (u) { u.exams.forEach(function (x) { lessons.push(x); }); });
+    var html = subbar(classLabel(d.code), d.grade.name + ' · ' + hi(lessons.length) + ' امتحان', '#/');
     html += '<div class="tch">' +
       '<p class="tch__lead">اختار درس وحل امتحانه. في الآخر هتلاقي زرار يطلّعلك كود نتيجة تبعته للمدرس على واتساب.</p>' +
-      '<div class="tch__mine">' +
-      p.l.map(function (id) {
-        var x = examById(id);
-        return '<div class="tch__mineRow"><span>' + esc(lessonTitleOf(id)) + '</span>' +
-          (x ? '<a class="btn btn--gold" href="#/x/' + esc(id) + '">ابدأ الامتحان</a>' : '<small>مفيش امتحان</small>') + '</div>';
-      }).join('') + '</div>' +
+      d.units.map(function (u) {
+        return '<div class="grouphead">' + esc(u.label) + '</div><div class="tch__mine">' +
+          u.exams.map(function (x) {
+            return '<div class="tch__mineRow"><span>' + esc(cleanExamTitle(x.title)) + '</span>' +
+              '<a class="btn btn--gold" href="#/x/' + esc(x.id) + '">ابدأ الامتحان</a></div>';
+          }).join('') + '</div>';
+      }).join('') +
       '</div>';
     app.innerHTML = html;
-    document.title = p.n + ' · مستر عامر';
+    document.title = classLabel(d.code) + ' · مستر عامر';
     bindChrome();
   }
 
@@ -1713,7 +1828,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!ctx || !ctx.code) return '';
     var saved = store.get('elamer.sname', '');
     return '<div class="classsend" id="classSend">' +
-      '<div class="classsend__head">فصل: ' + esc(ctx.name || '') + '</div>' +
+      '<div class="classsend__head">فصل: ' + esc(ctx.name || ctx.code) + '</div>' +
       '<label class="tch__lbl">اسمك (عشان المدرس يعرفك)</label>' +
       '<input class="tch__inp" id="cName" type="text" value="' + esc(saved) + '" placeholder="اكتب اسمك">' +
       '<button class="btn btn--gold btn--block" id="cGen" type="button">طلّع كود النتيجة للمدرس</button>' +
@@ -1751,34 +1866,30 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   function renderTeacherDash(code) {
     if (!EXAMS.ready) { EXAMS.loadIndex(); app.innerHTML = subbar('لوحة الفصل', 'بيحمّل الدروس…', '#/t'); setTimeout(function () { route(); }, 800); return; }
-    var p = parseClassCode(code);
-    if (!p) {
+    var d = decodeClass(code);
+    if (!d) {
       app.innerHTML = subbar('لوحة الفصل', 'كود غير مقروء', '#/t') + '<div class="tch"><p class="tch__warn">الكود ده مش مظبوط.</p></div>';
       return;
     }
-    var full = 'AMC-' + String(code).replace(/^AMC-/, '');
-    saveClass(full, p.n);
+    var full = d.code;
     var key = classKey(full);
-    var html = subbar(p.n, 'لوحة الفصل · ' + hi(p.l.length) + ' درس', '#/t');
+    var html = subbar(classLabel(full), 'لوحة الفصل · ' + esc(full), '#/t');
     html += '<div class="tch">' +
       '<p class="tch__lead">الزق هنا الرسائل أو الأكواد اللي وصلتك من الطلاب (كود AMR-…)، وهيطلعلك جدول بكل واحد حل إيه وجاب كام.</p>' +
       '<textarea class="tch__inp tch__paste" id="dPaste" rows="4" placeholder="الزق رسالة الطالب هنا…"></textarea>' +
-      '<div class="tch__acts">' +
-      '<button class="btn btn--gold btn--block" id="dRead" type="button">اقرأ النتائج</button>' +
-      '</div>' +
+      '<div class="tch__acts"><button class="btn btn--gold btn--block" id="dRead" type="button">اقرأ النتائج</button></div>' +
       '<div id="dMsg"></div>' +
       '<div id="dTable"></div>' +
       '</div>';
     app.innerHTML = html;
-    document.title = 'لوحة ' + p.n + ' · مستر عامر';
+    document.title = 'لوحة ' + classLabel(full) + ' · مستر عامر';
     document.getElementById('dRead').addEventListener('click', function () {
       var txt = document.getElementById('dPaste').value || '';
       var got = parseResultCode(txt), added = 0, other = 0;
       var cur = classRows(full);
       got.forEach(function (r) {
         if (r.k !== key) { other++; return; }
-        var dup = cur.some(function (c) { return c.raw === r.raw; });
-        if (dup) return;
+        if (cur.some(function (c) { return c.raw === r.raw; })) return;
         cur.push({ raw: r.raw, n: r.n, x: r.x, s: r.s, q: r.q, d: r.d, at: Date.now() });
         added++;
       });
@@ -1830,7 +1941,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'natayeg-' + classKey(full) + '.csv';
+    a.download = 'natayeg-' + full + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
     toast('اتنزّل ملف CSV');
   }
@@ -1843,6 +1954,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
     if (h === '/t') { renderTeacherNew(); window.scrollTo(0, 0); return; }
+    if (h === '/j') { renderClassJoin(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/c\/([\w-]+)$/))) { renderClassView(m[1]); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/m\/([\w-]+)$/))) { renderTeacherDash(m[1]); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/x\/([\w-]+)$/))) { startExam(m[1]); return; }

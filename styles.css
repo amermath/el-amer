@@ -510,3 +510,10 @@ h1,h2,h3,p{margin:0}
 .classsend{margin:16px 0 4px;border:1px solid #e0c98a;background:#fffdf5;border-radius:14px;padding:14px}
 .classsend__head{font-size:14px;font-weight:700;color:#0E1E3A;margin-bottom:6px}
 .classsend__out{margin-top:12px}
+.tch__bigcode{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:3px;color:#0E1E3A;background:#fff;border:2px solid #C9A227;border-radius:12px;padding:14px 10px;user-select:all}
+.tch__inp--code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:3px;text-transform:uppercase}
+.tch__urow{display:flex;align-items:center;gap:9px;padding:11px 12px;font-size:14px;font-weight:700;color:#0E1E3A;cursor:pointer}
+.tch__urow small{margin-inline-start:auto;font-size:11.5px;font-weight:400;color:#8a7f63}
+.tch__adv{border-top:1px solid #f0e9d6}
+.tch__adv summary{cursor:pointer;font-size:12.5px;color:#8a7f63;padding:8px 12px;list-style:none}
+.tch__adv summary::-webkit-details-marker{display:none}
