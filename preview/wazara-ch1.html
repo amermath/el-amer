@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تدريب من كتاب الوزارة — الفصل الأول · مستر عامر</title>
+<style>
+  :root{--navy:#0E1E3A;--gold:#C9A227;--ink:#111c33;--line:#e6ddc6;--bg:#F7F3E9}
+  *{box-sizing:border-box}
+  html,body{direction:rtl}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal","Noto Naskh Arabic",Tahoma,Arial,sans-serif;text-align:right}
+  .wrap{max-width:820px;margin:0 auto;padding:26px 20px 54px}
+  .head{background:var(--navy);color:#fff;border-radius:18px;padding:26px 24px}
+  .head h1{margin:0 0 10px;font-size:28px;font-weight:800;line-height:1.4}
+  .head p{margin:0;font-size:16px;line-height:2;color:#C8D2E6}
+  .note{background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:16px 18px;font-size:16px;line-height:2;color:#5f5742;margin:20px 0 24px}
+  .lesson{margin:34px 0 18px;background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px;font-size:19px;font-weight:800}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;margin-bottom:20px;box-shadow:0 1px 3px rgba(14,30,58,.06)}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .num{background:var(--gold);color:#fff;font-weight:800;font-size:16px;border-radius:10px;padding:4px 14px}
+  .src{font-size:13px;color:#8a7f63}
+  .stage{background:#f6f8fd;border:1px solid #e3e9f6;border-radius:14px;padding:22px 16px;text-align:center}
+  .qline{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;font-size:24px;font-weight:800;color:var(--navy)}
+  .tag{background:#fff;border:1px dashed #b9c6e2;border-radius:10px;padding:2px 10px;font-size:22px}
+  .frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;font-size:26px;line-height:1.35;margin:0 8px;font-weight:700}
+  .frac .n{padding:2px 14px 6px;border-bottom:3px solid currentColor;white-space:nowrap}
+  .frac .d{padding:6px 14px 2px;white-space:nowrap}
+  .frac.sm{font-size:17px;margin:0 3px}
+  .frac.sm .n{padding:1px 7px 3px;border-bottom-width:2px}
+  .frac.sm .d{padding:3px 7px 1px}
+  .act{margin-top:18px;display:flex}
+  .btn{background:var(--navy);color:#fff;border:0;font:inherit;font-weight:800;font-size:16px;border-radius:12px;padding:12px 26px;cursor:pointer}
+  .ans{display:none;margin-top:16px;background:#f2faf4;border:1px solid #cfe6d6;border-radius:14px;padding:18px 16px}
+  .ans.on{display:block}
+  .ans .aline{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;font-size:24px;font-weight:800;color:#0b6b3a;line-height:1.9}
+  .ans .expr{font-size:22px;line-height:2.1}
+  .ans .big{font-size:30px}
+  .ans .why{margin-top:14px;font-size:15.5px;font-weight:500;color:#42506b;line-height:2;text-align:right}
+  .foot{font-size:15.5px;line-height:2;color:#6b6248;background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:16px 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>تدريب من كتاب الوزارة — الفصل الأول</h1>
+    <p>رياضيات — الصف الثاني بكالوريا · الجزء الأول · الفصل الأول: البراهين الجبرية<br>الدرس ١-١: مبرهنة ذات الحدين · الدرس ١-٢: مبرهنة متعددة الحدود</p>
+  </div>
+
+  <div class="note">الأسئلة من كتاب الطالب الرسمي (وزارة التربية والتعليم) — تمارين الدرس ١-١ صفحة ٥، وتمارين الدرس ١-٢ صفحة ٧. كل إجابة محسوبة ومتأكد منها عدديًا، والكتاب نفسه مش فيه مفتاح إجابات. جرّب الأول، وبعدين اضغط «شوف الحل».</div>
+
+  <div class="lesson">الدرس ١-١ · مبرهنة ذات الحدين</div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (أ)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٤</sup>ص<sup>٤</sup> ]</span><span>في مفكوك</span><span>(٢س − ٥ص)<sup>٨</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c1').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c1">
+      <div class="aline"><span class="big">٧٠٠٠٠٠</span></div>
+      <div class="why">الحد اللي فيه س<sup>٤</sup>ص<sup>٤</sup> بيقابل ك = ٤ في الحد العام. مضروب الاختيار (ن فوق ك) = ٧٠. نضرب في ٢ مرفوعة للأس ٤ اللي هو ١٦، وفي ٥ مرفوعة للأس ٤ اللي هو ٦٢٥، فالمعامل ٧٠٠٠٠٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (ب)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أ<sup>٣</sup>ب ]</span><span>في مفكوك</span><span>(٣أ + ب)<sup>٤</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c2').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c2">
+      <div class="aline"><span class="big">١٠٨</span></div>
+      <div class="why">الحد اللي فيه أ<sup>٣</sup>ب بيقابل ك = ٣ في الحد العام. مضروب الاختيار (ن فوق ك) = ٤. نضرب في ٣ مرفوعة للأس ٣ اللي هو ٢٧، وفي ١ مرفوعة للأس ١ اللي هو ١، فالمعامل ١٠٨.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (جـ)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٣</sup>ص<sup>٢</sup> ]</span><span>في مفكوك</span><span>(س − ٤ص)<sup>٥</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c3').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c3">
+      <div class="aline"><span class="big">١٦٠</span></div>
+      <div class="why">الحد اللي فيه س<sup>٣</sup>ص<sup>٢</sup> بيقابل ك = ٣ في الحد العام. مضروب الاختيار (ن فوق ك) = ١٠. نضرب في ١ مرفوعة للأس ٣ اللي هو ١، وفي ٤ مرفوعة للأس ٢ اللي هو ١٦، فالمعامل ١٦٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (د)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٤</sup> ]</span><span>في مفكوك</span><span>(٣س + ١)<sup>٥</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c4').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c4">
+      <div class="aline"><span class="big">٤٠٥</span></div>
+      <div class="why">الحد اللي فيه س<sup>٤</sup> بيقابل ك = ٤ في الحد العام. مضروب الاختيار (ن فوق ك) = ٥. نضرب في ٣ مرفوعة للأس ٤ اللي هو ٨١، وفي ١ مرفوعة للأس ١ اللي هو ١، فالمعامل ٤٠٥.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (هـ)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أ<sup>٣</sup> ]</span><span>في مفكوك</span><span>(٢أ − ٣)<sup>٤</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c5').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c5">
+      <div class="aline"><span class="big">− ٩٦</span></div>
+      <div class="why">الحد اللي فيه أ<sup>٣</sup> بيقابل ك = ٣ في الحد العام. مضروب الاختيار (ن فوق ك) = ٤. نضرب في ٢ مرفوعة للأس ٣ اللي هو ٨، وفي ٣ مرفوعة للأس ١ اللي هو ٣، والإشارة سالبة لأن القوس فيه طرح والأس فردي، فالمعامل سالب ٩٦.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (و)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٣</sup> ]</span><span>في مفكوك</span><span>(٣س + ٢)<sup>٥</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c6').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c6">
+      <div class="aline"><span class="big">١٠٨٠</span></div>
+      <div class="why">الحد اللي فيه س<sup>٣</sup> بيقابل ك = ٣ في الحد العام. مضروب الاختيار (ن فوق ك) = ١٠. نضرب في ٣ مرفوعة للأس ٣ اللي هو ٢٧، وفي ٢ مرفوعة للأس ٢ اللي هو ٤، فالمعامل ١٠٨٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (ز)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٥</sup> ]</span><span>في مفكوك</span><span>(٢س − ١)<sup>٦</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c7').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c7">
+      <div class="aline"><span class="big">− ١٩٢</span></div>
+      <div class="why">الحد اللي فيه س<sup>٥</sup> بيقابل ك = ٥ في الحد العام. مضروب الاختيار (ن فوق ك) = ٦. نضرب في ٢ مرفوعة للأس ٥ اللي هو ٣٢، وفي ١ مرفوعة للأس ١ اللي هو ١، والإشارة سالبة لأن القوس فيه طرح والأس فردي، فالمعامل سالب ١٩٢.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (ح)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٤</sup> ]</span><span>في مفكوك</span><span>(٣س<sup>٢</sup> − ١)<sup>٩</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c8').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c8">
+      <div class="aline"><span class="big">− ٣٢٤</span></div>
+      <div class="why">الحد اللي فيه س<sup>٤</sup> بيجي من (س٢) مرفوعة للأس ٢، فك = ٢. مضروب الاختيار (ن فوق ك) = ٣٦. نضرب في ٣ مرفوعة للأس ٢ اللي هو ٩، وفي ١ مرفوعة للأس ٧ اللي هو ١، والإشارة سالبة لأن القوس فيه طرح والأس فردي، فالمعامل سالب ٣٢٤.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (ط)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٦</sup> ]</span><span>في مفكوك</span><span>(٣س<sup>٢</sup> + ٢)<sup>٦</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c9').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c9">
+      <div class="aline"><span class="big">٤٣٢٠</span></div>
+      <div class="why">الحد اللي فيه س<sup>٦</sup> بيجي من (س٢) مرفوعة للأس ٣، فك = ٣. مضروب الاختيار (ن فوق ك) = ٢٠. نضرب في ٣ مرفوعة للأس ٣ اللي هو ٢٧، وفي ٢ مرفوعة للأس ٣ اللي هو ٨، فالمعامل ٤٣٢٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (أ)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(س + ١)<sup>٤</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c10').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c10">
+      <div class="aline"><span class="expr">س<sup>٤</sup> + ٤ س<sup>٣</sup> + ٦ س<sup>٢</sup> + ٤ س + ١</span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (ب)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(أ + ب)<sup>٥</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c11').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c11">
+      <div class="aline"><span class="expr">أ<sup>٥</sup> + ٥ أ<sup>٤</sup>ب + ١٠ أ<sup>٣</sup>ب<sup>٢</sup> + ١٠ أ<sup>٢</sup>ب<sup>٣</sup> + ٥ أب<sup>٤</sup> + ب<sup>٥</sup></span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (جـ)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(أ − ٢ب)<sup>٤</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c12').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c12">
+      <div class="aline"><span class="expr">أ<sup>٤</sup> − ٨ أ<sup>٣</sup>ب + ٢٤ أ<sup>٢</sup>ب<sup>٢</sup> − ٣٢ أب<sup>٣</sup> + ١٦ ب<sup>٤</sup></span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (د)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(س − ٢)<sup>٥</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c13').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c13">
+      <div class="aline"><span class="expr">س<sup>٥</sup> − ١٠ س<sup>٤</sup> + ٤٠ س<sup>٣</sup> − ٨٠ س<sup>٢</sup> + ٨٠ س − ٣٢</span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (هـ)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(٣س + ٢ص)<sup>٦</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c14').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c14">
+      <div class="aline"><span class="expr">٧٢٩ س<sup>٦</sup> + ٢٩١٦ س<sup>٥</sup>ص + ٤٨٦٠ س<sup>٤</sup>ص<sup>٢</sup> + ٤٣٢٠ س<sup>٣</sup>ص<sup>٣</sup> + ٢١٦٠ س<sup>٢</sup>ص<sup>٤</sup> + ٥٧٦ سص<sup>٥</sup> + ٦٤ ص<sup>٦</sup></span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (و)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(٢س<sup>٢</sup> − ١)<sup>٥</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c15').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c15">
+      <div class="aline"><span class="expr">٣٢ س<sup>١٠</sup> − ٨٠ س<sup>٨</sup> + ٨٠ س<sup>٦</sup> − ٤٠ س<sup>٤</sup> + ١٠ س<sup>٢</sup> − ١</span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (ز)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(س − ٣)<sup>٦</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c16').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c16">
+      <div class="aline"><span class="expr">س<sup>٦</sup> − ١٨ س<sup>٥</sup> + ١٣٥ س<sup>٤</sup> − ٥٤٠ س<sup>٣</sup> + ١٢١٥ س<sup>٢</sup> − ١٤٥٨ س + ٧٢٩</span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (ح)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(٢س − ٣ص)<sup>٦</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c17').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c17">
+      <div class="aline"><span class="expr">٦٤ س<sup>٦</sup> − ٥٧٦ س<sup>٥</sup>ص + ٢١٦٠ س<sup>٤</sup>ص<sup>٢</sup> − ٤٣٢٠ س<sup>٣</sup>ص<sup>٣</sup> + ٤٨٦٠ س<sup>٢</sup>ص<sup>٤</sup> − ٢٩١٦ سص<sup>٥</sup> + ٧٢٩ ص<sup>٦</sup></span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">٢ (ط)</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage tall">
+      <div class="qline"><span>أوجد مفكوك</span><span>(س + <span class="frac"><span class="n">١</span><span class="d">٢</span></span>)<sup>٦</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c18').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c18">
+      <div class="aline"><span class="expr">س<sup>٦</sup> + ٣ س<sup>٥</sup> + <span class="frac sm"><span class="n">١٥</span><span class="d">٤</span></span> س<sup>٤</sup> + <span class="frac sm"><span class="n">٥</span><span class="d">٢</span></span> س<sup>٣</sup> + <span class="frac sm"><span class="n">١٥</span><span class="d">١٦</span></span> س<sup>٢</sup> + <span class="frac sm"><span class="n">٣</span><span class="d">١٦</span></span> س + <span class="frac sm"><span class="n">١</span><span class="d">٦٤</span></span></span></div>
+      <div class="why">بنفك بالقوس: معاملات الحدود من مضروب الاختيار (ن فوق ك)، وأسس المتغير الأول بتنقص واحد كل حد وأسس التاني بتزيد واحد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">★ التحدي</span><span class="src">كتاب الوزارة · صفحة ٥</span></div>
+    <div class="stage ">
+      <div class="qline"><span>إذا كان</span><span>(س + ١)<sup>٦</sup> = أ + ب س + جـ س٢ + د س٣ + هـ س٤ + و س٥ + ز س٦</span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c19').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c19">
+      <div class="aline"><span class="big">٦٤</span></div>
+      <div class="why">مجموع المعاملات بنجيبه بوضع س = ١ في المفكوك، فيبقى قوس (١ + ١) مرفوع للأس ٦، واللي بيساوي ٦٤.</div>
+    </div>
+  </div>
+<div class="lesson">الدرس ١-٢ · مبرهنة متعددة الحدود</div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ١ (أ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ سص<sup>٥</sup>ع ]</span><span>في مفكوك</span><span>(س + ص + ع)<sup>٧</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c20').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c20">
+      <div class="aline"><span class="big">٤٢</span></div>
+      <div class="why">الأس ٧ بيتوزّع على المتغيرات الثلاثة بالشكل (١، ٥، ١). عدد طرق التوزيع = مضروب ٧ على حاصل ضرب مضاريب الأسس = ٤٢. فالمعامل ٤٢.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ١ (ب)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٤</sup>ص<sup>٢</sup>ع ]</span><span>في مفكوك</span><span>(س + ص + ع)<sup>٧</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c21').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c21">
+      <div class="aline"><span class="big">١٠٥</span></div>
+      <div class="why">الأس ٧ بيتوزّع على المتغيرات الثلاثة بالشكل (٤، ٢، ١). عدد طرق التوزيع = مضروب ٧ على حاصل ضرب مضاريب الأسس = ١٠٥. فالمعامل ١٠٥.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ١ (جـ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٢</sup>ص<sup>٢</sup>ع<sup>٣</sup> ]</span><span>في مفكوك</span><span>(س + ص + ع)<sup>٧</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c22').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c22">
+      <div class="aline"><span class="big">٢١٠</span></div>
+      <div class="why">الأس ٧ بيتوزّع على المتغيرات الثلاثة بالشكل (٢، ٢، ٣). عدد طرق التوزيع = مضروب ٧ على حاصل ضرب مضاريب الأسس = ٢١٠. فالمعامل ٢١٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٢ (أ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٥</sup>ص<sup>٣</sup>ع ]</span><span>في مفكوك</span><span>(س + ص + ع)<sup>٩</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c23').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c23">
+      <div class="aline"><span class="big">٥٠٤</span></div>
+      <div class="why">الأس ٩ بيتوزّع على المتغيرات الثلاثة بالشكل (٥، ٣، ١). عدد طرق التوزيع = مضروب ٩ على حاصل ضرب مضاريب الأسس = ٥٠٤. فالمعامل ٥٠٤.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٢ (ب)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٣</sup>ص<sup>٣</sup>ع<sup>٣</sup> ]</span><span>في مفكوك</span><span>(س + ص + ع)<sup>٩</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c24').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c24">
+      <div class="aline"><span class="big">١٦٨٠</span></div>
+      <div class="why">الأس ٩ بيتوزّع على المتغيرات الثلاثة بالشكل (٣، ٣، ٣). عدد طرق التوزيع = مضروب ٩ على حاصل ضرب مضاريب الأسس = ١٦٨٠. فالمعامل ١٦٨٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٢ (جـ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ س<sup>٢</sup>ص<sup>٤</sup>ع<sup>٣</sup> ]</span><span>في مفكوك</span><span>(س + ص + ع)<sup>٩</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c25').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c25">
+      <div class="aline"><span class="big">١٢٦٠</span></div>
+      <div class="why">الأس ٩ بيتوزّع على المتغيرات الثلاثة بالشكل (٢، ٤، ٣). عدد طرق التوزيع = مضروب ٩ على حاصل ضرب مضاريب الأسس = ١٢٦٠. فالمعامل ١٢٦٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٣ (أ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أ<sup>٢</sup>ب<sup>٣</sup>جـ<sup>٢</sup> ]</span><span>في مفكوك</span><span>(أ + ب + جـ)<sup>٧</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c26').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c26">
+      <div class="aline"><span class="big">٢١٠</span></div>
+      <div class="why">الأس ٧ بيتوزّع على المتغيرات الثلاثة بالشكل (٢، ٣، ٢). عدد طرق التوزيع = مضروب ٧ على حاصل ضرب مضاريب الأسس = ٢١٠. فالمعامل ٢١٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٣ (ب)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أب<sup>٤</sup>جـ<sup>٢</sup> ]</span><span>في مفكوك</span><span>(أ + ب + جـ)<sup>٧</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c27').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c27">
+      <div class="aline"><span class="big">١٠٥</span></div>
+      <div class="why">الأس ٧ بيتوزّع على المتغيرات الثلاثة بالشكل (١، ٤، ٢). عدد طرق التوزيع = مضروب ٧ على حاصل ضرب مضاريب الأسس = ١٠٥. فالمعامل ١٠٥.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٣ (جـ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أ<sup>٣</sup>ب<sup>٢</sup>جـ<sup>٢</sup> ]</span><span>في مفكوك</span><span>(أ + ب + جـ)<sup>٧</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c28').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c28">
+      <div class="aline"><span class="big">٢١٠</span></div>
+      <div class="why">الأس ٧ بيتوزّع على المتغيرات الثلاثة بالشكل (٣، ٢، ٢). عدد طرق التوزيع = مضروب ٧ على حاصل ضرب مضاريب الأسس = ٢١٠. فالمعامل ٢١٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٤ (أ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أ<sup>٢</sup>ب<sup>٢</sup>جـ<sup>٤</sup> ]</span><span>في مفكوك</span><span>(٢أ − ب + جـ)<sup>٨</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c29').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c29">
+      <div class="aline"><span class="big">١٦٨٠</span></div>
+      <div class="why">الأس ٨ بيتوزّع على المتغيرات الثلاثة بالشكل (٢، ٢، ٤). عدد طرق التوزيع = مضروب ٨ على حاصل ضرب مضاريب الأسس = ٤٢٠. وبعدين نضرب في ٢ مرفوعة للأس ٢ (اللي هو ٤) وناخد بالنا من إشارة سالب ب لأن الأس بتاعها ٢ زوجي فالإشارة موجبة.فالمعامل ١٦٨٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٤ (ب)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أ<sup>٤</sup>بجـ<sup>٣</sup> ]</span><span>في مفكوك</span><span>(٢أ − ب + جـ)<sup>٨</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c30').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c30">
+      <div class="aline"><span class="big">− ٤٤٨٠</span></div>
+      <div class="why">الأس ٨ بيتوزّع على المتغيرات الثلاثة بالشكل (٤، ١، ٣). عدد طرق التوزيع = مضروب ٨ على حاصل ضرب مضاريب الأسس = ٢٨٠. وبعدين نضرب في ٢ مرفوعة للأس ٤ (اللي هو ١٦) وناخد بالنا من إشارة سالب ب لأن الأس بتاعها ١ فردي فالإشارة سالبة.فالمعامل سالب ٤٤٨٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">درس ١-٢ · ٤ (جـ)</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد معامل الحد</span><span class="tag">[ أ<sup>٣</sup>ب<sup>٣</sup>جـ<sup>٢</sup> ]</span><span>في مفكوك</span><span>(٢أ − ب + جـ)<sup>٨</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c31').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c31">
+      <div class="aline"><span class="big">− ٤٤٨٠</span></div>
+      <div class="why">الأس ٨ بيتوزّع على المتغيرات الثلاثة بالشكل (٣، ٣، ٢). عدد طرق التوزيع = مضروب ٨ على حاصل ضرب مضاريب الأسس = ٥٦٠. وبعدين نضرب في ٢ مرفوعة للأس ٣ (اللي هو ٨) وناخد بالنا من إشارة سالب ب لأن الأس بتاعها ٣ فردي فالإشارة سالبة.فالمعامل سالب ٤٤٨٠.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">★ التحدي</span><span class="src">كتاب الوزارة · صفحة ٧</span></div>
+    <div class="stage ">
+      <div class="qline"><span>أوجد أكبر معامل في مفكوك</span><span>(١ + س + س٢)<sup>٤</sup></span></div>
+    </div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c32').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c32">
+      <div class="aline"><span class="big">١٩</span></div>
+      <div class="why">بنفك القوس ونرتّب الحدود، فأكبر معامل بيطلع ١٩ وبيقابل الحد اللي فيه س مرفوعة للأس ٤ (وفي نفس الوقت للأس ٤ من الطرف التاني، لأن المفكوك متماثل).</div>
+    </div>
+  </div>
+  <div class="foot">دي الدروس ١-١ و ١-٢ من الفصل الأول. باقي دروس الفصل هتتضاف بنفس الشكل: كارت لكل سؤال، والحل مخفي ورا «شوف الحل».</div>
+</div>
+</body>
+</html>
