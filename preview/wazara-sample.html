@@ -7,28 +7,30 @@
 <style>
   :root{--navy:#0E1E3A;--gold:#C9A227;--ink:#111c33;--line:#e6ddc6;--bg:#F7F3E9}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal","Noto Naskh Arabic",Tahoma,sans-serif;direction:rtl}
-  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
-  .head{background:var(--navy);color:#fff;border-radius:18px;padding:22px 20px}
-  .head h1{margin:0 0 8px;font-size:23px;font-weight:800}
-  .head p{margin:0;font-size:14.5px;line-height:1.9;color:#C8D2E6}
-  .note{background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.9;color:#5f5742;margin:16px 0 20px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(14,30,58,.05)}
-  .card__top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .num{background:var(--gold);color:#fff;font-weight:800;font-size:14px;border-radius:9px;padding:3px 11px}
-  .src{font-size:12px;color:#8a7f63;margin-inline-start:auto}
-  .q{font-size:19px;line-height:2.4;font-weight:600}
-  .q .lbl{font-weight:800;color:var(--navy)}
-  .frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 6px;font-size:19px;line-height:1.25}
-  .frac>.n{display:block;padding:0 8px 2px;border-bottom:2px solid currentColor}
-  .frac>.d{display:block;padding:2px 8px 0}
-  .op{display:inline-block;margin:0 6px;font-size:19px;vertical-align:middle}
-  details{margin-top:14px;border-top:1px dashed #e0d6bd;padding-top:12px}
-  summary{cursor:pointer;list-style:none;display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:14px;border-radius:11px;padding:9px 18px}
-  summary::-webkit-details-marker{display:none}
-  .ans{margin-top:12px;font-size:18px;line-height:2.3;color:#0b6b3a;font-weight:700}
-  .ans small{display:block;color:#4b5568;font-weight:500;font-size:13px;margin-top:6px}
-  .foot{font-size:13.5px;line-height:1.9;color:#6b6248;background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:14px 16px}
+  html,body{direction:rtl}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal","Noto Naskh Arabic",Tahoma,Arial,sans-serif;text-align:right}
+  .wrap{max-width:780px;margin:0 auto;padding:24px 18px 52px}
+  .head{background:var(--navy);color:#fff;border-radius:18px;padding:24px 22px}
+  .head h1{margin:0 0 10px;font-size:26px;font-weight:800;line-height:1.4}
+  .head p{margin:0;font-size:15.5px;line-height:2;color:#C8D2E6}
+  .note{background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:15px 18px;font-size:15px;line-height:2;color:#5f5742;margin:18px 0 22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(14,30,58,.06)}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .num{background:var(--gold);color:#fff;font-weight:800;font-size:15px;border-radius:10px;padding:4px 13px}
+  .src{font-size:12.5px;color:#8a7f63}
+  .q{font-size:22px;line-height:2.5;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+  .q .lbl{color:var(--navy);font-weight:800}
+  .frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;font-size:21px;line-height:1.3;margin:2px 8px;min-width:120px}
+  .frac .n{padding:2px 12px 4px;border-bottom:2.5px solid currentColor;white-space:nowrap}
+  .frac .d{padding:4px 12px 2px;white-space:nowrap}
+  .op{font-size:22px;font-weight:800;margin:0 4px}
+  .act{margin-top:16px;display:flex;justify-content:flex-start}
+  .btn{background:var(--navy);color:#fff;border:0;font:inherit;font-weight:800;font-size:15px;border-radius:12px;padding:11px 22px;cursor:pointer}
+  .ans{display:none;margin-top:14px;background:#f4faf5;border:1px solid #cfe6d6;border-radius:13px;padding:14px 16px}
+  .ans.on{display:block}
+  .ans .line{font-size:21px;font-weight:800;color:#0b6b3a;line-height:2.2;display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px}
+  .ans .why{margin-top:8px;font-size:14.5px;font-weight:500;color:#4b5568;line-height:1.95}
+  .foot{font-size:14.5px;line-height:2;color:#6b6248;background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:16px 18px}
 </style>
 </head>
 <body>
@@ -38,56 +40,56 @@
     <p>رياضيات — الصف الثاني بكالوريا · الجزء الأول · الفصل الأول: البراهين الجبرية · الدرس ١-٦: ضرب وقسمة المقادير النسبية</p>
   </div>
 
-  <div class="note">الأسئلة من كتاب الطالب الرسمي (وزارة التربية والتعليم) — صفحة ١٧، تمارين الدرس ١-٦. اضغط «شوف الحل» بعد ما تحاول.</div>
+  <div class="note">الأسئلة من كتاب الطالب الرسمي (وزارة التربية والتعليم) — صفحة ١٧، تمارين الدرس ١-٦. جرّب الأول، وبعدين اضغط «شوف الحل».</div>
 
   <div class="card">
-    <div class="card__top"><span class="num">١ (أ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="top"><span class="num">١ (أ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
     <div class="q"><span class="lbl">بسّط:</span>
       <span class="frac"><span class="n">٦أ²ب ج²</span><span class="d">٨أ ب² ج²</span></span>
     </div>
-    <details>
-      <summary>شوف الحل</summary>
-      <div class="ans">= <span class="frac"><span class="n">٣أ</span><span class="d">٤ب</span></span>
-        <small>نقسم الأعداد (٦÷٨ = ٣÷٤)، ونختصر أ و ج²، فيفضل ب في المقام.</small></div>
-    </details>
+    <div class="act"><button class="btn" onclick="document.getElementById('a1').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans on" id="a1">
+      <div class="line">= <span class="frac"><span class="n">٣أ</span><span class="d">٤ب</span></span></div>
+      <div class="why">نقسم الأعداد: ٦ ÷ ٨ = ٣ ÷ ٤، ونختصر أ و ج² من البسط والمقام، فيفضل ب في المقام.</div>
+    </div>
   </div>
 
   <div class="card">
-    <div class="card__top"><span class="num">١ (ج)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="top"><span class="num">١ (ج)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
     <div class="q"><span class="lbl">بسّط:</span>
       <span class="frac"><span class="n">س² + ٣س</span><span class="d">س² − ٩</span></span>
     </div>
-    <details>
-      <summary>شوف الحل</summary>
-      <div class="ans">= <span class="frac"><span class="n">س</span><span class="d">س − ٣</span></span>
-        <small>البسط: س(س + ٣)، والمقام: (س − ٣)(س + ٣)، فنختصر (س + ٣). الشرط: س ≠ ٣ و س ≠ −٣.</small></div>
-    </details>
+    <div class="act"><button class="btn" onclick="document.getElementById('a2').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="a2">
+      <div class="line">= <span class="frac"><span class="n">س</span><span class="d">س − ٣</span></span></div>
+      <div class="why">البسط: س(س + ٣)، والمقام: (س − ٣)(س + ٣)، فنختصر (س + ٣). الشرط: س ≠ ٣ و س ≠ −٣.</div>
+    </div>
   </div>
 
   <div class="card">
-    <div class="card__top"><span class="num">١ (هـ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="top"><span class="num">١ (هـ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
     <div class="q"><span class="lbl">بسّط:</span>
       <span class="frac"><span class="n">٢س² − ٤س ص + ٢ص²</span><span class="d">س³ + ٣س²ص − ٤س ص²</span></span>
     </div>
-    <details>
-      <summary>شوف الحل</summary>
-      <div class="ans">= <span class="frac"><span class="n">٢(س − ص)</span><span class="d">س(س + ٤ص)</span></span>
-        <small>البسط: ٢(س − ص)²، والمقام: س(س − ص)(س + ٤ص)، فنختصر (س − ص).</small></div>
-    </details>
+    <div class="act"><button class="btn" onclick="document.getElementById('a3').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="a3">
+      <div class="line">= <span class="frac"><span class="n">٢(س − ص)</span><span class="d">س(س + ٤ص)</span></span></div>
+      <div class="why">البسط: ٢(س − ص)²، والمقام: س(س − ص)(س + ٤ص)، فنختصر (س − ص).</div>
+    </div>
   </div>
 
   <div class="card">
-    <div class="card__top"><span class="num">٢ (أ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
+    <div class="top"><span class="num">٢ (أ)</span><span class="src">كتاب الوزارة · ص١٧</span></div>
     <div class="q"><span class="lbl">احسب:</span>
       <span class="frac"><span class="n">٣ج²</span><span class="d">أ²ب</span></span>
       <span class="op">×</span>
       <span class="frac"><span class="n">٩ج²</span><span class="d">٤أ ب²</span></span>
     </div>
-    <details>
-      <summary>شوف الحل</summary>
-      <div class="ans">= <span class="frac"><span class="n">٢٧ج⁴</span><span class="d">٤أ³ب³</span></span>
-        <small>نضرب البسط في البسط (٣×٩ = ٢٧) والمقام في المقام (٤أ³ب³)، ونجمع أسس ج.</small></div>
-    </details>
+    <div class="act"><button class="btn" onclick="document.getElementById('a4').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="a4">
+      <div class="line">= <span class="frac"><span class="n">٢٧ج⁴</span><span class="d">٤أ³ب³</span></span></div>
+      <div class="why">نضرب البسط في البسط (٣ × ٩ = ٢٧) والمقام في المقام (٤أ³ب³)، ونجمع أسس ج.</div>
+    </div>
   </div>
 
   <div class="foot">دي عيّنة على درس واحد. لو المستر وافق، هنعمل نفس الحاجة لكل درس: أسئلة كتاب الوزارة للدرس، بإجابات محسوبة ومتأكد منها عدديًا، ورقم الصفحة جنب كل سؤال.</div>
