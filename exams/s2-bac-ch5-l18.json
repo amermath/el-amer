@@ -1,0 +1,128 @@
+{
+ "id": "s2-bac-ch5-l18",
+ "title": "امتحان درس: نظريات جمع الدوال المثلثية · الثاني بكالوريا",
+ "grade": "s2",
+ "source": "رياضيات — الصف الثاني بكالوريا · الفصل الخامس: الدوال المثلثية",
+ "questions": [
+  {
+   "type": "mcq",
+   "q": "sin(أ + ب) تساوي",
+   "options": [
+    "sin أ cos ب + cos أ sin ب",
+    "sin أ cos ب − cos أ sin ب",
+    "cos أ cos ب − sin أ sin ب",
+    "cos أ cos ب + sin أ sin ب"
+   ],
+   "answer": 0,
+   "explain": "نظرية جمع الجيب: sin(أ + ب) = sin أ cos ب + cos أ sin ب."
+  },
+  {
+   "type": "mcq",
+   "q": "cos(أ + ب) تساوي",
+   "options": [
+    "cos أ cos ب − sin أ sin ب",
+    "cos أ cos ب + sin أ sin ب",
+    "sin أ cos ب + cos أ sin ب",
+    "sin أ cos ب − cos أ sin ب"
+   ],
+   "answer": 0,
+   "explain": "نظرية جمع جيب التمام: cos(أ + ب) = cos أ cos ب − sin أ sin ب."
+  },
+  {
+   "type": "mcq",
+   "q": "sin(أ − ب) تساوي",
+   "options": [
+    "sin أ cos ب − cos أ sin ب",
+    "sin أ cos ب + cos أ sin ب",
+    "cos أ cos ب + sin أ sin ب",
+    "cos أ cos ب − sin أ sin ب"
+   ],
+   "answer": 0,
+   "explain": "sin(أ − ب) = sin أ cos ب − cos أ sin ب."
+  },
+  {
+   "type": "mcq",
+   "q": "cos(أ − ب) تساوي",
+   "options": [
+    "cos أ cos ب + sin أ sin ب",
+    "cos أ cos ب − sin أ sin ب",
+    "sin أ sin ب − cos أ cos ب",
+    "sin أ cos ب + cos أ sin ب"
+   ],
+   "answer": 0,
+   "explain": "cos(أ − ب) = cos أ cos ب + sin أ sin ب."
+  },
+  {
+   "type": "mcq",
+   "q": "قيمة sin ٧٥° تساوي",
+   "options": [
+    "(جذر(٦) + جذر(٢))/٤",
+    "(جذر(٦) − جذر(٢))/٤",
+    "(جذر(٣) + ١)/٢",
+    "(جذر(٢) + ١)/٢"
+   ],
+   "answer": 0,
+   "explain": "٧٥ = ٤٥ + ٣٠، وبالتطبيق: sin٤٥ cos٣٠ + cos٤٥ sin٣٠ = (جذر٦ + جذر٢)/٤."
+  },
+  {
+   "type": "mcq",
+   "q": "قيمة cos ٧٥° تساوي",
+   "options": [
+    "(جذر(٦) − جذر(٢))/٤",
+    "(جذر(٦) + جذر(٢))/٤",
+    "(جذر(٣) − ١)/٢",
+    "(جذر(٢) − ١)/٢"
+   ],
+   "answer": 0,
+   "explain": "٧٥ = ٤٥ + ٣٠، و cos(٤٥ + ٣٠) = (جذر٦ − جذر٢)/٤."
+  },
+  {
+   "type": "mcq",
+   "q": "قيمة sin ١٥° تساوي",
+   "options": [
+    "(جذر(٦) − جذر(٢))/٤",
+    "(جذر(٦) + جذر(٢))/٤",
+    "(جذر(٣) − ١)/٢",
+    "(جذر(٢) − ١)/٢"
+   ],
+   "answer": 0,
+   "explain": "١٥ = ٤٥ − ٣٠، و sin(٤٥ − ٣٠) = (جذر٦ − جذر٢)/٤."
+  },
+  {
+   "type": "mcq",
+   "q": "قيمة cos ١٥° تساوي",
+   "options": [
+    "(جذر(٦) + جذر(٢))/٤",
+    "(جذر(٦) − جذر(٢))/٤",
+    "(جذر(٣) + ١)/٢",
+    "(جذر(٢) + ١)/٢"
+   ],
+   "answer": 0,
+   "explain": "١٥ = ٤٥ − ٣٠، و cos(٤٥ − ٣٠) = (جذر٦ + جذر٢)/٤."
+  },
+  {
+   "type": "mcq",
+   "q": "قيمة sin ٩٠° باستخدام نظرية الجمع (٤٥° + ٤٥°) تساوي",
+   "options": [
+    "١",
+    "٠",
+    "١/٢",
+    "−١"
+   ],
+   "answer": 0,
+   "explain": "sin(٤٥ + ٤٥) = sin٤٥ cos٤٥ + cos٤٥ sin٤٥ = ١/٢ + ١/٢ = ١."
+  },
+  {
+   "type": "mcq",
+   "q": "قيمة cos ٩٠° باستخدام نظرية الجمع (٤٥° + ٤٥°) تساوي",
+   "options": [
+    "٠",
+    "١",
+    "−١",
+    "١/٢"
+   ],
+   "answer": 0,
+   "explain": "cos(٤٥ + ٤٥) = cos٤٥ cos٤٥ − sin٤٥ sin٤٥ = ١/٢ − ١/٢ = ٠."
+  }
+ ]
+}
