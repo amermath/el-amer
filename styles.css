@@ -476,3 +476,37 @@ h1,h2,h3,p{margin:0}
 .resultcard__meta{margin:10px auto 0;font-size:14px;font-weight:700;color:var(--muted);line-height:1.8}
 .result__acts .btn{margin-top:8px}
 .result__acts .btn:first-child{margin-top:0}
+
+/* ---------- وضع المدرس ---------- */
+.tch{padding:4px 14px 28px;max-width:720px;margin:0 auto}
+.tch__lead{font-size:14px;line-height:1.9;color:#3a4356;background:#fff;border:1px solid #e6ddc6;border-radius:14px;padding:12px 14px;margin:10px 0 16px}
+.tch__lbl{display:block;font-size:13px;font-weight:700;color:#0E1E3A;margin:14px 0 6px}
+.tch__inp{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:11px 12px;border:1px solid #d8cfb8;border-radius:12px;background:#fff;color:#111c33}
+.tch__paste{min-height:96px;resize:vertical}
+.tch__lessons{margin-top:6px}
+.tch__unit{margin:10px 0;border:1px solid #e6ddc6;border-radius:12px;overflow:hidden;background:#fff}
+.tch__uhead{display:block;width:100%;text-align:right;font:inherit;font-size:13.5px;font-weight:700;color:#0E1E3A;background:#f6f1e3;border:0;border-bottom:1px solid #e6ddc6;padding:10px 12px;cursor:pointer}
+.tch__ulist{padding:4px 0}
+.tch__row{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:14px;color:#1b2333;border-bottom:1px solid #f3eee0}
+.tch__row:last-child{border-bottom:0}
+.tch__row--off{opacity:.55}
+.tch__row small{margin-inline-start:auto;font-size:11px;color:#8a7f63}
+.tch__cb{width:18px;height:18px;accent-color:#C9A227;flex:none}
+.tch__count{font-weight:400;color:#8a7f63}
+.tch__acts{display:grid;gap:10px;margin-top:14px}
+.tch__out{margin-top:16px;border:1px solid #e0c98a;background:#fffdf5;border-radius:14px;padding:14px}
+.tch__ok{font-size:14px;font-weight:700;color:#0E1E3A;margin-bottom:6px}
+.tch__code{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;padding:10px;border:1px solid #d8cfb8;border-radius:10px;background:#fff;color:#26324a;word-break:break-all;direction:ltr;text-align:left}
+.tch__hint{font-size:12.5px;color:#7a7159;line-height:1.8;margin:10px 0 0}
+.tch__warn{font-size:13.5px;color:#8a2b2b;background:#fdf1f1;border:1px solid #f0c9c9;border-radius:12px;padding:10px 12px}
+.tch__mine{margin-top:10px;display:grid;gap:8px}
+.tch__mineRow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e6ddc6;border-radius:12px;padding:10px 12px;font-size:14px}
+.tch__mineRow a{color:#0E1E3A;font-weight:700;text-decoration:none}
+.tch__mineRow small{font-size:11.5px;color:#8a7f63}
+.tch__mineRow .btn{width:auto;margin:0;padding:7px 14px;font-size:13px}
+.tch__tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;background:#fff}
+.tch__tbl th,.tch__tbl td{border:1px solid #e6ddc6;padding:8px 9px;text-align:right}
+.tch__tbl th{background:#f6f1e3;font-weight:700;color:#0E1E3A}
+.classsend{margin:16px 0 4px;border:1px solid #e0c98a;background:#fffdf5;border-radius:14px;padding:14px}
+.classsend__head{font-size:14px;font-weight:700;color:#0E1E3A;margin-bottom:6px}
+.classsend__out{margin-top:12px}
