@@ -1612,6 +1612,34 @@ window.ELAMER_CONTENT = {
       "week": null
     },
     {
+      "id": "s3-sharh-al-amer-statistics",
+      "grade": "s3",
+      "section": "sharh",
+      "group": null,
+      "groupLabel": null,
+      "title": "سلسلة العامر — مذكرة الإحصاء · الصف الثالث الثانوي",
+      "file": "content/s3/sharh/al-amer-s3-statistics.pdf",
+      "size": 1567129,
+      "pages": 74,
+      "added": "2026-12-16",
+      "stream": "applied",
+      "week": null
+    },
+    {
+      "id": "s3-sharh-al-amer-statics",
+      "grade": "s3",
+      "section": "sharh",
+      "group": null,
+      "groupLabel": null,
+      "title": "سلسلة العامر — مذكرة الاستاتيكا · الصف الثالث الثانوي",
+      "file": "content/s3/sharh/al-amer-s3-statics.pdf",
+      "size": 1914247,
+      "pages": 55,
+      "added": "2026-12-16",
+      "stream": "applied",
+      "week": null
+    },
+    {
       "id": "p4-summaries-1",
       "grade": "p4",
       "section": "summaries",
