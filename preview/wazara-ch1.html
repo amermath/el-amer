@@ -36,6 +36,8 @@
   .ans .expr{font-size:22px;line-height:2.1}
   .ans .big{font-size:30px}
   .ans .why{margin-top:14px;font-size:15.5px;font-weight:500;color:#42506b;line-height:2;text-align:right}
+  .proof .step{font-size:21px;font-weight:800;color:#0b6b3a;line-height:2.1;text-align:center;direction:rtl}
+  .proof .step sub{font-size:12px}
   .foot{font-size:15.5px;line-height:2;color:#6b6248;background:#fffdf5;border:1px solid #e0c98a;border-radius:14px;padding:16px 18px}
 </style>
 </head>
@@ -432,6 +434,47 @@
     <div class="ans" id="c32">
       <div class="aline"><span class="big">١٩</span></div>
       <div class="why">بنفك القوس ونرتّب الحدود، فأكبر معامل بيطلع ١٩ وبيقابل الحد اللي فيه س مرفوعة للأس ٤ (وفي نفس الوقت للأس ٤ من الطرف التاني، لأن المفكوك متماثل).</div>
+    </div>
+  </div>
+<div class="lesson">الدرس ١-٣ · تطبيقات مبرهنة ذات الحدين</div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (أ)</span><span class="src">كتاب الوزارة · صفحة ٩</span></div>
+    <div class="stage"><div class="qline"><span>أثبت أن</span><span>ق<sub>٠</sub>ن + ٢ ق<sub>١</sub>ن + ٢<sup>٢</sup> ق<sub>٢</sub>ن + ... + ٢<sup>ن</sup> ق<sub>ن</sub>ن = ٣<sup>ن</sup></span></div></div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c33').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c33">
+      <div class="proof"><div class="step">نفك (١ + ٢)<sup>ن</sup> بمبرهنة ذات الحدين:</div><div class="step">= ق<sub>٠</sub>ن + ٢ ق<sub>١</sub>ن + ٢<sup>٢</sup> ق<sub>٢</sub>ن + ... + ٢<sup>ن</sup> ق<sub>ن</sub>ن</div><div class="step">والطرف الأيسر نفسه = ٣<sup>ن</sup>، فالطرفين متساويين.</div></div>
+      <div class="why">بناخد الحد العام في مفكوك (١ + ٢) مرفوعة للأس ن، واللي هو مضروب الاختيار في ١ مرفوعة للأس الباقي في ٢ مرفوعة للأس ك. مجموع الحدود كلها بيدي ٣ مرفوعة للأس ن على طول.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (ب)</span><span class="src">كتاب الوزارة · صفحة ٩</span></div>
+    <div class="stage"><div class="qline"><span>أثبت أن</span><span>ق<sub>٠</sub>ن − ٢ ق<sub>١</sub>ن + ٢<sup>٢</sup> ق<sub>٢</sub>ن − ... + (−٢)<sup>ن</sup> ق<sub>ن</sub>ن = (−١)<sup>ن</sup></span></div></div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c34').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c34">
+      <div class="proof"><div class="step">نفك (١ − ٢)<sup>ن</sup> بمبرهنة ذات الحدين:</div><div class="step">= ق<sub>٠</sub>ن − ٢ ق<sub>١</sub>ن + ٢<sup>٢</sup> ق<sub>٢</sub>ن − ... + (−٢)<sup>ن</sup> ق<sub>ن</sub>ن</div><div class="step">والطرف الأيسر = (١ − ٢)<sup>ن</sup> = (−١)<sup>ن</sup>، فالطرفين متساويين.</div></div>
+      <div class="why">نفس فكرة البند (أ)، بس القوس هنا (١ − ٢)، فإشارات الحدود بتتبادل، والحد العام بياخد ٢ مرفوعة للأس ك بإشارة سالب لو ك فردي. والمفكوك كله بيساوي سالب واحد مرفوعة للأس ن.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">١ (جـ)</span><span class="src">كتاب الوزارة · صفحة ٩</span></div>
+    <div class="stage"><div class="qline"><span>أثبت أن</span><span>ق<sub>٠</sub>ن − <span class="frac"><span class="n">١</span><span class="d">٢</span></span> ق<sub>١</sub>ن + <span class="frac"><span class="n">١</span><span class="d">٢<sup>٢</sup></span></span> ق<sub>٢</sub>ن − ... + (−١/٢)<sup>ن</sup> ق<sub>ن</sub>ن = (١/٢)<sup>ن</sup></span></div></div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c35').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c35">
+      <div class="proof"><div class="step">نفك (١ − ١/٢)<sup>ن</sup> بمبرهنة ذات الحدين:</div><div class="step">= ق<sub>٠</sub>ن − <span class="frac"><span class="n">١</span><span class="d">٢</span></span> ق<sub>١</sub>ن + <span class="frac"><span class="n">١</span><span class="d">٢<sup>٢</sup></span></span> ق<sub>٢</sub>ن − ... + (−١/٢)<sup>ن</sup> ق<sub>ن</sub>ن</div><div class="step">والطرف الأيسر = (١/٢)<sup>ن</sup>، فالطرفين متساويين.</div></div>
+      <div class="why">القوس هنا (١ − ١ على ٢)، وقيمته ١ على ٢، فالمفكوك كله بيساوي ١ على ٢ مرفوعة للأس ن. وكل حد بياخد ١ على ٢ مرفوعة للأس ك بإشارة سالب لو ك فردي.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><span class="num">★ التحدي — قابلية القسمة</span><span class="src">كتاب الوزارة · صفحة ٩</span></div>
+    <div class="stage"><div class="qline"><span>باستخدام مبرهنة ذات الحدين أثبت أن</span><span>(٨<sup>ن</sup> − ١)</span><span>يقبل القسمة على ٧ (ن عدد صحيح موجب)</span></div></div>
+    <div class="act"><button class="btn" onclick="document.getElementById('c36').classList.toggle('on')">شوف الحل</button></div>
+    <div class="ans" id="c36">
+      <div class="proof"><div class="step">٨<sup>ن</sup> − ١ = (١ + ٧)<sup>ن</sup> − ١</div><div class="step">= [ ق<sub>٠</sub>ن + ٧ ق<sub>١</sub>ن + ٧<sup>٢</sup> ق<sub>٢</sub>ن + ... + ٧<sup>ن</sup> ق<sub>ن</sub>ن ] − ١</div><div class="step">= ٧ [ ق<sub>١</sub>ن + ٧ ق<sub>٢</sub>ن + ... + ٧<sup>ن−١</sup> ق<sub>ن</sub>ن ]</div><div class="step">والقوس الأخير عدد صحيح، إذن (٨<sup>ن</sup> − ١) يقبل القسمة على ٧.</div></div>
+      <div class="why">بنكتب ٨ على إنها ١ + ٧، ونفك القوس. الحد الأول في المفكوك هو ١، ولما نطرح منه الواحد يروح، وكل الحدود الباقية فيها ٧ على الأقل مرة واحدة، فنقدر ناخد ٧ عامل مشترك، ويبقى المقدار مضاعف للسبعة.</div>
     </div>
   </div>
   <div class="foot">دي الدروس ١-١ و ١-٢ من الفصل الأول. باقي دروس الفصل هتتضاف بنفس الشكل: كارت لكل سؤال، والحل مخفي ورا «شوف الحل».</div>
