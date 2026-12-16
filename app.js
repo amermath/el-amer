@@ -693,8 +693,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       : pct >= 50 ? 'محتاج مراجعة للدروس اللي غلطت فيها'
       : 'ابدأ من قواعد الدرس وبعدين جرّب تاني';
     var html = subbar(ex.title, 'النتيجة', '#/g/' + ex.grade + '/exams');
-    var gName = (gradeById[ex.grade] && gradeById[ex.grade].name) || ex.grade;
-    var lessonName = String(ex.title || '').replace(/^امتحان درس:\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '');
+    var titleParts = String(ex.title || '').split('·');
+    var gName = (titleParts.length > 1 ? titleParts.pop().trim() : '') || (gradeById[ex.grade] && gradeById[ex.grade].name) || ex.grade;
+    var lessonName = titleParts.join('·').replace(/^امتحان درس:\s*/, '').trim();
     var shareUrl = 'https://amermath.github.io/el-amer/#/x/' + ex.id;
     html += '<div class="result">' +
       '<div class="ring"><b>' + ar(score) + '</b><span>من ' + ar(n) + '</span></div>' +
@@ -721,12 +722,6 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '</div>';
     });
     html += '</div>';
-    html += '<div class="result__acts">' +
-      '<button class="btn btn--gold btn--block" id="xShare" type="button">شارك النتيجة على واتساب</button>' +
-      '<button class="btn btn--block" id="xCard" type="button">نزّل كارت النتيجة صورة</button>' +
-      '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
-      '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
-      '</div>';
     app.innerHTML = html;
     document.title = 'نتيجة ' + ex.title + ' · مستر عامر';
     var again = document.getElementById('xAgain');
