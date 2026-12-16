@@ -741,6 +741,7 @@ ${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${
     body: `${e.source ? `<p class="note">${esc(e.source)}</p>` : ''}
 <div class="cta"><a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a></div>
 <p class="note">الإجابة الصح وسبب الحل بيظهروا بعد ما تختار الاختيار — الامتحان بيتصحح لوحده في الآخر. الأسئلة تحت زي ما هي:</p>
+${e.id === 's3-pure-u5-l3' ? '<p class="note"><b>ملاحظة:</b> «لو» في الدرس ده هي اللوغاريتم الطبيعي، أساسه هـ.</p>' : ''}
 ${qHtml}
 ${sibs.length ? `<h2>امتحانات تانية · ${esc(g.name)}</h2><ul class="files">${sibs.map(x => `<li><a href="${esc(examHref(x))}">${esc(TXT(x.title))}</a><em>${qnum(x.count)} سؤال</em></li>`).join('')}</ul>` : ''}
 ${cross.length ? `<h2>بعد ما تحل</h2><p class="tags">${cross.map(([id, label]) => `<a href="/el-amer/${e.grade}/${id}/">${esc(label)}</a>`).join(' · ')}</p>` : ''}`,
