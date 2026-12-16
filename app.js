@@ -752,7 +752,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<img class="mark" src="icons/icon-192.png" alt="" width="38" height="38">' +
           '<span class="topbar__name"><strong>El amer</strong><small>سلسلة العامر · رياضيات</small></span>' +
         '</div>' +
-        '<button class="install-btn" id="installBtn" type="button" hidden>تثبيت</button>' +
+        '<button class="install-btn" id="installBtn" type="button" hidden>ثبّت</button>' +
       '</header>';
   }
 
