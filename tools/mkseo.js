@@ -382,6 +382,20 @@ const gradesLinks = D.grades.map(g => {
   return `<a class="s" href="/el-amer/${g.id}/"><b>${esc(g.name)}</b><span>${parts.join(' · ')}</span></a>`;
 }).join('\n');
 
+const SEC_CHAPTERS = {};
+EX.exams.forEach(e => {
+  if (!e.group || !/^s[123]$/.test(e.grade)) return;
+  const sl = String(e.group).replace(/^.*-c/, 'c');
+  const key = e.grade + '/' + sl;
+  if (!SEC_CHAPTERS[key]) SEC_CHAPTERS[key] = { grade: e.grade, sl, label: e.groupLabel || '', n: 0 };
+  SEC_CHAPTERS[key].n++;
+});
+const secChapHtml = Object.values(SEC_CHAPTERS).length
+  ? `<h2>فصول الثانوي — امتحان على كل درس</h2><ul class="files">${Object.values(SEC_CHAPTERS).map(c => {
+      const gname = (D.grades.find(x => x.id === c.grade) || {}).name || c.grade;
+      return `<li><a href="/el-amer/${c.grade}/ch/${c.sl}/">${esc(String(c.label).replace(/^البكالوريا\s*·\s*/, ''))}</a><em>${esc(gname)} · ${c.n} امتحان</em></li>`;
+    }).join('\n')}</ul>`
+  : '';
 writePage('grades', page({
   title: `رياضيات لكل الصفوف ${yearTxt()} · مذكرات وامتحانات مستر عامر`,
   desc: 'مكتبة رياضيات كاملة من الرابع الابتدائي للثالث الثانوي: مذكرات شرح وأسئلة، مراجعات، امتحانات تفاعلية، نماذج إدارات، وكتب الوزارة. إعداد مستر عامر عبدالناصر.',
@@ -390,6 +404,7 @@ writePage('grades', page({
   h1: 'رياضيات لكل الصفوف · من الرابع الابتدائي للثالث الثانوي',
   lead: 'اختار صفك تلاقي مذكرات الشرح والأسئلة، المراجعات، الامتحانات التفاعلية، نماذج الإدارات، وكتب الوزارة والتقييمات. كل المحتوى للترم الأول.',
   body: `<h2>الصفوف</h2><div class="grid">${gradesLinks}</div>
+${secChapHtml}
 <h2>إيه اللي موجود في كل صف</h2>
 <div class="card"><p>شرح العامر: شرح الدروس خطوة بخطوة بأمثلة محلولة وتمارين وواجب على كل درس.<br>
 مذكرات الأسئلة: أسئلة على كل درس بنفس ترتيب المنهج.<br>
@@ -469,8 +484,17 @@ ${lessonsBlock(g.id)}
     const list = gd.filter(x => x.section === s.id);
     let body = '';
     if (s.id === 'exams') {
+      const chMap = {};
+      exs.forEach(e => {
+        if (!e.group) return;
+        const sl = String(e.group).replace(/^.*-c/, 'c');
+        if (!chMap[sl]) chMap[sl] = { sl, label: e.groupLabel || '', n: 0, q: 0 };
+        chMap[sl].n++; chMap[sl].q += (e.count || 0);
+      });
+      const chList = Object.values(chMap);
+      const chHtml = chList.length ? `<h2>الفصول (${num(chList.length)})</h2><ul class="files">${chList.map(c => `<li><a href="/el-amer/${g.id}/ch/${c.sl}/">${esc(String(c.label).replace(/^البكالوريا\s*·\s*/, ''))}</a><em>${num(c.n)} امتحان · ${num(c.q)} سؤال</em></li>`).join('\n')}</ul>` : '';
       const rows = exs.map(e => `<li><a href="${esc(examHref(e))}">${esc(TXT(e.title))}</a><em>${num(e.count)} سؤال · تصحيح فوري · <a href="/el-amer/#/x/${esc(e.id)}">احلن دلوقتي</a></em></li>`).join('\n');
-      body = `<h2>الامتحانات (${num(exs.length)} امتحان · ${num(qTotal)} سؤال)</h2><ul class="files">${rows}</ul>`;
+      body = chHtml + `<h2>الامتحانات (${num(exs.length)} امتحان · ${num(qTotal)} سؤال)</h2><ul class="files">${rows}</ul>`;
     } else {
       const rows = list.map(d => {
         const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
@@ -700,14 +724,19 @@ EX.exams.forEach(e => {
 <p>${fmt(q.q)}</p>
 ${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${OPT_LABELS[k] || (k + 1) + ')'} ${fmt(o)}</li>`).join('')}</ul>` : ''}
 </div>`).join('\n');
-  const desc = `امتحان ${e.title.replace(/^امتحان\s*/, '')} — ${qnum(qs.length || e.count)} سؤال اختيار من متعدد في رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()}، تحله أونلاين وتشوف درجتك والإجابة الصح على طول.`;
+  const lessonName = String(e.title || '').replace(/^امتحان درس:\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '').trim();
+  const chapLabel = String(e.groupLabel || '').trim();
+  const chapShort = String(chapLabel).replace(/^البكالوريا\s*·\s*/, '').trim();
+  const chapSlug = String(e.group || '').replace(/^.*-c/, 'c');
+  const chapHref = e.group ? `/el-amer/${e.grade}/ch/${chapSlug}/` : '';
+  const desc = `امتحان على الدرس «${lessonName}»${chapShort ? ' — ' + chapShort : ''} في رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()}: ${qnum(qs.length || e.count)} سؤال اختيار من متعدد بدرجة فورية وحل كل سؤال مع السبب. تحله أونلاين على سلسلة العامر من غير تحميل.`;
   writePage(`${e.grade}/exams/${examSlug(e)}`, page({
     grade: e.grade, section: 'exams', math, digits: hiDigits ? 'hi' : 'we',
-    title: `${e.title} — حل أونلاين وتصحيح فوري · مستر عامر`,
+    title: `امتحان على الدرس «${lessonName}»${chapShort ? ' — ' + chapShort : ''} · رياضيات ${aliasOf(g)}`,
     desc,
     path: p,
-    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'امتحانات تفاعلية', href: `/el-amer/${g.id}/exams/` }, { label: e.title }]),
-    h1: e.title,
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, chapShort && chapHref ? { label: chapShort, href: chapHref } : { label: 'امتحانات تفاعلية', href: `/el-amer/${g.id}/exams/` }, { label: `امتحان الدرس: ${lessonName}` }].filter(Boolean)),
+    h1: `امتحان على الدرس: ${lessonName}`,
     lead: `رياضيات ${aliasOf(g)} · الترم الأول ${hiDigits ? toHindi(YEAR) : YEAR} · ${qnum(qs.length || e.count)} سؤال · تصحيح فوري`,
     body: `${e.source ? `<p class="note">${esc(e.source)}</p>` : ''}
 <div class="cta"><a class="btn" href="/el-amer/#/x/${esc(e.id)}">احلن الامتحان دلوقتي</a></div>
@@ -731,6 +760,57 @@ ${lesson ? `<a class="btn ghost" href="/el-amer${lesson.path}">شرح الدرس
           { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
           { '@type': 'ListItem', position: 3, name: 'امتحانات تفاعلية', item: url(`/${g.id}/exams/`) },
           { '@type': 'ListItem', position: 4, name: e.title, item: url(p) }] }
+      ]
+    }
+  }));
+});
+
+/* ---------- صفحة مستقلة لكل فصل ---------- */
+const CHAP = {};
+EX.exams.forEach(e => {
+  if (!e.group) return;
+  const slug = String(e.group).replace(/^.*-c/, 'c');
+  const key = e.grade + '/' + slug;
+  if (!CHAP[key]) CHAP[key] = { grade: e.grade, slug, label: e.groupLabel || '', exams: [] };
+  CHAP[key].exams.push(e);
+});
+const chapterLinksByGrade = {};
+Object.keys(CHAP).forEach(k => {
+  const ch = CHAP[k];
+  const g = D.grades.find(x => x.id === ch.grade) || { id: ch.grade, name: ch.grade };
+  const hiDigits = isHiGrade(g) || /bac|بكالوريا/i.test(ch.label);
+  HI = hiDigits;
+  const n2 = n => hiDigits ? toHindi(n) : String(n);
+  const label = String(ch.label).replace(/^البكالوريا\s*·\s*/, '');
+  const total = ch.exams.reduce((s, e) => s + (e.count || 0), 0);
+  const rows = ch.exams.map(e => {
+    const name = String(e.title).replace(/^امتحان درس:\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '');
+    return `<li><a href="${esc(examHref(e))}">${esc(name)}</a><em>${n2(e.count)} سؤال · تصحيح فوري · <a href="/el-amer/#/x/${esc(e.id)}">احلن دلوقتي</a></em></li>`;
+  }).join('\n');
+  const p = `/${ch.grade}/ch/${ch.slug}/`;
+  (chapterLinksByGrade[ch.grade] = chapterLinksByGrade[ch.grade] || []).push({ label, href: p, count: ch.exams.length });
+  const desc = `امتحانات تفاعلية على كل درس في ${label} — رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()}: ${n2(ch.exams.length)} امتحان و${n2(total)} سؤال بدرجة فورية وحل كل سؤال مع السبب.`;
+  writePage(`${ch.grade}/ch/${ch.slug}`, page({
+    grade: ch.grade, section: 'exams', math: true, digits: hiDigits ? 'hi' : 'we',
+    title: `${label} — امتحانات كل درس · رياضيات ${aliasOf(g)}`,
+    desc,
+    path: p,
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'امتحانات تفاعلية', href: `/el-amer/${g.id}/exams/` }, { label }]),
+    h1: label,
+    lead: `رياضيات ${aliasOf(g)} · الترم الأول ${hiDigits ? toHindi(YEAR) : YEAR} · ${n2(ch.exams.length)} امتحان · ${n2(total)} سؤال`,
+    body: `<h2>امتحانات الدروس (${n2(ch.exams.length)})</h2><ul class="files">${rows}</ul>`,
+    footLinks: `<a href="/el-amer/${g.id}/exams/">كل امتحانات ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>`,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        orgLd(),
+        { '@type': 'CollectionPage', name: label, description: TXT(desc), url: url(p), inLanguage: 'ar',
+          isPartOf: { '@type': 'CollectionPage', name: `امتحانات تفاعلية · ${g.name}`, url: url(`/${g.id}/exams/`) },
+          hasPart: ch.exams.map(e => ({ '@type': 'WebPage', name: e.title, url: url(examPath(e)) })) },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+          { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
+          { '@type': 'ListItem', position: 3, name: label, item: url(p) }] }
       ]
     }
   }));
