@@ -176,5 +176,10 @@ ${next && spec[next.id] ? `<a href="/el-amer/${grade}/l/${next.id}/">الدرس 
 });
 
 fs.writeFileSync(path.join(contentDir, 'manifest.json'), JSON.stringify(manifest, null, 1), 'utf8');
+
+const LESSON_INDEX = [];
+Object.keys(manifest).forEach(g => manifest[g].forEach(l => LESSON_INDEX.push({ id: l.id, grade: g, title: l.title, unit: l.unit, path: l.path })));
+fs.writeFileSync(path.join(ROOT, 'data', 'lessons.js'), 'window.ELAMER_LESSONS = ' + JSON.stringify(LESSON_INDEX) + ';\n', 'utf8');
+console.log('lessons index:', LESSON_INDEX.length);
 console.log('lesson pages:', written);
 Object.keys(manifest).forEach(g => console.log('  ', g, manifest[g].length));

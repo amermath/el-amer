@@ -907,6 +907,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         hay: normAr([d.title, d.groupLabel || '', g.name, s.name].join(' '))
       });
     });
+    (window.ELAMER_LESSONS || []).forEach(function (l) {
+      var lg = gradeById[l.grade] || {};
+      SIDX.push({
+        kind: 'lesson', ref: l,
+        hay: normAr([l.title, l.unit || '', lg.name, 'شرح', 'درس'].join(' '))
+      });
+    });
     (EXAMS.list || []).forEach(function (x) {
       var g = gradeById[x.grade] || {};
       SIDX.push({
@@ -924,6 +931,15 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<span class="doc__icon doc__icon--exam">' + ICONS.exam + '</span>' +
       '<span class="doc__text"><strong>' + esc(x.title) + '</strong>' +
       '<small>' + esc(g.name || '') + ' · ' + ar(x.count || 0) + ' سؤال' + (r ? ' · آخر نتيجة ' + ar(r.score) + ' من ' + ar(r.total) : '') + '</small></span>' +
+      '<span class="chev">' + ICONS.chev + '</span></a>';
+  }
+
+  function lessonRow(l) {
+    var g = gradeById[l.grade] || {};
+    return '<a class="doc" href="' + esc('.' + l.path) + '">' +
+      '<span class="doc__icon doc__icon--lesson">' + ICONS.book + '</span>' +
+      '<span class="doc__text"><strong>' + esc(l.title) + '</strong>' +
+      '<small>' + esc([g.name, l.unit].filter(Boolean).join(' · ')) + '</small></span>' +
       '<span class="chev">' + ICONS.chev + '</span></a>';
   }
 
@@ -957,7 +973,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       var docs = hits.filter(function (h) { return h.kind === 'doc'; });
       var exams = hits.filter(function (h) { return h.kind === 'exam'; });
+      var lessons = hits.filter(function (h) { return h.kind === 'lesson'; });
       var html = '';
+      if (lessons.length) {
+        html += '<div class="grouphead">شرح الدروس · ' + ar(lessons.length) + '</div><div class="list">' +
+          lessons.map(function (h) { return lessonRow(h.ref); }).join('') + '</div>';
+      }
       if (docs.length) {
         html += '<div class="grouphead">ملفات · ' + ar(docs.length) + '</div><div class="list">' +
           docs.map(function (h) {
