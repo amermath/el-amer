@@ -82,6 +82,9 @@ function body(t) {
   FRAC.lastIndex = 0;
   while ((m = FRAC.exec(t))) {
     var sign = m[1], before = t.slice(i, m.index);
+    var bare = /^[\u0621-\u064a]$/;
+    if (bare.test(m[2]) && bare.test(m[3])) { continue; }
+    if (/\^\s*$/.test(before)) { continue; }
     if (sign && /[0-9٠-٩πθ)²³سبصكلمنحأت]\s*$/.test(t.slice(0, m.index))) { before += sign; sign = ''; }
     out += symbols(before) + '<span class="frac"><span class="num">' + symbols(sign + m[2]) + '</span><span class="den">' + symbols(m[3]) + '</span></span>';
     i = FRAC.lastIndex;
@@ -89,8 +92,38 @@ function body(t) {
   return out + symbols(t.slice(i));
 }
 
+function mergeFracs(toks) {
+  var out = [];
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (t.k === 'atom' && t.v.indexOf('/') > 0 && t.v.indexOf('/') < t.v.length - 1) {
+      var parts = t.v.split('/');
+      var Lp = parts[0], Rp = parts.slice(1).join('/');
+      var unitRate = /^[\u0621-\u064a]$/.test(Lp) && /^[\u0621-\u064a]/.test(Rp);
+      var hasMath = /[0-9\u0660-\u0669\u221a^]/.test(t.v);
+      if (!unitRate && hasMath) {
+        out.push({ k: 'frac', num: { k: 'atom', v: Lp }, den: { k: 'atom', v: Rp }, lead: null });
+        continue;
+      }
+    }
+    if (t.k === 'atom' && t.v.charAt(0) === '/' && t.v.length > 1 && out.length) {
+      var den = { k: 'atom', v: t.v.slice(1) };
+      var num = out.pop();
+      var lead = null;
+      if (num.k === 'group' && out.length && out[out.length - 1].k === 'atom' &&
+          /^[0-9٠-٩]*(جذر|√)$/.test(out[out.length - 1].v)) {
+        lead = out.pop();
+      }
+      out.push({ k: 'frac', num: num, den: den, lead: lead });
+      continue;
+    }
+    out.push(t);
+  }
+  return out;
+}
+
 function renderInline(s, rtl, keepOrder) {
-  var toks = tokenize(s);
+  var toks = mergeFracs(tokenize(s));
   var ordered = (rtl && !keepOrder) ? toks.slice().reverse() : toks;
   return ordered.map(function (t) { return renderToken(t, rtl); }).join(' ');
 }
@@ -101,6 +134,15 @@ function renderToken(t, rtl) {
   var termDir = rtl ? 'rtl' : 'ltr';
   if (t.k === 'sqrt') return '<bdi dir="' + termDir + '" class="mtok">' + mEsc(t.sym) + renderToken(t.arg, rtl) + '</bdi>';
   if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
+  if (t.k === 'frac') {
+    var numHtml = t.num.k === 'group'
+      ? mEsc(t.num.sign || '') + '(' + renderInline(t.num.inner, true, true) + ')'
+      : renderToken(t.num, rtl).replace(/^<bdi[^>]*>|<\/bdi>$/g, '');
+    if (t.lead) numHtml = symbols(t.lead.v) + numHtml;
+    var denHtml = renderToken(t.den, rtl).replace(/^<bdi[^>]*>|<\/bdi>$/g, '');
+    return '<bdi dir="rtl" class="mtok"><span class="frac"><span class="num">' + numHtml +
+      '</span><span class="den">' + denHtml + '</span></span></bdi>';
+  }
   return '<bdi dir="' + termDir + '" class="mtok">' + body(t.v) + '</bdi>';
 }
 
@@ -121,7 +163,7 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.×÷½|±≠⇒∞]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جذر|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.×÷½|±≠⇒∞]| +)+/g;
 
 function mathify(s) {
   s = String(s == null ? '' : s).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
