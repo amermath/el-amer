@@ -1999,7 +1999,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function bindChrome() {
     var installBtn = document.getElementById('installBtn');
     if (installBtn) {
-      if (deferredPrompt || /iPad|iPhone|iPod/.test(navigator.userAgent)) installBtn.hidden = false;
+      var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      if (standalone) installBtn.hidden = true;
+      else if (deferredPrompt || /iPad|iPhone|iPod/.test(navigator.userAgent)) installBtn.hidden = false;
       installBtn.addEventListener('click', function () {
         if (deferredPrompt) {
           deferredPrompt.prompt();
