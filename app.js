@@ -1648,7 +1648,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     saveClass(code, name);
     var link = location.origin + location.pathname + '#/c/' + code;
     out.innerHTML = '<div class="tch__out">' +
-      '<div class="tch__ok">الفصل جاهز · ' + esc(name) + ' · ' + hi(ids.length) + ' درس</div>' +
+      '<div class="tch__ok">الفصل جاهز · ' + esc(name) + ' · ' + hi(ids.length) + (ids.length === 1 ? ' درس' : ' دروس') + '</div>' +
       '<label class="tch__lbl">كود الفصل</label>' +
       '<textarea class="tch__code" id="tCode" readonly rows="3">' + esc(code) + '</textarea>' +
       '<label class="tch__lbl">لينك الطلاب</label>' +
