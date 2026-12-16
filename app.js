@@ -1515,9 +1515,17 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     return out;
   }
+  function cleanExamTitle(t) {
+    return String(t || '')
+      .replace(/^امتحان (درس|مفهوم|مذكرة الأسئلة|تجريبي):\s*/, '')
+      .replace(/\s*·\s*[^·]+$/, '')
+      .trim();
+  }
   function lessonsOfGrade(gid) {
-    var L = window.ELAMER_LESSONS || [];
-    return L.filter(function (l) { return l.grade === gid; });
+    var E = (EXAMS && EXAMS.list) || [];
+    return E.filter(function (x) { return x.grade === gid; }).map(function (x) {
+      return { id: x.id, grade: x.grade, title: cleanExamTitle(x.title), unit: x.groupLabel || 'دروس', count: x.count };
+    });
   }
   function examById(id) {
     var E = (EXAMS && EXAMS.list) || [];
@@ -1525,10 +1533,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     return null;
   }
   function lessonTitleOf(examId) {
+    var x = examById(examId);
+    if (x) return cleanExamTitle(x.title);
     var L = window.ELAMER_LESSONS || [];
     for (var i = 0; i < L.length; i++) if (L[i].id === examId) return L[i].title;
-    var x = examById(examId);
-    return x ? String(x.title).replace(/^امتحان درس:\s*/, '').split('·')[0].trim() : examId;
+    return examId;
   }
   function todayKey() {
     var d = new Date();
