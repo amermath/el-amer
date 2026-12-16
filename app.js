@@ -1485,6 +1485,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------------- router ---------------- */
   /* ---------------- وضع المدرس: فصل افتراضي بدون أي سيرفر ---------------- */
+  function hi(n) {
+    return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
   function b64u(o) {
     var s = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
     return s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1628,7 +1631,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var el = document.getElementById('tCount');
     if (!el) return;
     var n = document.querySelectorAll('.tch__cb:checked').length;
-    el.textContent = n ? '· ' + ar(n) + ' درس مختار' : '';
+    el.textContent = n ? '· ' + hi(n) + ' درس مختار' : '';
   }
 
   function makeClass() {
@@ -1645,7 +1648,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     saveClass(code, name);
     var link = location.origin + location.pathname + '#/c/' + code;
     out.innerHTML = '<div class="tch__out">' +
-      '<div class="tch__ok">الفصل جاهز · ' + esc(name) + ' · ' + ar(ids.length) + ' درس</div>' +
+      '<div class="tch__ok">الفصل جاهز · ' + esc(name) + ' · ' + hi(ids.length) + ' درس</div>' +
       '<label class="tch__lbl">كود الفصل</label>' +
       '<textarea class="tch__code" id="tCode" readonly rows="3">' + esc(code) + '</textarea>' +
       '<label class="tch__lbl">لينك الطلاب</label>' +
@@ -1676,7 +1679,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       list.map(function (c) {
         var rows = classRows(c.code);
         return '<div class="tch__mineRow"><a href="#/m/' + esc(c.code) + '">' + esc(c.name) + '</a>' +
-          '<small>' + ar(rows.length) + ' نتيجة</small></div>';
+          '<small>' + hi(rows.length) + ' نتيجة</small></div>';
       }).join('') + '</div>';
   }
 
@@ -1690,7 +1693,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var full = 'AMC-' + String(code).replace(/^AMC-/, '');
     store.set('elamer.classctx', { code: full, name: p.n, g: p.g });
     var g = gradeById[p.g] || {};
-    var html = subbar(p.n, (g.name || p.g) + ' · ' + ar(p.l.length) + ' درس', '#/');
+    var html = subbar(p.n, (g.name || p.g) + ' · ' + hi(p.l.length) + ' درس', '#/');
     html += '<div class="tch">' +
       '<p class="tch__lead">اختار درس وحل امتحانه. في الآخر هتلاقي زرار يطلّعلك كود نتيجة تبعته للمدرس على واتساب.</p>' +
       '<div class="tch__mine">' +
@@ -1728,7 +1731,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var payload = { v: 1, t: 'r', k: classKey(ctx.code || ''), n: name, x: ex.id, s: score, q: n, d: todayKey() };
       var code = resultCode(payload);
       var msg = 'نتيجتي في ' + (ctx.name || 'فصل المدرس') + ': ' + name + ' — ' + lessonTitleOf(ex.id) +
-        ' — ' + ar(score) + ' من ' + ar(n) + '\n' + code;
+        ' — ' + hi(score) + ' من ' + hi(n) + '\n' + code;
       var wa = 'https://wa.me/?text=' + encodeURIComponent(msg);
       document.getElementById('cOut').innerHTML = '<div class="classsend__out">' +
         '<label class="tch__lbl">كود النتيجة</label>' +
@@ -1756,7 +1759,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var full = 'AMC-' + String(code).replace(/^AMC-/, '');
     saveClass(full, p.n);
     var key = classKey(full);
-    var html = subbar(p.n, 'لوحة الفصل · ' + ar(p.l.length) + ' درس', '#/t');
+    var html = subbar(p.n, 'لوحة الفصل · ' + hi(p.l.length) + ' درس', '#/t');
     html += '<div class="tch">' +
       '<p class="tch__lead">الزق هنا الرسائل أو الأكواد اللي وصلتك من الطلاب (كود AMR-…)، وهيطلعلك جدول بكل واحد حل إيه وجاب كام.</p>' +
       '<textarea class="tch__inp tch__paste" id="dPaste" rows="4" placeholder="الزق رسالة الطالب هنا…"></textarea>' +
@@ -1781,8 +1784,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       });
       saveClassRows(full, cur);
       document.getElementById('dMsg').innerHTML = '<p class="tch__hint">' +
-        (got.length ? 'اتقري ' + ar(got.length) + ' كود · اتضاف ' + ar(added) + ' جديد' : 'مفيش أكواد في الكلام ده') +
-        (other ? ' · ' + ar(other) + ' كود من فصل تاني' : '') + '</p>';
+        (got.length ? 'اتقري ' + hi(got.length) + ' كود · اتضاف ' + hi(added) + ' جديد' : 'مفيش أكواد في الكلام ده') +
+        (other ? ' · ' + hi(other) + ' كود من فصل تاني' : '') + '</p>';
       document.getElementById('dPaste').value = '';
       paintDashTable(full);
     });
@@ -1795,12 +1798,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!box) return;
     var rows = classRows(full).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     if (!rows.length) { box.innerHTML = '<p class="tch__hint">لسه مفيش نتايج.</p>'; return; }
-    var html = '<div class="grouphead">النتايج (' + ar(rows.length) + ')</div>' +
+    var html = '<div class="grouphead">النتايج (' + hi(rows.length) + ')</div>' +
       '<table class="tch__tbl"><thead><tr><th>الطالب</th><th>الدرس</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var pct = r.q ? Math.round(r.s / r.q * 100) : 0;
         return '<tr><td>' + esc(r.n) + '</td><td>' + esc(lessonTitleOf(r.x)) + '</td>' +
-          '<td>' + ar(r.s) + ' من ' + ar(r.q) + ' (' + ar(pct) + '%)</td><td>' + esc(r.d || '') + '</td></tr>';
+          '<td>' + hi(r.s) + ' من ' + hi(r.q) + ' (' + hi(pct) + '%)</td><td>' + esc(r.d || '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '<div class="tch__acts">' +
       '<button class="btn btn--block" id="dCsv" type="button">نزّل الجدول CSV</button>' +
