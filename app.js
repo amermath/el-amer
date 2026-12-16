@@ -2055,6 +2055,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     el.id = 'offlineBar';
     el.className = 'offline-bar';
     el.textContent = 'مفيش نت دلوقتي · بتشتغل من النسخة المحفوظة على تليفونك';
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (e) {
+        if (!e || !e.usage) return;
+        var mb = (e.usage / 1048576).toFixed(1);
+        el.textContent = 'مفيش نت دلوقتي · المحفوظ على تليفونك ' + mb + ' ميجا';
+      }).catch(function () {});
+    }
     document.body.insertBefore(el, document.body.firstChild);
   }
   window.addEventListener('online', onlineState);

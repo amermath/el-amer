@@ -1,8 +1,9 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v199';
+const CACHE = 'elamer-v200';
 const SHELL = [
   './',
   './index.html',
+  './offline.html',
   './about/',
   './styles.css',
   './app.js',
@@ -102,6 +103,9 @@ self.addEventListener('fetch', (e) => {
     const res = await network;
     if (res) return res;
     if (req.mode === 'navigate') {
+      /* صفحة ما اتزارتش قبل كده: نوضّح للمستخدم إنه أوفلاين بدل ما نعرضله الرئيسية */
+      const off = await caches.match('./offline.html') || await cache.match('./offline.html');
+      if (off) return off;
       const shell = await cache.match('./index.html');
       if (shell) return shell;
     }
