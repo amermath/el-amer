@@ -1534,22 +1534,24 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
   function encodeClass(gid, units, lessonPicks) {
     var gi = gradeIdxOf(gid);
-    if (gi < 1 || units.length > 31) return null;
+    var all = unitsFor(gid);
+    units = (units || []).filter(function (u) { return u >= 0 && u < all.length; });
+    if (gi < 1 || !units.length || units.length > 31) return null;
     var mask = 0;
     units.forEach(function (u) { mask |= (1 << u); });
     var body = 'AM' + b36(gi) + pad36(b36(mask), 2);
     var anyLessons = false;
     units.forEach(function (u) {
       var sel = lessonPicks[u];
-      if (sel && sel.length && sel.length < unitsFor(gid)[u].exams.length) anyLessons = true;
+      if (sel && sel.length && sel.length < all[u].exams.length && all[u].exams.length <= 30) anyLessons = true;
     });
     if (anyLessons) {
       body += 'L';
       units.forEach(function (u) {
-        var all = unitsFor(gid)[u].exams.length;
+        var cnt = all[u].exams.length;
         var sel = lessonPicks[u] || [];
         var m = 0;
-        if (!sel.length || sel.length === all) { for (var i = 0; i < all; i++) m |= (1 << i); }
+        if (!sel.length || sel.length === cnt) { for (var i = 0; i < cnt; i++) m |= (1 << i); }
         else sel.forEach(function (i) { m |= (1 << i); });
         body += pad36(b36(m), 4);
       });
