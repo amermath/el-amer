@@ -24,7 +24,6 @@ function lessonsBlock(grade) {
 }
 
 const SECTIONS = [
-  { id: 'summaries', hint: 'تلخيص كل درس', name: 'تلخيصات', title: 'التلخيصات', lead: 'تلخيص كل درس في الرياضيات، مكتوب ومظبوط للمراجعة السريعة قبل الحصة والامتحان.' },
   { id: 'reviews', hint: 'مراجعة قبل الامتحان', name: 'مراجعات', title: 'المراجعات', lead: 'مراجعات نهائية وأسئلة متوقعة على منهج الترم الأول كله.' },
   { id: 'sharh', hint: 'شرح الدروس خطوة بخطوة', name: 'شرح العامر', title: 'شرح العامر', lead: 'شرح الدروس خطوة بخطوة بأمثلة محلولة وتمارين متدرجة وواجب على كل درس.' },
   { id: 'questions', hint: 'أسئلة على كل درس', name: 'مذكرات الأسئلة', title: 'مذكرات الأسئلة', lead: 'أسئلة على كل درس بنفس ترتيب المنهج، ومعاها مساحة للحل.' },
@@ -647,8 +646,7 @@ EX.exams.forEach(e => {
   const cross = [
     ['answers', `مفاتيح إجابات امتحانات ${aliasOf(g)}`],
     ['models', `نماذج امتحانات ${aliasOf(g)}`],
-    ['sharh', `شرح رياضيات ${aliasOf(g)}`],
-    ['summaries', `تلخيصات رياضيات ${aliasOf(g)}`]
+    ['sharh', `شرح رياضيات ${aliasOf(g)}`]
   ].filter(([id]) => gradeSecs.has(id));
   const math = true; // كل صفحات الامتحانات فيها رياضيات — لازم CSS الكسور والأسس
   const hiDigits = isHiGrade(g) || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));

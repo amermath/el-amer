@@ -1,7 +1,7 @@
 /* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.6.6',
-  updated: '2026-12-15',
+  version: '3.6.7',
+  updated: '2026-12-16',
   grades: [
     {
       "id": "p4",
@@ -1642,7 +1642,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p4-summaries-1",
       "grade": "p4",
-      "section": "summaries",
+      "section": "reviews",
       "group": null,
       "groupLabel": null,
       "title": "تلخيصات العامر رابع ابتدائي ترم أول",
@@ -1656,7 +1656,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p1-summaries-1",
       "grade": "p1",
-      "section": "summaries",
+      "section": "reviews",
       "group": null,
       "groupLabel": null,
       "title": "تلخيصات العامر أولى إعدادي ترم أول",
@@ -1670,7 +1670,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p2-summaries-1",
       "grade": "p2",
-      "section": "summaries",
+      "section": "reviews",
       "group": null,
       "groupLabel": null,
       "title": "تلخيصات العامر تانية إعدادي ترم أول",
@@ -1684,7 +1684,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p3-summaries-1",
       "grade": "p3",
-      "section": "summaries",
+      "section": "reviews",
       "group": null,
       "groupLabel": null,
       "title": "تلخيصات العامر تالتة إعدادي جبر ترم أول",
@@ -1698,7 +1698,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p3-summaries-2",
       "grade": "p3",
-      "section": "summaries",
+      "section": "reviews",
       "group": null,
       "groupLabel": null,
       "title": "تلخيصات العامر تالتة إعدادي هندسة وإحصاء ترم أول",
@@ -1712,7 +1712,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p6-summaries-1",
       "grade": "p6",
-      "section": "summaries",
+      "section": "reviews",
       "group": null,
       "groupLabel": null,
       "title": "تلخيصات العامر سادس ابتدائي ترم أول",
@@ -1740,7 +1740,7 @@ window.ELAMER_CONTENT = {
     {
       "id": "p5-summaries-1",
       "grade": "p5",
-      "section": "summaries",
+      "section": "reviews",
       "group": null,
       "groupLabel": null,
       "title": "تلخيصات العامر خامس ابتدائي ترم أول",

@@ -6,8 +6,6 @@
   var AR = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
   var SECTIONS = [
-    { id: 'summaries', name: 'التلخيصات', short: 'التلخيصات', tone: 'indigo', icon: 'summary',
-      hint: 'تلخيص كل درس' },
     { id: 'reviews', name: 'المراجعات', short: 'المراجعات', tone: 'rose', icon: 'note',
       hint: 'مراجعة قبل الامتحان' },
     { id: 'sharh', name: 'شرح العامر', short: 'الشرح', tone: 'cyan', icon: 'book',
@@ -833,6 +831,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   function renderSection(gradeId, sectionId) {
+    /* التلخيصات بقت جوه المراجعات — الروابط القديمة بتتحوّل بدل ما تدي 404 */
+    if (sectionId === 'summaries') { location.replace('#/g/' + gradeId + '/reviews'); return; }
     var g = gradeById[gradeId], s = sectionById[sectionId];
     if (!g || !s) { location.hash = '#/'; return; }
     digitHindi = isHiGradeId(g.id);
