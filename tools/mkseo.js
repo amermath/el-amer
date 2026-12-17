@@ -8,6 +8,22 @@ global.window = {};
 eval(fs.readFileSync(path.join(ROOT, 'data/content.js'), 'utf8'));
 const D = window.ELAMER_CONTENT;
 const EX = JSON.parse(fs.readFileSync(path.join(ROOT, 'exams/index.json'), 'utf8'));
+
+/* --only <id,id,...> | --only auto : توليد صفحات الامتحانات دي بس (بيستخدمه tools/publish-exams.sh) */
+const ONLY = (() => {
+  const i = process.argv.indexOf('--only');
+  if (i < 0) return null;
+  let v = process.argv[i + 1] || 'auto';
+  if (v === 'auto') {
+    const out = require('child_process').execSync('git status --porcelain exams', { cwd: ROOT }).toString();
+    v = out.split('\n').map(l => l.slice(3).trim())
+      .filter(f => /^exams\/.+\.json$/.test(f))
+      .map(f => f.replace(/^exams\//, '').replace(/\.json$/, '')).join(',');
+  }
+  const ids = v.split(',').map(x => x.trim()).filter(Boolean);
+  return ids.length ? new Set(ids) : null;
+})();
+const ONLY_PATHS = new Set();
 let LESSONS = {};
 try { LESSONS = JSON.parse(fs.readFileSync(path.join(__dirname, 'lessons/manifest.json'), 'utf8')); } catch (e) { LESSONS = {}; }
 function lessonsBlock(grade) {
@@ -372,6 +388,7 @@ function orgLd() {
 
 const written = [];
 function writePage(p, html) {
+  if (ONLY && !ONLY_PATHS.has(p)) return;   // وضع --only: اكتب صفحات الامتحانات المطلوبة بس
   const dir = path.join(ROOT, p);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
@@ -708,11 +725,13 @@ ${unitHtml}`,
 /* ---------- صفحة مستقلة لكل امتحان ---------- */
 const OPT_LABELS = ['أ)', 'ب)', 'ج)', 'د)'];
 EX.exams.forEach(e => {
+  if (ONLY && !ONLY.has(e.id)) return;
   const g = D.grades.find(x => x.id === e.grade) || { id: e.grade, name: e.grade };
   let data = null;
   try { data = JSON.parse(fs.readFileSync(path.join(ROOT, e.file), 'utf8')); } catch (err) { data = null; }
   const qs = (data && data.questions) || [];
   const p = examPath(e);
+  if (ONLY) ONLY_PATHS.add(p.replace(/^\/+|\/+$/g, ''));
   const lesson = (LESSONS[e.grade] || []).find(l => l.id === e.id);
   const sibs = EX.exams.filter(x => x.grade === e.grade && x.id !== e.id).slice(0, 10);
   const gradeSecs = new Set(docs.filter(d => d.grade === e.grade).map(d => d.section));
@@ -860,6 +879,7 @@ writePage('about', page({
 
 /* ---------- sitemap + robots ---------- */
 const today = new Date().toISOString().slice(0, 10);
+if (ONLY) { console.log('pages:', written.length); console.log(written.join('\n')); process.exit(0); }
 const sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
 sm.push(`  <url><loc>${BASE}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`);
 written.forEach(p => {
