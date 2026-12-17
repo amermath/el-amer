@@ -519,3 +519,35 @@ h1,h2,h3,p{margin:0}
 .tch__adv summary::-webkit-details-marker{display:none}
 .tch__mineRow a.btn{color:#fff;text-decoration:none;flex:none}
 .tch__mineRow span{flex:1}
+
+/* ---- آخر امتحان على الرئيسية ---- */
+.lastexam{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:13px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.lastexam__ring{flex:none;width:56px;height:56px;border-radius:50%;background:var(--gold-soft);color:var(--navy);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:16px;line-height:1.15}
+.lastexam__ring small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.lastexam__txt{flex:1;min-width:0}
+.lastexam__txt strong{display:block;font-size:14px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.lastexam__txt small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+.lastexam__acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.lastexam__acts .btn{font-size:12.5px;padding:7px 12px}
+
+/* ---- ورقة طباعة الامتحان ---- */
+.print-sheet{display:none}
+@media print{
+  body.printing > *:not(.print-sheet){display:none !important}
+  body.printing{background:#fff !important;background-image:none !important}
+  body.printing .print-sheet{display:block !important;color:#111;font-family:'Cairo',Tahoma,sans-serif}
+  .print-sheet .psheet__brand{font-size:11pt;font-weight:800;color:#0E1E3A;border-bottom:1.2pt solid #C9A227;padding-bottom:2mm}
+  .print-sheet h1{font-size:14pt;font-weight:800;margin:3mm 0 1mm;color:#0E1E3A}
+  .print-sheet .psheet__meta{font-size:9.5pt;color:#444;margin-bottom:3mm}
+  .print-sheet .psheet__who{display:flex;gap:6mm;flex-wrap:wrap;font-size:10pt;font-weight:700;margin-bottom:4mm}
+  .print-sheet ol{list-style:none;padding:0;margin:0}
+  .print-sheet li{margin-bottom:3.2mm;page-break-inside:avoid;break-inside:avoid;font-size:11pt}
+  .print-sheet .psheet__row{display:flex;gap:2.5mm;align-items:flex-start}
+  .print-sheet .psheet__n{flex:none;min-width:6mm;font-weight:800;color:#0E1E3A}
+  .print-sheet .psheet__q{font-weight:700;line-height:1.75}
+  .print-sheet .psheet__opts{display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm;margin-top:1.4mm;font-size:10.5pt}
+  .print-sheet .psheet__foot{margin-top:6mm;border-top:.6pt solid #bbb;padding-top:2mm;font-size:8.5pt;color:#666;text-align:center}
+  .print-sheet img.qimg{max-width:100%;max-height:45mm}
+}

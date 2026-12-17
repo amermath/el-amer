@@ -356,8 +356,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     return out + mEsc(s.slice(pos));
   }
+  /* بعض الأسئلة جاية من المذكرات بعلامات $...$ حوالين المعادلة — دي علامات حجز
+     مش جزء من السؤال، فبنشيلها قبل العرض عشان الطالب يشوف المعادلة نفسها */
+  function cleanMathDelims(s) {
+    return String(s == null ? '' : s).replace(/\\\(|\\\)|\\\[|\\\]/g, '').replace(/\$/g, '');
+  }
   function examMath(ex, s) {
-    var text = normDigits(s, hindiDigitsFor(ex));
+    var text = normDigits(cleanMathDelims(s), hindiDigitsFor(ex));
     return ex && /^p[1-6]$/.test(ex.grade) ? westExamMath(text) : mathify(text);
   }
 
@@ -571,6 +576,50 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       });
   }
 
+  /* ---------------- طباعة الامتحان ---------------- */
+  function printExamSheet(ex) {
+    digitHindi = hindiDigitsFor(ex);
+    var g = gradeById[ex.grade] || {};
+    var n = ex.questions.length;
+    var html = '<div class="psheet__brand">سلسلة العامر · مستر عامر للرياضيات · ' + esc(g.name || '') + '</div>' +
+      '<h1>' + esc(ex.title) + '</h1>' +
+      '<div class="psheet__meta">' + 'عدد الأسئلة: ' + ar(n) + (ex.source ? ' · ' + esc(ex.source) : '') + '</div>' +
+      '<div class="psheet__who"><span>الاسم: ....................................</span><span>الفصل: ..................</span><span>التاريخ: ..................</span></div>' +
+      '<ol>';
+    ex.questions.forEach(function (q, qi) {
+      html += '<li><div class="psheet__row"><span class="psheet__n">' + ar(qi + 1) + '</span>' +
+        '<div class="psheet__q">' + examMath(ex, q.q) + '</div></div>' +
+        (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') +
+        '<div class="psheet__opts">' +
+        q.options.map(function (op, idx) {
+          return '<span>' + ['أ', 'ب', 'ج', 'د'][idx] + ') ' + examMath(ex, op) + '</span>';
+        }).join('') +
+        '</div></li>';
+    });
+    html += '</ol><div class="psheet__foot">amermath.github.io/el-amer · سلسلة العامر · مستر عامر</div>';
+    var box = document.getElementById('printSheet');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'printSheet';
+      box.className = 'print-sheet';
+      document.body.appendChild(box);
+    }
+    box.innerHTML = html;
+    document.body.classList.add('printing');
+    var done = false;
+    function cleanup() {
+      if (done) return;
+      done = true;
+      document.body.classList.remove('printing');
+      if (box.parentNode) box.parentNode.removeChild(box);
+      window.removeEventListener('afterprint', cleanup);
+    }
+    window.addEventListener('afterprint', cleanup);
+    setTimeout(function () { window.print(); }, 80);
+    setTimeout(cleanup, 120000);
+    track('طبع امتحان', { exam: ex.id });
+  }
+
   function renderExamIntro() {
     digitHindi = hindiDigitsFor(X.exam);
     var ex = X.exam, n = ex.questions.length;
@@ -581,11 +630,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<p>' + esc(ex.source || '') + '</p>' +
         '<div class="examintro__meta"><span>' + ar(n) + ' سؤال</span><span>تصحيح فوري</span><span>درجة ومراجعة</span></div>' +
         '<button class="btn btn--gold btn--block" id="xStart" type="button">ابدأ الامتحان</button>' +
+        '<button class="btn btn--block" id="xPrint" type="button">اطبع الامتحان ورقة</button>' +
       '</div>' +
       '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
     document.title = ex.title + ' · مستر عامر';
     var b = document.getElementById('xStart');
     if (b) b.addEventListener('click', function () { X.i = 0; X.picks = []; X.revealed = false; X.qs = null; renderQuestion(); });
+    var pr = document.getElementById('xPrint');
+    if (pr) pr.addEventListener('click', function () { printExamSheet(ex); });
     bindChrome();
   }
 
@@ -834,6 +886,52 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   /* ---------------- views ---------------- */
+  /* ---------------- آخر امتحان (ملخص على الرئيسية) ---------------- */
+  function lastExam() {
+    var all = examResults(), best = null, bestId = '';
+    Object.keys(all || {}).forEach(function (id) {
+      var r = all[id];
+      if (!r || !r.at || !r.total) return;
+      if (!best || r.at > best.at) { best = r; bestId = id; }
+    });
+    if (!best) return null;
+    var ex = examById(bestId);
+    var lesson = null;
+    (window.ELAMER_LESSONS || []).forEach(function (l) { if (l.id === bestId) lesson = l; });
+    return { id: bestId, r: best, ex: ex, lesson: lesson };
+  }
+
+  function lastExamCard() {
+    var L = lastExam();
+    if (!L) return '';
+    var title = L.ex ? cleanExamTitle(L.ex.title) : L.id;
+    var gid = L.ex ? L.ex.grade : '';
+    var g = gradeById[gid] || {};
+    var pct = Math.round(L.r.score / L.r.total * 100);
+    var msg = pct >= 90 ? 'ممتاز، جاهز للامتحان'
+      : pct >= 75 ? 'كويس، راجع الغلط بس'
+      : pct >= 50 ? 'محتاج مراجعة للدرس ده'
+      : 'ابدأ من شرح الدرس تاني';
+    var when = '';
+    var d = new Date(L.r.at);
+    var days = Math.floor((Date.now() - L.r.at) / 86400000);
+    if (days <= 0) when = 'النهاردة';
+    else if (days === 1) when = 'امبارح';
+    else when = 'من ' + ar(days) + ' يوم';
+    return '<div class="lastexam">' +
+      '<div class="lastexam__ring">' + ar(L.r.score) + '<small>من ' + ar(L.r.total) + '</small></div>' +
+      '<div class="lastexam__txt">' +
+        '<strong>آخر امتحان: ' + esc(title) + '</strong>' +
+        '<small>' + esc([g.name, ar(pct) + '%', when].filter(Boolean).join(' · ')) + '</small>' +
+        '<div class="lastexam__acts">' +
+          (L.lesson ? '<a class="btn btn--gold" href="' + esc('.' + L.lesson.path) + '">راجع الشرح</a>' : '') +
+          '<a class="btn" href="#/x/' + esc(L.id) + '">حلّه تاني</a>' +
+          (L.ex ? '<a class="btn" href="#/g/' + esc(gid) + '/exams">كل امتحانات الصف</a>' : '') +
+        '</div>' +
+      '</div>' +
+      '</div>';
+  }
+
   function renderHome() {
     digitHindi = false;
     var totalDocs = D.docs.filter(Boolean).length;
@@ -856,6 +954,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<button class="search__clear" id="qClear" type="button" hidden>✕</button></div></div>';
 
     html += '<div id="searchResults"></div>';
+    html += lastExamCard();
     html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn btn--gold" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
