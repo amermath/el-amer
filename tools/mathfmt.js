@@ -205,8 +205,8 @@ function normDigits(s, hindi) {
 function runHasArabic(t) { return /[\u0621-\u064a٠-٩]/.test(t); }
 
 function fmtRun(t) {
-  // المعادلات فيها = أو مقارنة بتتقرا شمال-يمين
-  var rtl = !/[=≠≤≥<>]/.test(t) && runHasArabic(t);
+  // نفس قاعدة التطبيق التفاعلي: المعادلة اللي فيها رموز عربية تتقري يمين-شمال
+  var rtl = runHasArabic(t);
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
