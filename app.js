@@ -749,6 +749,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var all = examResults();
     all[ex.id] = { score: score, total: n, at: Date.now() };
     store.set('elamer.examresults', all);
+    weekSaveResult(ex, score, n);
     var pct = Math.round(score / n * 100);
     var msg = pct >= 90 ? 'ممتاز · جاهز للامتحان'
       : pct >= 75 ? 'كويس جدًا · راجع الغلط بس'
@@ -955,7 +956,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
     html += '<div id="searchResults"></div>';
     html += lastExamCard();
-    html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn btn--gold" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn btn--gold" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -1594,6 +1595,81 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     form.addEventListener('submit',function(ev){ev.preventDefault(); if(build(grade.value,today,date.value,false)) store.set(STUDY_PLAN,{grade:grade.value,start:today,exam:date.value});});
     if(p.grade && p.start && p.exam) build(p.grade,p.start,p.exam,dayNum(p.exam)<dayNum(today));
   }
+  function weekStart(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var back = (x.getDay() + 1) % 7; /* الأسبوع بيبدأ السبت */
+    x.setDate(x.getDate() - back);
+    return x;
+  }
+  function weekKey(d) {
+    var s = weekStart(d);
+    return s.getFullYear() + '-' + ('0' + (s.getMonth() + 1)).slice(-2) + '-' + ('0' + s.getDate()).slice(-2);
+  }
+  function weekData() {
+    var W = store.get('elamer.week', null);
+    if (!W || W.w !== weekKey(new Date())) W = { w: weekKey(new Date()), best: {}, tries: 0 };
+    W.best = W.best || {};
+    return W;
+  }
+  function weekSaveResult(ex, score, n) {
+    var W = weekData();
+    W.tries = (W.tries || 0) + 1;
+    var prev = W.best[ex.id];
+    var pct = n ? score / n : 0;
+    if (!prev || pct > prev.score / prev.total) {
+      W.best[ex.id] = { score: score, total: n, at: Date.now(), title: cleanExamTitle(ex.title), grade: ex.grade };
+    }
+    store.set('elamer.week', W);
+  }
+
+  function renderWeek() {
+    var W = weekData();
+    var ids = Object.keys(W.best).sort(function (a, b) {
+      var A = W.best[a], B = W.best[b];
+      return (B.score / B.total) - (A.score / A.total) || B.at - A.at;
+    });
+    var bestPct = 0, sumPct = 0;
+    ids.forEach(function (id) {
+      var r = W.best[id];
+      var p = r.total ? Math.round(r.score / r.total * 100) : 0;
+      sumPct += p;
+      if (p > bestPct) bestPct = p;
+    });
+    var avg = ids.length ? Math.round(sumPct / ids.length) : 0;
+    var html = subbar('تحدي الأسبوع', 'من السبت للجمعة · أفضل نتيجة لكل درس', '#/');
+    html += '<div class="week">' +
+      '<div class="week__stats">' +
+        '<div class="week__stat"><b>' + ar(W.tries || 0) + '</b><span>امتحان محلول</span></div>' +
+        '<div class="week__stat"><b>' + ar(ids.length) + '</b><span>درس</span></div>' +
+        '<div class="week__stat"><b>' + ar(bestPct) + '%</b><span>أحسن نتيجة</span></div>' +
+      '</div>' +
+      (ids.length
+        ? '<p class="week__lead">متوسط نتايجك الأسبوع ده ' + ar(avg) + '%. كل درس محسوب بأحسن نتيجة ليك، والنتيجة بتتحدث لما تكسر رقمك.</p>'
+        : '<p class="week__lead">لسه مفيش نتايج الأسبوع ده. حل أي امتحان وهيبان هنا على طول، وأحسن نتيجة لكل درس هي اللي بتتحسب.</p>') +
+      '</div>';
+    if (ids.length) {
+      html += '<div class="list">' + ids.map(function (id) {
+        var r = W.best[id];
+        var p = r.total ? Math.round(r.score / r.total * 100) : 0;
+        return '<a class="doc" href="#/x/' + esc(id) + '">' +
+          '<span class="week__pct">' + ar(p) + '%</span>' +
+          '<span class="doc__text"><strong>' + esc(r.title || id) + '</strong>' +
+          '<small>' + ar(r.score) + ' من ' + ar(r.total) + ' · ' + esc((gradeById[r.grade] || {}).name || '') + '</small></span>' +
+          '<span class="chev">' + ICONS.chev + '</span></a>';
+      }).join('') + '</div>';
+    }
+    var grades = gradeList();
+    html += '<div class="grouphead">جرّب درس جديد</div><div class="study-shortcuts">' +
+      (grades.length ? grades.map(function (g) {
+        return '<a class="btn" href="#/g/' + esc(g.id) + '/exams">' + esc(g.name) + '</a>';
+      }).join('') : '') + '</div>';
+    html += '<div class="note">النتايج دي محفوظة على الجهاز ده بس، من غير حساب. أول ما يبدأ أسبوع جديد بيتصفّر التحدي وتبدأ من جديد.</div>';
+    html += footer();
+    app.innerHTML = html;
+    document.title = 'تحدي الأسبوع · مستر عامر';
+    bindChrome();
+  }
+
   function renderStudyProgress() {
     var plan=store.get(STUDY_PLAN,{}) || {}, active=store.get('elamer.study.progressGrade',plan.grade || 's1');
     app.innerHTML=subbar('تقدّمي','رياضيات · الترم الأول','#/')+'<div class="study-panel"><p>التقدم والدرجات محفوظين على المتصفح ده، من غير حساب. الدرجة المعروضة هي آخر محاولة لكل اختبار.</p><div class="study-fields"><label>الصف<select id="progress-grade">'+studyGrades(active)+'</select></label></div><a class="btn" href="#/study">خطة المذاكرة</a></div><div id="progress-out"></div>'+footer();
@@ -2048,12 +2124,36 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     bindChrome();
   }
 
+  /* ترتيب الفصل: متوسط نسبة كل طالب في كل الامتحانات اللي بعتها */
+  function dashRanking(rows) {
+    var map = {}, list = [];
+    rows.forEach(function (r) {
+      var n = String(r.n || 'طالب').trim() || 'طالب';
+      var pct = r.q ? Math.round(r.s / r.q * 100) : 0;
+      if (!map[n]) { map[n] = { n: n, sum: 0, cnt: 0, best: 0, last: 0 }; list.push(map[n]); }
+      var o = map[n];
+      o.sum += pct; o.cnt += 1;
+      if (pct > o.best) o.best = pct;
+      if ((r.at || 0) > o.last) o.last = r.at;
+    });
+    list.forEach(function (o) { o.avg = o.cnt ? Math.round(o.sum / o.cnt) : 0; });
+    list.sort(function (a, b) { return b.avg - a.avg || b.best - a.best || b.cnt - a.cnt; });
+    return list;
+  }
+
   function paintDashTable(full) {
     var box = document.getElementById('dTable');
     if (!box) return;
     var rows = classRows(full).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     if (!rows.length) { box.innerHTML = '<p class="tch__hint">لسه مفيش نتايج.</p>'; return; }
-    var html = '<div class="grouphead">النتايج (' + hi(rows.length) + ')</div>' +
+    var rank = dashRanking(rows);
+    var html = '<div class="grouphead">ترتيب الفصل · ' + hi(rank.length) + (rank.length === 1 ? ' طالب' : ' طلاب') + '</div>' +
+      '<div class="tch__rank">' + rank.map(function (o, i) {
+        return '<div class="tch__rankRow"><span class="tch__rankNo">' + hi(i + 1) + '</span>' +
+          '<span class="tch__rankName">' + esc(o.n) + '<small>' + hi(o.cnt) + ' امتحان · أحسن ' + hi(o.best) + '%</small></span>' +
+          '<span class="tch__rankPct">' + hi(o.avg) + '%</span></div>';
+      }).join('') + '</div>';
+    html += '<div class="grouphead">النتايج (' + hi(rows.length) + ')</div>' +
       '<table class="tch__tbl"><thead><tr><th>الطالب</th><th>الدرس</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var pct = r.q ? Math.round(r.s / r.q * 100) : 0;
@@ -2095,6 +2195,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     closeViewer();
     var m;
     if (h === '/study') { renderStudyPlan(); window.scrollTo(0, 0); return; }
+    if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
     if (h === '/t') { renderTeacherNew(); window.scrollTo(0, 0); return; }
