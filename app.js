@@ -1971,8 +1971,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<label class="tch__lbl">لينك الطلاب (اختياري)</label>' +
       '<textarea class="tch__code" id="tLink" readonly rows="2">' + esc(link) + '</textarea>' +
       '<div class="tch__acts">' +
+      '<a class="btn btn--gold btn--block" href="' + esc('https://wa.me/?text=' + encodeURIComponent('فصل «' + name + '» على سلسلة العامر — رياضيات مستر عامر\nالكود: ' + code + '\nافتح من هنا: ' + link)) + '" target="_blank" rel="noopener">ابعت اللينك والكود على واتساب</a>' +
       '<button class="btn btn--block" id="tCopy" type="button">انسخ اللينك</button>' +
-      '<a class="btn btn--gold btn--block" href="#/c/' + esc(code) + '">افتح صفحة الطالب</a>' +
+      '<a class="btn btn--block" href="#/c/' + esc(code) + '">افتح صفحة الطالب</a>' +
       '<a class="btn btn--block" href="#/m/' + esc(code) + '">افتح لوحة الفصل</a>' +
       '</div>' +
       '<p class="tch__hint">الطالب بيفتح التطبيق ويدوس «وضع المدرس» ← «عندي كود فصل» ويكتب الكود. الكود فيه الصف والوحدات اللي اختارتها.</p>' +
@@ -2094,8 +2095,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var full = d.code;
     var key = classKey(full);
     var html = subbar(classLabel(full), 'لوحة الفصل · ' + esc(full), '#/t');
+    var classLink = location.origin + location.pathname + '#/c/' + d.code;
     html += '<div class="tch">' +
       '<p class="tch__lead">الزق هنا الرسائل أو الأكواد اللي وصلتك من الطلاب (كود AMR-…)، وهيطلعلك جدول بكل واحد حل إيه وجاب كام.</p>' +
+      '<div class="tch__acts"><a class="btn btn--gold btn--block" href="' + esc('https://wa.me/?text=' + encodeURIComponent('فصل «' + classLabel(d.code) + '» على سلسلة العامر\nالكود: ' + d.code + '\nافتح من هنا: ' + classLink)) + '" target="_blank" rel="noopener">ابعت اللينك والكود على واتساب</a></div>' +
       '<textarea class="tch__inp tch__paste" id="dPaste" rows="4" placeholder="الزق رسالة الطالب هنا…"></textarea>' +
       '<div class="tch__acts"><button class="btn btn--gold btn--block" id="dRead" type="button">اقرأ النتائج</button></div>' +
       '<div id="dMsg"></div>' +
