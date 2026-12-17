@@ -29,8 +29,8 @@ h1{font-size:23px;line-height:1.55;margin:6px 0 12px}
 h2{font-size:17px;margin:24px 0 10px;padding-inline-start:10px;border-inline-start:4px solid #c9a227}
 .lead{color:#3d4657;font-size:15.5px;margin:0 0 8px}
 .card{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 14px rgba(14,30,58,.07)}
-ol.rules{margin:8px 0 0;padding-inline-start:20px}
-ol.rules li{margin:8px 0;font-size:15px}
+p.rule{margin:8px 0;font-size:15px;line-height:1.9}
+
 .ex{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 14px rgba(14,30,58,.07)}
 .ex .q{color:#c0392b;font-weight:700;margin:0 0 8px;font-size:15px}
 .ex .a{color:#14213d;margin:0 0 6px;font-size:15px}
@@ -47,10 +47,27 @@ footer a{color:#14213d}
 `;
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const fmt = t => esc(t)
+const fmt0 = t => esc(t)
   .replace(/([0-9٠-٩]+)\s*\/\s*\(([^()]+)\)/g, '<bdi dir="ltr"><span class="frac"><span class="num">$1</span><span class="den">($2)</span></span></bdi>')
   .replace(/([0-9٠-٩]+|[ء-ي]{1,3})\s*\/\s*([0-9٠-٩]+|[ء-ي]{1,3})(?![ء-ي])/g, '<bdi dir="ltr"><span class="frac"><span class="num">$1</span><span class="den">$2</span></span></bdi>')
   .replace(/\^([0-9٠-٩]+)/g, '<sup>$1</sup>');
+/* $...$ = تعبير رياضي لاتيني. كل مقطع عنصر لوحده، واتجاه السطر بيتبع أول مقطع:
+   لو السطر يبدأ برياضة يبقى LTR (زي سطور الحل)، لو يبدأ بعربي يبقى RTL. */
+const ital = h => h;
+const fmt = (t, force) => {
+  const parts = String(t == null ? '' : t).split(/\$([^$]+)\$/);
+  const arWords = (String(t == null ? '' : t).replace(/\$[^$]*\$/g, ' ').match(/[\u0621-\u064A]+/g) || []).length;
+  const forceLtr = force === 'ltr' && arWords <= 1;
+  const firstIsMath = forceLtr ? true : parts[0].trim() === '';
+  const segs = parts.map((p, i) => i % 2
+    ? '<bdi dir="ltr" class="mth">' + ital(fmt0(p)) + '</bdi>'
+    : fmt0(p).replace(/\n/g, '<br>').replace(/[\u0621-\u064A\u064B-\u0652\u0670\u0640]+(?:[\s]+[\u0621-\u064A\u064B-\u0652\u0670\u0640]+)*/g, '<bdi dir="rtl">$&</bdi>'));
+  var dir = firstIsMath ? 'ltr' : 'rtl';
+  var inner = segs.join('');
+  // علامة آخر الجملة تفضل في آخر السطر: RLM في العربي، LRM في الرياضة
+  if (/[.!؟]$/.test(inner)) inner += (dir === 'rtl' ? '\u200F' : '\u200E');
+  return '<span dir="' + dir + '" class="ln">' + inner + '</span>';
+};
 const url = p => BASE + p;
 
 function lessonTitle(exTitle) {
@@ -120,7 +137,7 @@ Object.keys(specs).forEach(grade => {
       '@context': 'https://schema.org',
       '@graph': [
         { '@type': 'EducationalOrganization', name: 'مستر عامر للرياضيات', alternateName: 'سلسلة العامر', url: BASE + '/', logo: BASE + '/icons/icon-512.png', telephone: '+201100245303', areaServed: 'EG', founder: { '@type': 'Person', name: 'عامر عبدالناصر' } },
-        { '@type': 'LearningResource', name: 'شرح درس ' + title + ' — ' + g.name, description: desc, url: pageUrl, inLanguage: 'ar', learningResourceType: 'شرح درس', educationalLevel: g.name, teaches: c.rules, isPartOf: { '@type': 'Course', name: 'رياضيات ' + g.name + ' — الترم الأول', provider: { '@type': 'EducationalOrganization', name: 'مستر عامر للرياضيات', url: BASE + '/' } } },
+        { '@type': 'LearningResource', name: 'شرح درس ' + title + ' — ' + g.name, description: desc, url: pageUrl, inLanguage: 'ar', learningResourceType: 'شرح درس', educationalLevel: g.name, teaches: c.rules.map(r => String(r).replace(/\$/g, '')), isPartOf: { '@type': 'Course', name: 'رياضيات ' + g.name + ' — الترم الأول', provider: { '@type': 'EducationalOrganization', name: 'مستر عامر للرياضيات', url: BASE + '/' } } },
         { '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
           { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${grade}/`) },
@@ -134,19 +151,19 @@ Object.keys(specs).forEach(grade => {
 <div class="crumbs"><a href="/el-amer/">الرئيسية</a> › <a href="/el-amer/${grade}/">${esc(g.name)}</a> › <a href="/el-amer/${grade}/sharh/">شرح العامر</a> › ${esc(title)}</div>
 <main>
 <h1>شرح درس ${esc(title)} — رياضيات ${esc(g.name)} — الترم الأول</h1>
-<p class="lead">${esc(c.idea)}</p>
+<p class="lead">${fmt(c.idea)}</p>
 <p class="lead">${esc(unit)} · الدرس ${esc(String(i + 1))} من ${esc(String(lessons.length))} في شرح ${esc(g.name)} الترم الأول.</p>
 
 <h2>القواعد اللي محتاجها في الدرس</h2>
-<div class="card"><ol class="rules">${c.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
+<div class="card">${c.rules.map((r, i) => `<p class="rule">${fmt(esc(String(i + 1)) + '. ' + r)}</p>`).join('')}</div>
 
 <h2>أمثلة محلولة</h2>
-${examples.map((x, k) => `<div class="ex"><p class="q">مثال ${esc(String(k + 1))}: ${fmt(x.q)}</p><p class="a">الإجابة: <b>${fmt(x.a)}</b></p><p class="s">${fmt(x.s)}</p></div>`).join('\n')}
+${examples.map((x, k) => `<div class="ex"><p class="q">مثال ${esc(String(k + 1))}: ${fmt(x.q)}</p><p class="a">الإجابة: <b>${fmt(x.a, 'ltr')}</b></p><p class="s">${fmt(x.s, 'ltr')}</p></div>`).join('\n')}
 
-${c.trap ? `<h2>غلطة شائعة</h2><div class="card"><p>${esc(c.trap)}</p></div>` : ''}
+${c.trap ? `<h2>غلطة شائعة</h2><div class="card"><p>${fmt(c.trap)}</p></div>` : ''}
 
 <h2>جرّب بنفسك</h2>
-<div class="prac">${practice.map((q, k) => `<p>${esc(String(k + 1))}. ${esc(q)}</p>`).join('')}</div>
+<div class="prac">${practice.map((q, k) => `<p>${fmt(esc(String(k + 1)) + '. ' + q)}</p>`).join('')}</div>
 
 <div class="cta">
 <a class="btn" href="/el-amer/#/x/${esc(e.id)}">حل الامتحان التفاعلي على الدرس</a>
