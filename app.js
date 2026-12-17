@@ -536,7 +536,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     document.title = 'امتحانات تفاعلية · رياضيات ' + g.name + ' · الترم الأول · مستر عامر';
   }
 
-  var X = { exam: null, i: 0, picks: [], revealed: false };
+  var X = { exam: null, i: 0, picks: [], revealed: false, qs: null };
 
   function startExam(id) {
     var meta = null;
@@ -561,7 +561,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     fetch(meta.file + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
       .then(function (ex) {
-        X.exam = ex; X.i = 0; X.picks = []; X.revealed = false;
+        X.exam = ex; X.i = 0; X.picks = []; X.revealed = false; X.qs = null;
         renderExamIntro();
       })
       .catch(function () {
@@ -585,17 +585,25 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
     document.title = ex.title + ' · مستر عامر';
     var b = document.getElementById('xStart');
-    if (b) b.addEventListener('click', function () { X.i = 0; X.picks = []; X.revealed = false; renderQuestion(); });
+    if (b) b.addEventListener('click', function () { X.i = 0; X.picks = []; X.revealed = false; X.qs = null; renderQuestion(); });
     bindChrome();
+  }
+
+  /* ترتيب الأسئلة اللي الطالب بيحلها دلوقتي: الامتحان كله، أو الغلط بس */
+  function xSeq() {
+    if (X.qs && X.qs.length) return X.qs;
+    var all = [];
+    for (var i = 0; i < X.exam.questions.length; i++) all.push(i);
+    return all;
   }
 
   function renderQuestion() {
     digitHindi = hindiDigitsFor(X.exam);
-    var ex = X.exam, q = ex.questions[X.i], n = ex.questions.length;
-    var pick = X.picks[X.i];
+    var ex = X.exam, seq = xSeq(), n = seq.length, qi = seq[X.i], q = ex.questions[qi];
+    var pick = X.picks[qi];
     var answered = X.revealed;
     var correct = q.answer;
-    var html = subbar(ex.title, 'سؤال ' + ar(X.i + 1) + ' من ' + ar(n), '#/g/' + ex.grade + '/exams');
+    var html = subbar(ex.title, 'سؤال ' + ar(X.i + 1) + ' من ' + ar(n) + (X.qs ? ' · الغلط بس' : ''), '#/g/' + ex.grade + '/exams');
     html += '<div class="exam">' +
       '<div class="exam__track"><i style="width:' + Math.round(X.i / n * 100) + '%"></i></div>' +
       '<div class="qcard">' +
@@ -633,7 +641,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     for (var i = 0; i < opts.length; i++) {
       opts[i].addEventListener('click', function () {
         if (X.revealed) return;
-        X.picks[X.i] = +this.getAttribute('data-opt');
+        X.picks[qi] = +this.getAttribute('data-opt');
         X.revealed = true;
         renderQuestion();
       });
@@ -684,6 +692,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     digitHindi = hindiDigitsFor(X.exam);
     var ex = X.exam, n = ex.questions.length, score = 0;
     ex.questions.forEach(function (q, i) { if (X.picks[i] === q.answer) score++; });
+    var wrongs = [];
+    ex.questions.forEach(function (q, i) { if (X.picks[i] !== q.answer) wrongs.push(i); });
     var all = examResults();
     all[ex.id] = { score: score, total: n, at: Date.now() };
     store.set('elamer.examresults', all);
@@ -704,6 +714,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<div class="resultcard__meta">' + esc(lessonName) + ' · ' + esc(gName) + ' · ' + ar(n) + ' سؤال</div>' +
       '</div>';
     html += '<div class="result__acts">' +
+      (wrongs.length && wrongs.length < n
+        ? '<button class="btn btn--gold btn--block" id="xWrongs" type="button">حل الغلط بس · ' + ar(wrongs.length) + (wrongs.length === 1 ? ' سؤال' : ' أسئلة') + '</button>'
+        : '') +
       '<button class="btn btn--gold btn--block" id="xShare" type="button">شارك النتيجة على واتساب</button>' +
       '<button class="btn btn--block" id="xCard" type="button">نزّل كارت النتيجة صورة</button>' +
       '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
@@ -726,6 +739,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     app.innerHTML = html;
     document.title = 'نتيجة ' + ex.title + ' · مستر عامر';
     bindClassSend(ex, score, n);
+    var wrongsBtn = document.getElementById('xWrongs');
+    if (wrongsBtn) wrongsBtn.addEventListener('click', function () {
+      X.qs = wrongs.slice(); X.i = 0; X.revealed = false;
+      renderQuestion(); window.scrollTo(0, 0);
+    });
     var again = document.getElementById('xAgain');
     if (again) again.addEventListener('click', function () { renderExamIntro(); window.scrollTo(0, 0); });
     var shareBtn = document.getElementById('xShare');
@@ -792,6 +810,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     document.title = 'كروت QR · مستر عامر';
     var btn = document.getElementById('qrPrint');
     if (btn) btn.addEventListener('click', function () { window.print(); });
+  }
+
+  /* ---------------- مشاركة على واتساب ---------------- */
+  function shareWhatsApp(text) {
+    track('مشاركة', {});
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   }
 
   function footer() {
@@ -920,10 +944,16 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<span class="chev">' + ICONS.chev + '</span></a>';
     });
     html += '</div>';
+    html += '<div class="study-shortcuts"><button class="btn btn--gold" id="gradeShare" type="button">شارك الصف على واتساب</button></div>';
     html += '<div class="note">المكتبة بتتحدّث أول بأول: أي ملف جديد بيتضاف للصف ده بيظهر لكل الطلاب على طول من غير تحديث للتطبيق.</div>';
     html += footer();
     app.innerHTML = html;
     document.title = 'رياضيات ' + g.name + ' الترم الأول · مستر عامر';
+    var shareG = document.getElementById('gradeShare');
+    if (shareG) shareG.addEventListener('click', function () {
+      shareWhatsApp('رياضيات ' + g.name + ' — الترم الأول: شرح مستر عامر، مذكرات، وامتحانات تفاعلية بحل ودرجة على طول 👇\n' +
+        location.origin + location.pathname + '#/g/' + g.id);
+    });
     track('فتح صف', { grade: g.id });
   }
 
@@ -1008,7 +1038,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var lg = gradeById[l.grade] || {};
       SIDX.push({
         kind: 'lesson', ref: l,
-        hay: normAr([l.title, l.unit || '', lg.name, 'شرح', 'درس'].join(' '))
+        hay: normAr([l.title, l.unit || '', lg.name, 'شرح', 'درس', (window.ELAMER_LSEARCH || {})[l.id] || ''].join(' '))
       });
     });
     (EXAMS.list || []).forEach(function (x) {
@@ -1046,9 +1076,22 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var box = document.getElementById('searchResults');
     if (!q || !box) return;
 
+    /* كلام الشرح بيتحمّل أول ما الطالب يبدأ يكتب — مش مع كل فتح للتطبيق */
+    var lsearchBusy = false;
+    function loadLessonText() {
+      if (window.ELAMER_LSEARCH || lsearchBusy) return;
+      lsearchBusy = true;
+      var sc = document.createElement('script');
+      sc.src = 'data/lsearch.js';
+      sc.onload = function () { SIDX = null; run(); };
+      sc.onerror = function () { lsearchBusy = false; };
+      document.body.appendChild(sc);
+    }
+
     function run() {
       var term = q.value.trim();
       clear.hidden = !term;
+      if (term) loadLessonText();
       var head = document.getElementById('recentHead');
       var list = document.getElementById('recentList');
       if (!term) {

@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v220';
+const CACHE = 'elamer-v221';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   './data/lessons.js',
   './data/qr.js',
   './data/study.js',
+  './data/lsearch.js',
   './manifest.webmanifest',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
