@@ -252,10 +252,9 @@ function hindiDigitsFor(ex) { return !!ex && (isHiGradeId(ex.grade) || /bac|بك
       return wrapSeg(part);
     }).join('');
   }
-  function westFormula(t) {
-    t = t.replace(WEST_WORD, function (w) { return WEST_SYMBOL[w] || w; });
+  function westStack(t) {
     // Only unambiguous operands are stacked. Ambiguous or chained divisions retain their slash.
-    var unit = '(?:\\((?:[^()/]|\\([^()/]*\\))*\\)|√[0-9A-Za-zθ]+|[0-9]+(?:\\.[0-9]+)?[A-Za-z]?|[A-Za-zπθ])(?:\\^[0-9]+)?';
+    var unit = '(?:\\((?:[^()/]|\\([^()/]*\\))*\\)|√[0-9A-Za-zθ]+|[0-9]*√[0-9A-Za-zθ]+|[0-9]+(?:\\.[0-9]+)?[A-Za-z]?|[A-Za-zπθ])(?:\\^[0-9]+)?';
     var rx = new RegExp('(?<![A-Za-z0-9.√^/])(' + unit + ')\\s*/\\s*(' + unit + ')(?![A-Za-z0-9.^/])', 'g');
     var body = '', pos = 0, frac;
     while ((frac = rx.exec(t))) {
@@ -263,7 +262,20 @@ function hindiDigitsFor(ex) { return !!ex && (isHiGradeId(ex.grade) || /bac|بك
       body += westSymbols(t.slice(pos,frac.index)) + '<span class="frac frac--western"><span class="num">' + westSymbols(frac[1]) + '</span><span class="den">' + westSymbols(frac[2]) + '</span></span>';
       pos = rx.lastIndex;
     }
-    body += westSymbols(t.slice(pos));
+    return body + westSymbols(t.slice(pos));
+  }
+  function westFormula(t) {
+    t = t.replace(WEST_WORD, function (w) { return WEST_SYMBOL[w] || w; });
+    // an exponent written ^(...) or ^x is taken out before fractions so it is never split
+    var parts = t.split(/(\^\([^)]*\)|\^[A-Za-z])/);
+    var body = parts.map(function (p) {
+      if (/^\^/.test(p)) {
+        var inner = p.slice(1);
+        if (inner.charAt(0) === '(' && inner.charAt(inner.length - 1) === ')') inner = inner.slice(1, -1);
+        return '<sup>' + westStack(inner) + '</sup>';
+      }
+      return westStack(p);
+    }).join('');
     return '<bdi dir="ltr" class="mth">' + body + '</bdi>';
   }
   function westExamMath(s) {
