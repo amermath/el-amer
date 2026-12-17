@@ -279,9 +279,9 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جذر|جا|ظا|لو|نها|هـ|[سبصعأبجدكلمنفرطتحه]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.٫٬×÷½|±≠⇒∞]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جذر|جا|ظا|لو|نها|هـ|[سبصعأبجدكلمنفرطتحه]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.٫٬×÷½|±≠⇒∞!…]| +)+/g;
 
-function mathify(s) {
+function mathifyCore(s) {
   s = String(s == null ? '' : s).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
   var out = '', pos = 0, m;
   RUN.lastIndex = 0;
@@ -295,6 +295,19 @@ function mathify(s) {
     }
   }
   return (out + mEsc(s.slice(pos))).replace(/_([0-9٠-٩]+|[ء-ي]{1,3})(?![ء-ي])/g, '<sub>$1</sub>');
+}
+
+/* أس/رمز سفلي بين قوسين فيه كلام عربي: ^(لوغاريتم الأساس ٢ للعدد ٥) — يترفع كوحدة واحدة */
+function mathify(s) {
+  var str = String(s == null ? '' : s);
+  var RX = /(\^|_)\(([^()]*)\)/g, out = '', pos = 0, m;
+  while ((m = RX.exec(str))) {
+    out += mathifyCore(str.slice(pos, m.index));
+    var tag = m[1] === '^' ? 'sup' : 'sub';
+    out += '<' + tag + '>' + mathifyCore(m[2]) + '</' + tag + '>';
+    pos = RX.lastIndex;
+  }
+  return out + mathifyCore(str.slice(pos));
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { mathify: mathify, tokenize: tokenize, fmtRun: fmtRun, normDigits: normDigits };
