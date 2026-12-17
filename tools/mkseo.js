@@ -1,6 +1,7 @@
 /* El amer · مولد صفحات الظهور على جوجل (صفحات HTML حقيقية بدون #) */
 const fs = require('fs');
 const path = require('path');
+const { examMath } = require('./mathfmt.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const BASE = 'https://amermath.github.io/el-amer';
@@ -132,7 +133,8 @@ function symbols(t) {
       return '<sup>' + (arabic2 ? '٠١٢٣٤٥٦٧٨٩'[+d2] : d2) + '</sup>';
     })
     .replace(/_([0-9٠-٩]+|[ء-ي]{1,3})(?![ء-ي])/g, '<sub>$1</sub>')
-    .replace(/\^([0-9٠-٩]+|ن)|([²³])/g, function (_, p, g) {
+    .replace(/\^([0-9٠-٩]+)|(\^)([ء-ي]{1,3})(?![ء-ي])|([²³])/g, function (_, p, c2, ar, g) {
+      if (ar) return '<sup>' + ar + '</sup>';
       if (p) return '<sup>' + (/[٠-٩]/.test(t) ? toHindi(p) : p) + '</sup>';
       var arabic = DIGIT_HINDI || /[٠-٩]/.test(t);
       return '<sup>' + (arabic ? (g === '²' ? '٢' : '٣') : (g === '²' ? '2' : '3')) + '</sup>';
@@ -142,7 +144,7 @@ function symbols(t) {
   }).join('');
 }
 
-var UNIT = '(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|(?:[0-9٠-٩]+π?|π|[' + AR_MATH + 'θ])|\\([^()]+\\))';
+var UNIT = '(?:(?:√(?:\\([^()]+\\)|[0-9٠-٩]+)|[0-9٠-٩]*√(?:\\([^()]+\\)|[0-9٠-٩]+)|(?:[0-9٠-٩]+π?|π|[' + AR_MATH + 'θ])|\\((?:[^()]|\\([^()]*\\))*\\))(?:\\^[−-]?[0-9٠-٩]+)?)';
 var FRAC = new RegExp('([−-]?)(' + UNIT + ')\\s*/\\s*(' + UNIT + ')', 'g');
 
 function body(t) {
@@ -164,6 +166,16 @@ function mergeFracs(toks) {
   var out = [];
   for (var i = 0; i < toks.length; i++) {
     var t = toks[i];
+    if (t.k === 'atom' && t.v.length > 1 && t.v.charAt(t.v.length - 1) === '/' && toks[i + 1]) {
+      var numE = { k: 'atom', v: t.v.slice(0, -1) };
+      var denE = toks[i + 1];
+      if (denE.k === 'atom' || denE.k === 'group') {
+        out.push({ k: 'frac', num: numE, den: denE, lead: null }); i += 1; continue;
+      }
+    }
+    if (t.k === 'atom' && t.v === '/' && out.length && toks[i + 1] && (toks[i + 1].k === 'atom' || toks[i + 1].k === 'group')) {
+      out.push({ k: 'frac', num: out.pop(), den: toks[i + 1], lead: null }); i += 1; continue;
+    }
     if (t.k === 'atom' && t.v.indexOf('/') > 0 && t.v.indexOf('/') < t.v.length - 1) {
       var parts = t.v.split('/');
       var Lp = parts[0], Rp = parts.slice(1).join('/');
@@ -190,8 +202,34 @@ function mergeFracs(toks) {
   return out;
 }
 
+function mergeScripts(toks) {
+  var out = [];
+  function argAfter(i) {
+    var nx = toks[i + 1], neg = '', arg = null, used = 0;
+    if (nx && nx.k === 'op' && (nx.v === '−' || nx.v === '-') && toks[i + 2]) { neg = '−'; arg = toks[i + 2]; used = 2; }
+    else if (nx && (nx.k === 'atom' || nx.k === 'group' || nx.k === 'frac')) { arg = nx; used = 1; }
+    return { arg: arg, neg: neg, used: used };
+  }
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (t.k === 'atom' && /[\^_]$/.test(t.v) && t.v.length > 1) {
+      var markA = t.v.slice(-1), baseA = t.v.slice(0, -1), a = argAfter(i);
+      if (a.arg) { out.push({ k: 'script', mark: markA, base: { k: 'atom', v: baseA }, arg: a.arg, neg: a.neg }); i += a.used; continue; }
+    }
+    if (t.k === 'atom' && /^[\^_]/.test(t.v) && out.length) {
+      var markB = t.v.charAt(0), restB = t.v.slice(1), baseB = out.pop(), b = null;
+      if (restB) b = { arg: { k: 'atom', v: restB }, neg: '', used: 0 };
+      else b = argAfter(i);
+      if (b && b.arg) { out.push({ k: 'script', mark: markB, base: baseB, arg: b.arg, neg: b.neg }); i += b.used; continue; }
+      out.push(baseB);
+    }
+    out.push(t);
+  }
+  return out;
+}
+
 function renderInline(s, rtl, keepOrder) {
-  var toks = mergeFracs(tokenize(s));
+  var toks = mergeScripts(mergeFracs(tokenize(s)));
   var ordered = (rtl && !keepOrder) ? toks.slice().reverse() : toks;
   return ordered.map(function (t) { return renderToken(t, rtl); }).join(' ');
 }
@@ -200,6 +238,16 @@ function renderToken(t, rtl) {
   if (t.k === 'op') return '<bdi dir="ltr" class="mtok">' + mEsc(t.v) + '</bdi>';
   if (t.k === 'group') return '<bdi dir="rtl" class="mtok">' + mEsc(t.sign || '') + '(' + renderInline(t.inner, true, true) + ')</bdi>';
   var termDir = rtl ? 'rtl' : 'ltr';
+  if (t.k === 'script') {
+    function partHtml(tok, isArg) {
+      if (!tok) return '';
+      if (tok.k === 'group') return isArg ? renderInline(tok.inner, true, true) : '(' + renderInline(tok.inner, true, true) + ')';
+      if (tok.k === 'frac' || tok.k === 'script') return renderToken(tok, rtl).replace(/^<bdi[^>]*>|<\/bdi>$/g, '');
+      return body(tok.v);
+    }
+    var tag = t.mark === '^' ? 'sup' : 'sub';
+    return '<bdi dir="' + termDir + '" class="mtok">' + partHtml(t.base, false) + '<' + tag + '>' + t.neg + partHtml(t.arg, true) + '</' + tag + '></bdi>';
+  }
   if (t.k === 'sqrt') return '<bdi dir="' + termDir + '" class="mtok">' + mEsc(t.sym) + renderToken(t.arg, rtl) + '</bdi>';
   if (t.k === 'func') return '<bdi dir="' + termDir + '" class="mtok">' + symbols(t.f) + ' ' + symbols(t.a) + '</bdi>';
   if (t.k === 'frac') {
@@ -231,7 +279,7 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جذر|جا|ظا|لو|نها|[سبصكلمنحأت]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.٫٬×÷½|±≠⇒∞]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جذر|جا|ظا|لو|نها|هـ|[سبصعأبجدكلمنفرطتحه]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.٫٬×÷½|±≠⇒∞]| +)+/g;
 
 function mathify(s) {
   s = String(s == null ? '' : s).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
@@ -744,7 +792,7 @@ EX.exams.forEach(e => {
   const hiDigits = isHiGrade(g) || /bac|بكالوريا/i.test(String(e.id) + ' ' + String(e.title || ''));
   HI = hiDigits;
   const qnum = n => hiDigits ? toHindi(n) : String(n);
-  const fmt = (t) => mathify(normDigits(t, hiDigits));
+  const fmt = (t) => examMath(e, t);
   const qHtml = qs.map((q, i) => `<div class="q">
 <p class="qh">سؤال ${qnum(i + 1)}</p>
 <p>${fmt(q.q)}</p>
