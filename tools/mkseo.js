@@ -290,7 +290,14 @@ footer a{color:#14213d}
 .note{background:#FBF6E7;border:1px solid #EADFB9;border-radius:12px;padding:10px 14px;font-size:14px;color:#5a4b1d;margin:14px 0}
 `;
 
-const MATH_CSS = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8').split('/* ---- التعبيرات الرياضية')[1].split('*/')[1];
+const MATH_CSS = (() => {
+  const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+  const start = css.indexOf('/* ---- التعبيرات الرياضية');
+  if (start < 0) return '';
+  const bodyStart = css.indexOf('\n', start) + 1;
+  const end = css.indexOf('/*', bodyStart);
+  return css.slice(bodyStart, end < 0 ? undefined : end);
+})();
 
 function page(opts) {
   const { title, desc, path: p, crumbs, h1, lead, body, jsonld } = opts;
