@@ -571,3 +571,13 @@ h1,h2,h3,p{margin:0}
 .tch__rankName{flex:1;min-width:0;font-weight:800;font-size:13.5px;color:var(--navy);overflow-wrap:anywhere}
 .tch__rankPct{flex:none;font-weight:800;font-size:13px;color:var(--green)}
 .tch__rankRow small{display:block;font-weight:600;font-size:11.5px;color:var(--muted)}
+
+/* ---- تنبيه امتحان النهاردة ---- */
+.today{background:#fff;border:1px solid var(--gold);border-inline-start:5px solid var(--gold);border-radius:14px;
+  padding:12px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.today__head{display:flex;align-items:center;gap:8px}
+.today__head strong{font-size:14.5px;font-weight:800;color:var(--navy)}
+.today__dot{width:9px;height:9px;border-radius:50%;background:#c0392b;flex:none;box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.today__names{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:5px;line-height:1.8}
+.today__acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.today__acts .btn{font-size:12.5px;padding:8px 13px}

@@ -887,6 +887,60 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   /* ---------------- views ---------------- */
+  /* ---------------- تنبيه «امتحان النهاردة» (من خطة المذاكرة) ---------------- */
+  var REMIND_KEY = 'elamer.remind';
+  function remindPref() { return store.get(REMIND_KEY, {}) || {}; }
+  function remindOn() { return remindPref().on !== false; }
+  function remindOffToday() { return remindPref().off === dayString(new Date()); }
+
+  function todayPlan() {
+    var p = store.get(STUDY_PLAN, {}) || {};
+    if (!p.grade || !p.start || !p.exam) return null;
+    var today = dayString(new Date());
+    var t = dayNum(today), s = dayNum(p.start), e = dayNum(p.exam);
+    if (!Number.isFinite(t) || !Number.isFinite(s) || !Number.isFinite(e)) return null;
+    if (t < s || t > e) return null;
+    var lessons = (STUDY.grades || {})[p.grade] || [];
+    if (!lessons.length) return null;
+    var slots = Math.max(1, e - s), idx = t - s;
+    var a = slots >= lessons.length ? Math.ceil(idx * lessons.length / slots) : Math.floor(idx * lessons.length / slots);
+    var b = slots >= lessons.length ? Math.ceil((idx + 1) * lessons.length / slots) : Math.floor((idx + 1) * lessons.length / slots);
+    return { grade: p.grade, isExamDay: t === e, items: lessons.slice(a, b) };
+  }
+
+  function todayTitle(tp) {
+    var g = gradeById[tp.grade] || {};
+    return tp.isExamDay ? 'الامتحان النهاردة · ' + (g.name || '') : 'النهاردة في خطتك: ' + ar(tp.items.length) + (tp.items.length === 1 ? ' درس' : ' دروس');
+  }
+
+  function maybeNotify(tp) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      var pref = remindPref();
+      var today = dayString(new Date());
+      if (pref.notified === today) return;
+      new Notification('مستر عامر · رياضيات', { body: todayTitle(tp), tag: 'elamer-today', icon: 'icons/icon-192.png' });
+      pref.notified = today;
+      store.set(REMIND_KEY, pref);
+    } catch (e) {}
+  }
+
+  function todayBanner() {
+    if (!remindOn() || remindOffToday()) return '';
+    var tp = todayPlan();
+    if (!tp) return '';
+    maybeNotify(tp);
+    var names = tp.items.slice(0, 3).map(function (l) { return l.title; }).join(' · ');
+    return '<div class="today">' +
+      '<div class="today__head"><span class="today__dot"></span><strong>' + esc(todayTitle(tp)) + '</strong></div>' +
+      '<p class="today__names">' + (names ? esc(names) + (tp.items.length > 3 ? ' …' : '') : 'راجع اللي فات وادخل امتحان، وربنا معاك.') + '</p>' +
+      '<div class="today__acts">' +
+        '<a class="btn btn--gold" href="#/study">افتح خطة المذاكرة</a>' +
+        (tp.isExamDay ? '<a class="btn" href="#/g/' + esc(tp.grade) + '/exams">امتحانات الصف</a>' : '') +
+        '<button class="btn" type="button" data-remind-off="1">مش النهاردة</button>' +
+      '</div></div>';
+  }
+
   /* ---------------- آخر امتحان (ملخص على الرئيسية) ---------------- */
   function lastExam() {
     var all = examResults(), best = null, bestId = '';
@@ -954,6 +1008,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<input id="q" type="search" placeholder="دوّر على شرح أو كتاب…" autocomplete="off" enterkeyhint="search">' +
       '<button class="search__clear" id="qClear" type="button" hidden>✕</button></div></div>';
 
+    html += todayBanner();
     html += '<div id="searchResults"></div>';
     html += lastExamCard();
     html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn btn--gold" href="#/t">وضع المدرس</a></div>';
@@ -1570,7 +1625,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<form id="study-form" class="study-panel"><p>اختار صفّك ومعاد الامتحان. الخطة توزّع دروس الرياضيات من النهارده لحد اليوم اللي قبل الامتحان.</p>' +
       '<div class="study-fields"><label>الصف<select id="study-grade" required>'+studyGrades(p.grade)+'</select></label>'+
       '<label>تاريخ الامتحان<input id="study-date" type="date" required min="'+esc(today)+'" value="'+esc(p.exam || '')+'"></label></div>'+
-      '<button class="btn btn--gold" type="submit">اعمل خطة المذاكرة</button> <a class="btn" href="#/progress">تقدّمي</a><p id="study-msg" class="study-msg" role="status"></p></form><div id="study-out"></div>'+footer();
+      '<button class="btn btn--gold" type="submit">اعمل خطة المذاكرة</button> <a class="btn" href="#/week">تحدي الأسبوع</a> <a class="btn" href="#/progress">تقدّمي</a>'+
+      '<button class="btn" type="button" id="remindToggle">تنبيه «امتحان النهاردة»: '+(remindOn()?'شغال':'مقفول')+'</button><p id="study-msg" class="study-msg" role="status"></p></form><div id="study-out"></div>'+footer();
     document.title='خطة المذاكرة · مستر عامر';
     var form=document.getElementById('study-form'), output=document.getElementById('study-out'), grade=form.querySelector('select'), date=form.querySelector('input'), msg=document.getElementById('study-msg');
     bindStudyChecks(output);
@@ -2259,6 +2315,26 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         }
       });
     }
+    var remindToggle = document.getElementById('remindToggle');
+    if (remindToggle) remindToggle.addEventListener('click', function () {
+      var pref = remindPref();
+      pref.on = !remindOn();
+      store.set(REMIND_KEY, pref);
+      remindToggle.textContent = 'تنبيه «امتحان النهاردة»: ' + (pref.on ? 'شغال' : 'مقفول');
+      if (pref.on && 'Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
+      toast(pref.on ? 'التنبيه اشتغل' : 'التنبيه اتقفل');
+    });
+    var remindOff = document.querySelectorAll('[data-remind-off]');
+    for (var ri = 0; ri < remindOff.length; ri++) remindOff[ri].addEventListener('click', function () {
+      var pref = remindPref();
+      pref.off = dayString(new Date());
+      store.set(REMIND_KEY, pref);
+      var box = this.closest('.today');
+      if (box) box.remove();
+      toast('تمام، مش هينبهك تاني النهاردة');
+    });
     var shareBtn = document.getElementById('shareBtn');
     if (shareBtn) {
       shareBtn.addEventListener('click', function () {
