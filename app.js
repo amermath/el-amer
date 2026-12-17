@@ -330,7 +330,7 @@ function fmtRun(t) {
   return '<bdi dir="' + (rtl ? 'rtl' : 'ltr') + '" class="mth">' + renderInline(t, rtl) + '</bdi>';
 }
 
-var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جذر|جا|ظا|لو|نها|هـ|[سبصعأبجدكلمنفرطتحه]{1,3})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.٫٬×÷½|±≠⇒∞!…]| +)+/g;
+var RUN = /(?:(?<![\u0621-\u064a])(?:جتا|جذر|جا|ظا|لو|نها|هـ|[سبصعأبجدكلمنفرطتحهو]{1,4})(?![\u0621-\u064a])|[0-9٠-٩A-Za-zπθ√°^/+−\-=<>≤≥²³⁰⁴-⁹_()\[\]{}،,.٫٬×÷½|±≠⇒∞!…]| +)+/g;
 
 function mathifyCore(s) {
   s = String(s == null ? '' : s).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
@@ -358,7 +358,7 @@ function mathify(s) {
     out += '<' + tag + '>' + mathifyCore(m[2]) + '</' + tag + '>';
     pos = RX.lastIndex;
   }
-  return out + mathifyCore(str.slice(pos));
+  return (out + mathifyCore(str.slice(pos))).replace(/([\u0621-\u064a])\^([0-9\u0660-\u0669]+)/g, '$1<sup>$2</sup>');
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { mathify: mathify, tokenize: tokenize, fmtRun: fmtRun, normDigits: normDigits };
