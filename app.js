@@ -2087,7 +2087,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '</select>' +
       '<div id="tUnits" class="tch__lessons"></div>' +
       '<div class="tch__acts"><button class="btn btn--gold btn--block" id="tMake" type="button">اعمل الفصل وطلّع الكود</button></div>' +
-      '<p class="tch__hint">طالب عندك؟ <a href="#/j">افتح صفحة «عندي كود فصل»</a>.</p>' +
+      '<p class="tch__hint">طالب عندك؟ <a href="#/j">افتح صفحة «عندي كود فصل»</a> · <a href="/el-amer/teachers/" target="_blank" rel="noopener">شرح الوضع للمدرسين</a></p>' +
       '<div id="tOut"></div>' +
       '<div id="tMine"></div>' +
       '</div>';
@@ -2231,6 +2231,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var html = subbar(classLabel(d.code), d.grade.name + ' · ' + hi(lessons.length) + ' امتحان', '#/');
     html += '<div class="tch">' +
       '<p class="tch__lead">اختار درس وحل امتحانه. في الآخر هتلاقي زرار يطلّعلك كود نتيجة تبعته للمدرس على واتساب.</p>' +
+      '<p class="tch__hint">مدرس؟ <a href="/el-amer/teachers/" target="_blank" rel="noopener">إزاي تعمل فصل بكود في دقيقة</a></p>' +
       d.units.map(function (u) {
         return '<div class="grouphead">' + esc(u.label) + '</div><div class="tch__mine">' +
           u.exams.map(function (x) {
