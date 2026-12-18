@@ -244,20 +244,6 @@ window.ELAMER_CONTENT = {
       "localMirror": "content/p2/ministry/Math_Ar_prep2_t1.pdf"
     },
     {
-      "id": "p3-notes-estishadiya-9",
-      "grade": "p3",
-      "section": "models",
-      "group": null,
-      "groupLabel": null,
-      "title": "النماذج الاسترشادية — الترم الأول (9 نماذج)",
-      "file": "content/p3/notes/p3-estishadiya-9-models.pdf",
-      "size": 11295270,
-      "pages": 62,
-      "added": "2026-12-11",
-      "stream": null,
-      "week": null
-    },
-    {
       "id": "p1-reviews-final-1",
       "grade": "p1",
       "section": "reviews",
