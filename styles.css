@@ -476,6 +476,8 @@ h1,h2,h3,p{margin:0}
 .resultcard__meta{margin:10px auto 0;font-size:14px;font-weight:700;color:var(--muted);line-height:1.8}
 .result__acts .btn{margin-top:8px}
 .result__acts .btn:first-child{margin-top:0}
+.result__name{width:100%;box-sizing:border-box;padding:13px 16px;border:1px solid #E3D9C2;border-radius:14px;background:#fff;font-family:inherit;font-size:15px;font-weight:600;color:#0E1E3A;text-align:center}
+.result__name::placeholder{color:#98A0B4;font-weight:500}
 
 /* ---------- وضع المدرس ---------- */
 .tch{padding:4px 14px 28px;max-width:720px;margin:0 auto}

@@ -783,6 +783,19 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     bindChrome();
   }
 
+  var qrCardImg = null;
+  function loadQrCard() {
+    if (qrCardImg) return Promise.resolve(qrCardImg);
+    var svg = (window.ELAMER_QR && window.ELAMER_QR.app && window.ELAMER_QR.app.svg) || '';
+    if (!svg) return Promise.resolve(null);
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () { qrCardImg = im; res(im); };
+      im.onerror = function () { res(null); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+
   function resultCardCanvas(o) {
     var W = 1080, H = 1350, c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -797,22 +810,39 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     g.fillStyle = '#C8D2E6'; g.font = '600 34px Cairo, Tahoma, sans-serif';
     g.fillText('رياضيات · ' + o.grade, W / 2, 145);
     g.fillStyle = '#68718A'; g.font = '600 40px Cairo, Tahoma, sans-serif';
-    g.fillText('نتيجة امتحان', W / 2, 300);
+    g.fillText('نتيجة امتحان', W / 2, 280);
     g.fillStyle = '#111C33'; g.font = '800 52px Cairo, Tahoma, sans-serif';
-    g.fillText(o.lesson, W / 2, 380);
-    g.fillStyle = '#C9A227'; g.beginPath(); g.arc(W / 2, 620, 190, 0, Math.PI * 2); g.fill();
+    g.fillText(o.lesson, W / 2, 350);
+    if (o.name) {
+      g.fillStyle = '#0E1E3A'; g.font = '700 44px Cairo, Tahoma, sans-serif';
+      g.fillText(o.name, W / 2, 420);
+    }
+    g.fillStyle = '#C9A227'; g.beginPath(); g.arc(W / 2, 640, 175, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#FFFFFF'; g.font = '800 140px Cairo, Tahoma, sans-serif';
-    g.fillText(o.score, W / 2, 600);
+    g.fillText(o.score, W / 2, 625);
     g.font = '700 46px Cairo, Tahoma, sans-serif';
-    g.fillText('من ' + o.total, W / 2, 700);
+    g.fillText('من ' + o.total, W / 2, 715);
     g.fillStyle = '#0E1E3A'; g.font = '800 60px Cairo, Tahoma, sans-serif';
     g.fillText(o.pct + '%', W / 2, 880);
     g.fillStyle = '#26324A'; g.font = '600 40px Cairo, Tahoma, sans-serif';
-    g.fillText(o.msg, W / 2, 960);
-    g.fillStyle = '#68718A'; g.font = '600 34px Cairo, Tahoma, sans-serif';
-    g.fillText('امتحان على الدرس · ' + o.total + ' أسئلة · تصحيح فوري', W / 2, 1060);
-    g.fillStyle = '#0E1E3A'; g.font = '700 34px Cairo, Tahoma, sans-serif';
-    g.fillText('amermath.github.io/el-amer', W / 2, 1240);
+    g.fillText(o.msg, W / 2, 950);
+    g.fillStyle = '#68718A'; g.font = '600 32px Cairo, Tahoma, sans-serif';
+    g.fillText(o.date, W / 2, 1015);
+    /* QR + url, bottom band */
+    var box = 252, bx = 56, by = H - 56 - box;
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(bx, by, box, box);
+    g.strokeStyle = '#E3D9C2'; g.lineWidth = 3;
+    g.strokeRect(bx, by, box, box);
+    if (qrCardImg) { g.drawImage(qrCardImg, bx + 16, by + 16, box - 32, box - 32); }
+    g.textAlign = 'right';
+    g.fillStyle = '#0E1E3A'; g.font = '800 40px Cairo, Tahoma, sans-serif';
+    g.fillText('جرّب الامتحان انت كمان', W - 60, by + 40);
+    g.fillStyle = '#68718A'; g.font = '600 32px Cairo, Tahoma, sans-serif';
+    g.fillText('امسح الكود بالموبايل', W - 60, by + 92);
+    g.fillStyle = '#0E1E3A'; g.font = '700 32px Cairo, Tahoma, sans-serif';
+    g.fillText('amermath.github.io/el-amer', W - 60, by + 150);
+    g.textAlign = 'center';
     return c;
   }
 
@@ -846,8 +876,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       (wrongs.length && wrongs.length < n
         ? '<button class="btn btn--gold btn--block" id="xWrongs" type="button">حل الغلط بس · ' + ar(wrongs.length) + (wrongs.length === 1 ? ' سؤال' : ' أسئلة') + '</button>'
         : '') +
-      '<button class="btn btn--gold btn--block" id="xShare" type="button">شارك النتيجة على واتساب</button>' +
-      '<button class="btn btn--block" id="xCard" type="button">نزّل كارت النتيجة صورة</button>' +
+      '<input class="result__name" id="xName" type="text" maxlength="26" autocomplete="off" placeholder="اسمك (اختياري — يظهر على الكارت)">' +
+      '<button class="btn btn--gold btn--block" id="xCard" type="button">شارك نتيجتي</button>' +
+      '<button class="btn btn--block" id="xShare" type="button">شارك على واتساب (نص)</button>' +
+      '<button class="btn btn--block" id="xSave" type="button">نزّل الصورة</button>' +
       '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
       '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
       '</div>';
@@ -880,13 +912,49 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var text = 'حليت «' + lessonName + '» على سلسلة العامر وجبت ' + ar(score) + ' من ' + ar(n) + ' (' + ar(pct) + '%). جرّب انت كمان: ' + shareUrl;
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     });
-    var cardBtn = document.getElementById('xCard');
-    if (cardBtn) cardBtn.addEventListener('click', function () {
-      var cv = resultCardCanvas({ lesson: lessonName, grade: gName, score: ar(score), total: ar(n), pct: ar(pct), msg: msg });
+    var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    function cardOpts() {
+      var nm = document.getElementById('xName');
+      var d = new Date();
+      var dateTxt = ar(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + ar(d.getFullYear());
+      return {
+        lesson: lessonName, grade: gName, score: ar(score), total: ar(n), pct: ar(pct), msg: msg,
+        name: (nm && nm.value.trim()) || '', date: dateTxt
+      };
+    }
+    function makeCard() {
+      return loadQrCard().then(function () {
+        var cv = resultCardCanvas(cardOpts());
+        return new Promise(function (res) {
+          if (cv.toBlob) { cv.toBlob(function (b) { res({ cv: cv, blob: b }); }, 'image/png'); }
+          else { res({ cv: cv, blob: null }); }
+        });
+      });
+    }
+    function downloadCard(cv) {
       var a = document.createElement('a');
       a.href = cv.toDataURL('image/png');
       a.download = 'natiga-' + ex.id + '.png';
       document.body.appendChild(a); a.click(); a.remove();
+    }
+    var cardBtn = document.getElementById('xCard');
+    if (cardBtn) cardBtn.addEventListener('click', function () {
+      cardBtn.disabled = true;
+      makeCard().then(function (r) {
+        cardBtn.disabled = false;
+        var file = null;
+        try { file = new File([r.blob], 'natiga-' + ex.id + '.png', { type: 'image/png' }); } catch (e) { file = null; }
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          navigator.share({ files: [file], title: 'نتيجتي في ' + lessonName, text: 'حليت «' + lessonName + '» وجبت ' + ar(score) + ' من ' + ar(n) + ' — ' + shareUrl })
+            .catch(function () { /* المستخدم قفل المشاركة */ });
+        } else {
+          downloadCard(r.cv);
+        }
+      });
+    });
+    var saveBtn = document.getElementById('xSave');
+    if (saveBtn) saveBtn.addEventListener('click', function () {
+      makeCard().then(function (r) { downloadCard(r.cv); });
     });
     bindChrome();
   }
