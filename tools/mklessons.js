@@ -102,14 +102,14 @@ Object.keys(specs).forEach(grade => {
     const prev = lessons[i - 1], next = lessons[i + 1];
     const p = `/${grade}/l/${e.id}/`;
     const pageUrl = url(p);
-    const desc = `${title} — شرح مختصر وأمثلة محلولة وقواعد الدرس في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}، مع امتحان تفاعلي على الدرس. إعداد مستر عامر عبدالناصر.`;
+    const desc = `امتحان على درس ${title} — امتحان تفاعلي بتصحيح فوري ودرجة تظهر على طول، ومعاه شرح مختصر وأمثلة محلولة وقواعد الدرس، في رياضيات ${aliasOf(g)} الترم الأول ${YEAR}. إعداد مستر عامر عبدالناصر.`;
 
     const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>شرح درس ${esc(title)} · رياضيات ${esc(aliasOf(g))} الترم الأول ${esc(YEAR)} · مستر عامر</title>
+<title>امتحان على درس ${esc(title)} وشرحه · رياضيات ${esc(aliasOf(g))} الترم الأول ${esc(YEAR)} · مستر عامر</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${pageUrl}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -117,7 +117,7 @@ Object.keys(specs).forEach(grade => {
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="مستر عامر · سلسلة العامر">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="${esc('شرح درس ' + title + ' · رياضيات ' + aliasOf(g) + ' الترم الأول ' + YEAR)}">
+<meta property="og:title" content="${esc('امتحان على درس ' + title + ' وشرحه · رياضيات ' + aliasOf(g) + ' الترم الأول ' + YEAR)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${pageUrl}">
 <meta property="og:image" content="${BASE}/icons/og-1200x630.png">
@@ -150,7 +150,7 @@ Object.keys(specs).forEach(grade => {
 <div class="top"><a href="/el-amer/">مستر عامر · سلسلة العامر · رياضيات</a></div>
 <div class="crumbs"><a href="/el-amer/">الرئيسية</a> › <a href="/el-amer/${grade}/">${esc(g.name)}</a> › <a href="/el-amer/${grade}/sharh/">شرح العامر</a> › ${esc(title)}</div>
 <main>
-<h1>شرح درس ${esc(title)} — رياضيات ${esc(g.name)} — الترم الأول</h1>
+<h1>امتحان على درس ${esc(title)} وشرحه — رياضيات ${esc(g.name)} — الترم الأول</h1>
 <p class="lead">${fmt(c.idea)}</p>
 <p class="lead">${esc(unit)} · الدرس ${esc(String(i + 1))} من ${esc(String(lessons.length))} في شرح ${esc(g.name)} الترم الأول.</p>
 
