@@ -1405,6 +1405,17 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var hits = searchIndex().filter(function (it) {
         return words.every(function (w) { return it.hay.indexOf(w) !== -1; });
       });
+      /* لو مفيش نتيجة بالكلمات كلها: جرّب أقرب نتايج (نص الكلمات أو أكتر) قبل ما نقول مفيش */
+      var loose = false;
+      if (!hits.length && words.length > 1) {
+        var need = Math.max(1, Math.ceil(words.length * 0.6));
+        hits = searchIndex().filter(function (it) {
+          var n = 0;
+          for (var i = 0; i < words.length; i++) if (it.hay.indexOf(words[i]) !== -1) n++;
+          return n >= need;
+        });
+        loose = hits.length > 0;
+      }
       if (!hits.length) {
         box.innerHTML = '<div class="empty" style="margin-top:12px"><div class="empty__icon">' + ICONS.folder +
           '</div><strong>مفيش نتايج</strong><p>جرّب اسم الصف أو اسم القسم أو اسم المذكرة، زي «تالتة إعدادي» أو «تلخيصات» أو «امتحانات».</p></div>';
@@ -1413,7 +1424,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var docs = hits.filter(function (h) { return h.kind === 'doc'; });
       var exams = hits.filter(function (h) { return h.kind === 'exam'; });
       var lessons = hits.filter(function (h) { return h.kind === 'lesson'; });
-      var html = '';
+      var html = loose ? '<p class="note" style="margin:10px 0 0">مفيش نتايج بالكلمات كلها — دي أقرب نتايج.</p>' : '';
       if (lessons.length) {
         html += '<div class="grouphead">شرح الدروس · ' + ar(lessons.length) + '</div><div class="list">' +
           lessons.map(function (h) { return lessonRow(h.ref); }).join('') + '</div>';
