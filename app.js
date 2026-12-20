@@ -771,6 +771,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         if (X.revealed) return;
         X.picks[qi] = +this.getAttribute('data-opt');
         X.revealed = true;
+        recordAnswer(ex, qi, X.picks[qi]);
         renderQuestion();
       });
     }
@@ -1155,7 +1156,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += todayBanner();
     html += '<div id="searchResults"></div>';
     html += lastExamCard();
-    html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn btn--gold" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2405,11 +2407,296 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     toast('اتنزّل ملف CSV');
   }
 
+  /* ================= أدوات الطالب: اختبر نفسك · دفتر أخطائي · مسار شخصي ================= */
+  var TOOL = { mist: 'elamer.mistakes.v1', hist: 'elamer.hist.v1', grade: 'elamer.tool.grade.v1' };
+  var XCACHE = {};
+
+  function toolGrade() {
+    var g = store.get(TOOL.grade, '');
+    if (g && gradeById[g]) return g;
+    var p = store.get(STUDY_PLAN, {}) || {};
+    if (p.grade && gradeById[p.grade]) return p.grade;
+    return 'p2';
+  }
+  function examById(id) {
+    var list = EXAMS.list || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function fetchExam(id) {
+    if (XCACHE[id]) return Promise.resolve(XCACHE[id]);
+    var meta = examById(id);
+    if (!meta || !meta.file) return Promise.reject(new Error('nofile'));
+    return fetch(meta.file + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (d) { XCACHE[id] = d; return d; });
+  }
+  function seedNum(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h) || 7; }
+  function rngOf(seed) { var s = seed || 1; return function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
+
+  /* تسجيل كل إجابة: بيمشي دفتر الأخطاء والمسار الشخصي */
+  function recordAnswer(ex, qi, picked) {
+    var q = ex.questions[qi];
+    if (!q) return;
+    var ok = picked === q.answer;
+    var hist = store.get(TOOL.hist, {}) || {};
+    var h = hist[ex.id] || { ok: 0, n: 0, at: 0 };
+    h.n += 1; if (ok) h.ok += 1; h.at = Date.now();
+    hist[ex.id] = h;
+    store.set(TOOL.hist, hist);
+    var m = store.get(TOOL.mist, {}) || {};
+    var key = ex.id + ':' + qi;
+    if (!ok) m[key] = { e: ex.id, q: qi, g: ex.grade, t: Date.now() };
+    else if (m[key]) delete m[key];
+    store.set(TOOL.mist, m);
+    store.set(TOOL.grade, ex.grade);
+  }
+
+  function toolGradeSelect(id) {
+    return '<label>الصف<select id="' + id + '">' + D.grades.map(function (g) {
+      return '<option value="' + esc(g.id) + '"' + (g.id === toolGrade() ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+    }).join('') + '</select></label>';
+  }
+
+  /* ---------- ١) اختبر نفسك في دقيقة ---------- */
+  var MIN = { ex: null, qs: [], i: 0, picks: [], revealed: false, grade: '' };
+
+  function renderMinute() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var g = toolGrade(), today = dayString(new Date());
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    app.innerHTML = subbar('اختبر نفسك في دقيقة', '٥ أسئلة من درس · نتيجة على طول', '#/') +
+      '<div class="study-panel">' +
+      '<p>كل يوم ٥ أسئلة من درس واحد في صفّك. جاوبهم في دقيقة وشوف نتيجتك على طول.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('minGrade') + '</div>' +
+      '<button class="btn btn--gold btn--block" id="minStart" type="button">ابدأ الـ٥ أسئلة</button>' +
+      '<div class="note">الأسئلة بتتغير كل يوم لوحدها، ومفيش تكرار لنفس الدرس قبل أسبوع.</div>' +
+      '</div><div id="minOut"></div>' + footer();
+    document.title = 'اختبر نفسك في دقيقة · مستر عامر';
+    var sel = document.getElementById('minGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderMinute(); });
+    var b = document.getElementById('minStart');
+    if (b) b.addEventListener('click', function () { startMinute(); });
+    if (MIN.ex && MIN.grade === g && MIN.qs.length) paintMinute();
+    bindChrome();
+  }
+
+  function startMinute() {
+    var g = toolGrade();
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    if (!list.length) { toast('مفيش امتحانات للصف ده لسه.'); return; }
+    var r = rngOf(seedNum(dayString(new Date()) + '|' + g));
+    var pick = list[Math.floor(r() * list.length) % list.length];
+    var out = document.getElementById('minOut');
+    if (out) out.innerHTML = '<div class="empty" style="margin-top:12px"><strong>بيجهّز الأسئلة…</strong></div>';
+    fetchExam(pick.id).then(function (ex) {
+      var idxs = ex.questions.map(function (_, i) { return i; });
+      var rr = rngOf(seedNum(dayString(new Date()) + '|' + g + '|q'));
+      for (var i = idxs.length - 1; i > 0; i--) { var j = Math.floor(rr() * (i + 1)); var t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t; }
+      MIN = { ex: ex, qs: idxs.slice(0, Math.min(5, idxs.length)), i: 0, picks: [], revealed: false, grade: g };
+      paintMinute();
+    }).catch(function () { if (out) out.innerHTML = '<div class="empty"><strong>مش قادر يفتح الأسئلة دلوقتي</strong><p>اتأكد من النت وجرّب تاني.</p></div>'; });
+  }
+
+  function paintMinute() {
+    var ex = MIN.ex, out = document.getElementById('minOut');
+    if (!out || !ex) return;
+    digitHindi = hindiDigitsFor(ex);
+    var qi = MIN.qs[MIN.i], q = ex.questions[qi], pick = MIN.picks[qi], answered = MIN.revealed;
+    var n = MIN.qs.length;
+    var html = '<div class="grouphead">سؤال ' + ar(MIN.i + 1) + ' من ' + ar(n) + ' · ' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</div>';
+    html += '<div class="qcard"><p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
+    q.options.forEach(function (op, idx) {
+      var cls = 'opt';
+      if (answered) { if (idx === q.answer) cls += ' opt--ok'; else if (idx === pick) cls += ' opt--bad'; else cls += ' opt--dim'; }
+      html += '<button class="' + cls + '" type="button" data-mopt="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
+        '<span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + examMath(ex, op) + '</span></button>';
+    });
+    html += '</div>';
+    if (answered) {
+      var ok = pick === q.answer;
+      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
+        (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
+        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '') + '</div>' +
+        '<button class="btn btn--gold btn--block" id="minNext" type="button">' + (MIN.i === n - 1 ? 'شوف نتيجتك' : 'السؤال اللي بعده') + '</button>';
+    } else {
+      html += '<p class="exam__hint">اختار إجابة عشان تعرف الصح على طول</p>';
+    }
+    html += '</div>';
+    out.innerHTML = html;
+    var btns = out.querySelectorAll('[data-mopt]');
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+      if (MIN.revealed) return;
+      var p = +this.getAttribute('data-mopt');
+      MIN.picks[qi] = p; MIN.revealed = true;
+      recordAnswer(ex, qi, p);
+      paintMinute();
+    });
+    var nx = document.getElementById('minNext');
+    if (nx) nx.addEventListener('click', function () {
+      if (MIN.i === n - 1) { paintMinuteResult(); return; }
+      MIN.i += 1; MIN.revealed = false; paintMinute(); window.scrollTo(0, 0);
+    });
+  }
+
+  function paintMinuteResult() {
+    var ex = MIN.ex, out = document.getElementById('minOut');
+    var ok = 0;
+    MIN.qs.forEach(function (qi) { if (MIN.picks[qi] === ex.questions[qi].answer) ok += 1; });
+    var n = MIN.qs.length, pct = Math.round(ok / n * 100);
+    var msg = pct === 100 ? 'كامل! كده تمام.' : pct >= 60 ? 'كويس، بس فيه نقط تتظبط.' : 'محتاج تراجع الدرس ده تاني.';
+    digitHindi = hindiDigitsFor(ex);
+    out.innerHTML = '<div class="qcard" style="text-align:center"><div class="grouphead">نتيجتك النهاردة</div>' +
+      '<p class="qtext" style="font-size:34px;font-weight:800">' + ar(ok) + ' من ' + ar(n) + '</p>' +
+      '<p>' + esc(msg) + '</p>' +
+      '<a class="btn btn--gold btn--block" href="#/x/' + esc(ex.id) + '">حل الامتحان كامل</a>' +
+      '<a class="btn btn--block" href="#/mistakes">افتح دفتر أخطائي</a>' +
+      '<a class="btn btn--block" href="#/minute">جرّب تاني</a></div>';
+    MIN.qs = []; MIN.ex = null;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- ٢) دفتر أخطائي ---------- */
+  var MIS = { list: [], i: 0, cur: null, revealed: false, pick: -1, done: 0 };
+
+  function mistakesMap() { return store.get(TOOL.mist, {}) || {}; }
+
+  function renderMistakes() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var m = mistakesMap(), keys = Object.keys(m);
+    var byExam = {};
+    keys.forEach(function (k) { var r = m[k]; (byExam[r.e] = byExam[r.e] || []).push(r.q); });
+    var exIds = Object.keys(byExam);
+    var html = subbar('دفتر أخطائي', ar(keys.length) + ' سؤال محتاج مراجعة', '#/');
+    html += '<div class="study-panel"><p>كل سؤال بتغلط فيه بيتسجل هنا لوحده. راجعه، ولو جاوبته صح بيتشال من الدفتر.</p>';
+    if (!keys.length) {
+      html += '<div class="note">الدفتر فاضي — لسه مفيش أسئلة غلط. ابدأ «اختبر نفسك في دقيقة» أو أي امتحان، وأي غلط هيظهر هنا.</div>' +
+        '<a class="btn btn--gold btn--block" href="#/minute">اختبر نفسك في دقيقة</a>';
+    } else {
+      html += '<button class="btn btn--gold btn--block" id="misStart" type="button">راجع أخطائي (' + ar(keys.length) + ')</button>';
+      html += '<div class="grouphead">اللي محتاج مراجعة</div><div class="list">';
+      exIds.slice(0, 20).forEach(function (id) {
+        var meta = examById(id) || {}, g = gradeById[(meta.grade || '')] || {};
+        var qs = byExam[id];
+        html += '<div class="doc"><span class="doc__icon">' + ar(qs.length) + '</span><span class="doc__text"><strong>' +
+          esc((meta.title || id).replace(/^امتحان (درس|مفهوم): /, '')) + '</strong><small>' + esc(g.name || '') + ' · ' +
+          ar(qs.length) + ' سؤال غلط</small></span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'دفتر أخطائي · مستر عامر';
+    var b = document.getElementById('misStart');
+    if (b) b.addEventListener('click', function () { startMistakeReview(keys); });
+    bindChrome();
+  }
+
+  function startMistakeReview(keys) {
+    MIS = { list: keys.slice(0, 30), i: 0, cur: null, revealed: false, pick: -1, done: 0 };
+    loadMistakeQuestion();
+  }
+
+  function loadMistakeQuestion() {
+    if (MIS.i >= MIS.list.length) { paintMistakeDone(); return; }
+    var m = mistakesMap(), rec = m[MIS.list[MIS.i]];
+    if (!rec) { MIS.i += 1; loadMistakeQuestion(); return; }
+    fetchExam(rec.e).then(function (ex) {
+      MIS.cur = { ex: ex, qi: rec.q };
+      MIS.revealed = false; MIS.pick = -1;
+      paintMistakeQuestion();
+    }).catch(function () { MIS.i += 1; loadMistakeQuestion(); });
+  }
+
+  function paintMistakeQuestion() {
+    var ex = MIS.cur.ex, q = ex.questions[MIS.cur.qi], out = document.getElementById('app');
+    digitHindi = hindiDigitsFor(ex);
+    var answered = MIS.revealed, pick = MIS.pick;
+    var html = subbar('مراجعة الأخطاء', 'سؤال ' + ar(MIS.i + 1) + ' من ' + ar(MIS.list.length), '#/mistakes');
+    html += '<div class="qcard"><span class="qtag">من: ' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</span>' +
+      '<p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
+    q.options.forEach(function (op, idx) {
+      var cls = 'opt';
+      if (answered) { if (idx === q.answer) cls += ' opt--ok'; else if (idx === pick) cls += ' opt--bad'; else cls += ' opt--dim'; }
+      html += '<button class="' + cls + '" type="button" data-rxopt="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
+        '<span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + examMath(ex, op) + '</span></button>';
+    });
+    html += '</div>';
+    if (answered) {
+      var ok = pick === q.answer;
+      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'تمام — اتشال من الدفتر ✓' : 'لسه محتاج مراجعة') + '</strong>' +
+        (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
+        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '') + '</div>' +
+        '<button class="btn btn--gold btn--block" id="rxNext" type="button">اللي بعده</button>';
+    }
+    html += '</div>';
+    app.innerHTML = html;
+    document.title = 'مراجعة الأخطاء · مستر عامر';
+    var btns = app.querySelectorAll('[data-rxopt]');
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+      if (MIS.revealed) return;
+      var p = +this.getAttribute('data-rxopt');
+      MIS.pick = p; MIS.revealed = true;
+      recordAnswer(ex, MIS.cur.qi, p);
+      paintMistakeQuestion();
+    });
+    var nx = document.getElementById('rxNext');
+    if (nx) nx.addEventListener('click', function () { MIS.i += 1; loadMistakeQuestion(); window.scrollTo(0, 0); });
+    bindChrome();
+  }
+
+  function paintMistakeDone() {
+    digitHindi = false;
+    var left = Object.keys(mistakesMap()).length;
+    app.innerHTML = subbar('مراجعة الأخطاء', 'خلصت', '#/mistakes') +
+      '<div class="qcard" style="text-align:center"><p class="qtext" style="font-size:26px;font-weight:800">خلصت مراجعة أخطائك</p>' +
+      '<p>فاضل في الدفتر: ' + ar(left) + ' سؤال</p>' +
+      '<a class="btn btn--gold btn--block" href="#/mistakes">ارجع للدفتر</a></div>' + footer();
+    bindChrome();
+  }
+
+  /* ---------- ٣) مسار شخصي ---------- */
+  function renderPath() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var hist = store.get(TOOL.hist, {}) || {};
+    var rows = Object.keys(hist).map(function (id) {
+      var h = hist[id] || {}, meta = examById(id) || {}, g = gradeById[meta.grade || ''] || {};
+      var n = h.n || 0, ok = h.ok || 0;
+      return { id: id, title: (meta.title || id).replace(/^امتحان (درس|مفهوم): /, ''), grade: g.name || '', n: n, ok: ok, pct: n ? Math.round(ok / n * 100) : 0 };
+    }).filter(function (r) { return r.n > 0; });
+    rows.sort(function (a, b) { return a.pct - b.pct || b.n - a.n; });
+    var weak = rows.filter(function (r) { return r.pct < 70; });
+    var html = subbar('مساري الشخصي', ar(rows.length) + ' درس اتحلّ · ' + ar(weak.length) + ' محتاج تقوية', '#/');
+    html += '<div class="study-panel"><p>الترتيب على حسب دقتك في كل درس: الأضعف الأول. ابدأ باللي فوق.</p>';
+    if (!rows.length) {
+      html += '<div class="note">لسه مفيش بيانات كفاية. حل أي امتحان أو «اختبر نفسك في دقيقة» وأنا أرتب لك الدروس على حسب ضعفك.</div>' +
+        '<a class="btn btn--gold btn--block" href="#/minute">اختبر نفسك في دقيقة</a>';
+    } else {
+      html += '<div class="grouphead">ترتيب الدروس على حسب دقتك</div><div class="list">';
+      rows.slice(0, 25).forEach(function (r) {
+        html += '<a class="doc" href="#/x/' + esc(r.id) + '"><span class="doc__icon">' + ar(r.pct) + '٪</span>' +
+          '<span class="doc__text"><strong>' + esc(r.title) + '</strong><small>' + esc(r.grade) + ' · صح ' + ar(r.ok) + ' من ' + ar(r.n) + '</small></span>' +
+          '<span class="chev">' + ICONS.chev + '</span></a>';
+      });
+      html += '</div>';
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'مساري الشخصي · مستر عامر';
+    bindChrome();
+  }
+
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
     var m;
     if (h === '/study') { renderStudyPlan(); window.scrollTo(0, 0); return; }
+    if (h === '/minute') { renderMinute(); window.scrollTo(0, 0); return; }
+    if (h === '/mistakes') { renderMistakes(); window.scrollTo(0, 0); return; }
+    if (h === '/path') { renderPath(); window.scrollTo(0, 0); return; }
     if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
