@@ -755,7 +755,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '">' +
         '<strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
         (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[correct]) + '</span>') +
-        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '') +
+        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' + stepsBlock(ex, q, 'x' + qi) : '') +
         '</div>';
     }
     html += '</div><div class="exam__foot">' +
@@ -775,6 +775,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         renderQuestion();
       });
     }
+    wireSteps(app);
     var nx = document.getElementById('xNext');
     if (nx) nx.addEventListener('click', function () {
       if (X.i === n - 1) { renderResult(); window.scrollTo(0, 0); return; }
@@ -1157,7 +1158,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += '<div id="searchResults"></div>';
     html += lastExamCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2518,7 +2519,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var ok = pick === q.answer;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
         (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
-        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '') + '</div>' +
+        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' + stepsBlock(ex, q, 'm' + qi) : '') + '</div>' +
         '<button class="btn btn--gold btn--block" id="minNext" type="button">' + (MIN.i === n - 1 ? 'شوف نتيجتك' : 'السؤال اللي بعده') + '</button>';
     } else {
       html += '<p class="exam__hint">اختار إجابة عشان تعرف الصح على طول</p>';
@@ -2533,6 +2534,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       recordAnswer(ex, qi, p);
       paintMinute();
     });
+    wireSteps(out);
     var nx = document.getElementById('minNext');
     if (nx) nx.addEventListener('click', function () {
       if (MIN.i === n - 1) { paintMinuteResult(); return; }
@@ -2628,7 +2630,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var ok = pick === q.answer;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'تمام — اتشال من الدفتر ✓' : 'لسه محتاج مراجعة') + '</strong>' +
         (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
-        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '') + '</div>' +
+        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' + stepsBlock(ex, q, 'r' + MIS.cur.qi) : '') + '</div>' +
         '<button class="btn btn--gold btn--block" id="rxNext" type="button">اللي بعده</button>';
     }
     html += '</div>';
@@ -2642,6 +2644,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       recordAnswer(ex, MIS.cur.qi, p);
       paintMistakeQuestion();
     });
+    wireSteps(app);
     var nx = document.getElementById('rxNext');
     if (nx) nx.addEventListener('click', function () { MIS.i += 1; loadMistakeQuestion(); window.scrollTo(0, 0); });
     bindChrome();
@@ -2689,6 +2692,234 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     bindChrome();
   }
 
+  /* ================= ٤) حل خطوة بخطوة · ٥) بطاقات القوانين · ٦) امتحان زي الوزارة ================= */
+  function splitSteps(s) {
+    s = String(s || '').trim();
+    if (!s) return [];
+    var out = [], buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i); buf += ch;
+      if (ch === '.' || ch === '؛' || ch === '؟' || ch === '?') { if (buf.trim()) out.push(buf.trim()); buf = ''; }
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out;
+  }
+  function stepsBlock(ex, q, uid) {
+    var steps = splitSteps(q.explain);
+    if (steps.length < 2) return '';
+    var html = '<button class="btn btn--block" type="button" data-steps="' + esc(uid) + '">حل خطوة بخطوة</button>' +
+      '<ol class="steps" id="steps-' + esc(uid) + '" hidden>';
+    steps.forEach(function (s) { html += '<li>' + examMath(ex, s) + '</li>'; });
+    return html + '</ol>';
+  }
+  function wireSteps(root) {
+    var btns = root.querySelectorAll('[data-steps]');
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+      var box = document.getElementById('steps-' + this.getAttribute('data-steps'));
+      if (!box) return;
+      var show = box.hasAttribute('hidden');
+      if (show) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
+      this.textContent = show ? 'اخفي الخطوات' : 'حل خطوة بخطوة';
+    });
+  }
+
+  /* ---------- ٥) بطاقات القوانين ---------- */
+  var CARD = { list: [], i: 0, open: false, busy: false };
+  function loadCards(cb) {
+    if (window.ELAMER_CARDS) { cb(); return; }
+    if (CARD.busy) return;
+    CARD.busy = true;
+    var sc = document.createElement('script');
+    sc.src = 'data/cards.js';
+    sc.onload = function () { CARD.busy = false; cb(); };
+    sc.onerror = function () { CARD.busy = false; cb(); };
+    document.body.appendChild(sc);
+  }
+  function cardsFor(g) {
+    var all = window.ELAMER_CARDS || {}, out = [];
+    Object.keys(all).forEach(function (id) { if (all[id].g === g) out.push(id); });
+    return out;
+  }
+  function renderCards() {
+    digitHindi = false;
+    var g = toolGrade();
+    app.innerHTML = subbar('بطاقات القوانين', 'قواعد كل درس في كارت · اقلب وشوف', '#/') +
+      '<div class="study-panel"><p>كل كارت فيه قواعد درس واحد من شرح العامر. اقرأ السؤال في دماغك، اقلب الكارت، وشوف القواعد.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('cardGrade') + '</div>' +
+      '<button class="btn btn--gold btn--block" id="cardStart" type="button">ابدأ البطاقات</button></div>' +
+      '<div id="cardOut"></div>' + footer();
+    document.title = 'بطاقات القوانين · مستر عامر';
+    var sel = document.getElementById('cardGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderCards(); });
+    var b = document.getElementById('cardStart');
+    if (b) b.addEventListener('click', function () {
+      var out = document.getElementById('cardOut');
+      if (out) out.innerHTML = '<div class="empty"><strong>بيحمّل البطاقات…</strong></div>';
+      loadCards(function () {
+        var ids = cardsFor(toolGrade());
+        if (!ids.length) { if (out) out.innerHTML = '<div class="empty"><strong>مفيش بطاقات للصف ده لسه</strong><p>البطاقات بتتبني من صفحات الشرح، والصف ده لسه ملهوش صفحات شرح.</p></div>'; return; }
+        CARD.list = ids; CARD.i = 0; CARD.open = false; paintCard();
+      });
+    });
+    bindChrome();
+  }
+  function paintCard() {
+    var out = document.getElementById('cardOut');
+    if (!out) return;
+    var all = window.ELAMER_CARDS || {}, id = CARD.list[CARD.i], c = all[id];
+    if (!c) return;
+    var g = gradeById[c.g] || {};
+    var html = '<div class="grouphead">كارت ' + ar(CARD.i + 1) + ' من ' + ar(CARD.list.length) + ' · ' + esc(g.name || '') + '</div>' +
+      '<div class="qcard" id="theCard" style="cursor:pointer">' +
+      '<span class="qtag">' + (CARD.open ? 'القواعد' : 'درس') + '</span>' +
+      '<p class="qtext" style="font-size:24px;font-weight:800">' + esc(c.t) + '</p>';
+    if (CARD.open) {
+      html += '<ol class="steps">' + c.r.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol>';
+    } else {
+      html += '<p class="exam__hint">اضغط الكارت تشوف القواعد</p>';
+    }
+    html += '</div><div class="study-shortcuts">' +
+      '<button class="btn" type="button" id="cardPrev"' + (CARD.i === 0 ? ' disabled' : '') + '>اللي قبله</button>' +
+      '<button class="btn btn--gold" type="button" id="cardNext">' + (CARD.i === CARD.list.length - 1 ? 'خلصت البطاقات' : 'اللي بعده') + '</button>' +
+      '<a class="btn" href="' + esc('.' + c.p) + '">افتح شرح الدرس</a></div>';
+    out.innerHTML = html;
+    var card = document.getElementById('theCard');
+    if (card) card.addEventListener('click', function () { CARD.open = !CARD.open; paintCard(); });
+    var pv = document.getElementById('cardPrev');
+    if (pv) pv.addEventListener('click', function () { if (CARD.i > 0) { CARD.i -= 1; CARD.open = false; paintCard(); } });
+    var nx = document.getElementById('cardNext');
+    if (nx) nx.addEventListener('click', function () {
+      if (CARD.i === CARD.list.length - 1) { CARD.i = 0; CARD.open = false; paintCard(); toast('رجعت لأول كارت'); return; }
+      CARD.i += 1; CARD.open = false; paintCard();
+    });
+  }
+
+  /* ---------- ٦) امتحان زي الوزارة ---------- */
+  var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
+  function renderWazari() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var g = toolGrade();
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    var nQ = Math.min(20, list.reduce(function (s, x) { return s + (x.count || 0); }, 0));
+    app.innerHTML = subbar('امتحان زي الوزارة', 'ورقة كاملة · مؤقت · درجة وسلم توزيع', '#/') +
+      '<div class="study-panel"><p>ورقة على نمط امتحان الوزارة: أسئلة من كل وحدات الصف، مؤقت بيعد بالعكس، ومفيش تصحيح غير في الآخر زي الامتحان الحقيقي.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('wzGrade') + '</div>' +
+      '<div class="examintro__meta"><span>' + ar(nQ) + ' سؤال</span><span>' + ar(nQ * 3) + ' دقيقة</span><span>درجة وسلم توزيع</span></div>' +
+      '<button class="btn btn--gold btn--block" id="wzStart" type="button">ابدأ الامتحان</button>' +
+      '<div class="note">الأسئلة بتتجمّع من امتحانات الصف كلها — كل مرة بتطلع ورقة مختلفة.</div></div>' + footer();
+    document.title = 'امتحان زي الوزارة · مستر عامر';
+    var sel = document.getElementById('wzGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderWazari(); });
+    var b = document.getElementById('wzStart');
+    if (b) b.addEventListener('click', function () { buildWazari(); });
+    bindChrome();
+  }
+  function buildWazari() {
+    var g = toolGrade();
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    if (!list.length) { toast('مفيش امتحانات للصف ده لسه.'); return; }
+    var r = rngOf(Date.now() % 100000);
+    var pool = list.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var chosen = pool.slice(0, Math.min(10, pool.length));
+    app.innerHTML = subbar('امتحان زي الوزارة', 'بيجهّز الورقة…', '#/wazari') + '<div class="empty" style="margin-top:20px"><strong>بيجهّز الورقة…</strong></div>';
+    Promise.all(chosen.map(function (m) { return fetchExam(m.id).catch(function () { return null; }); })).then(function (exs) {
+      var qs = [];
+      exs.forEach(function (ex) {
+        if (!ex || !ex.questions) return;
+        var k = 0;
+        for (var i = 0; i < ex.questions.length && k < 2; i++) {
+          qs.push({ ex: ex, qi: i }); k += 1;
+        }
+      });
+      var rr = rngOf(Date.now() % 7777);
+      for (var i = qs.length - 1; i > 0; i--) { var j = Math.floor(rr() * (i + 1)); var t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+      qs = qs.slice(0, Math.min(20, qs.length));
+      WZ = { paper: qs, i: 0, picks: {}, left: qs.length * 3 * 60, timer: null, started: Date.now(), grade: g };
+      paintWazari();
+      startWzTimer();
+    });
+  }
+  function startWzTimer() {
+    if (WZ.timer) clearInterval(WZ.timer);
+    WZ.timer = setInterval(function () {
+      WZ.left -= 1;
+      var el = document.getElementById('wzClock');
+      if (el) {
+        var m = Math.floor(WZ.left / 60), s = WZ.left % 60;
+        el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+      if (WZ.left <= 0) { clearInterval(WZ.timer); WZ.timer = null; finishWazari(true); }
+    }, 1000);
+  }
+  function paintWazari() {
+    var it = WZ.paper[WZ.i], ex = it.ex, q = ex.questions[it.qi];
+    digitHindi = false;
+    var n = WZ.paper.length, pick = WZ.picks[WZ.i];
+    var m = Math.floor(WZ.left / 60), s = WZ.left % 60;
+    var html = subbar('امتحان زي الوزارة', 'سؤال ' + ar(WZ.i + 1) + ' من ' + ar(n), '#/wazari') +
+      '<div class="exam"><div class="exam__track"><i style="width:' + Math.round(WZ.i / n * 100) + '%"></i></div>' +
+      '<div class="grouphead">الوقت الباقي: <span id="wzClock">' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + '</span> · ' +
+      ar(Object.keys(WZ.picks).length) + ' من ' + ar(n) + ' متجاوب</div>' +
+      '<div class="qcard"><span class="qtag">' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</span>' +
+      '<p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
+    q.options.forEach(function (op, idx) {
+      var cls = 'opt' + (pick === idx ? ' opt--ok' : '');
+      html += '<button class="' + cls + '" type="button" data-wz="' + idx + '"><span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] +
+        '</span><span class="opt__t">' + examMath(ex, op) + '</span></button>';
+    });
+    html += '</div><div class="study-shortcuts" style="margin-top:12px">' +
+      '<button class="btn" type="button" id="wzPrev"' + (WZ.i === 0 ? ' disabled' : '') + '>اللي قبله</button>' +
+      '<button class="btn btn--gold" type="button" id="wzNext">' + (WZ.i === n - 1 ? 'سلّم الورقة' : 'اللي بعده') + '</button></div></div></div>';
+    app.innerHTML = html;
+    var btns = app.querySelectorAll('[data-wz]');
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+      WZ.picks[WZ.i] = +this.getAttribute('data-wz');
+      paintWazari();
+    });
+    var pv = document.getElementById('wzPrev');
+    if (pv) pv.addEventListener('click', function () { if (WZ.i > 0) { WZ.i -= 1; paintWazari(); window.scrollTo(0, 0); } });
+    var nx = document.getElementById('wzNext');
+    if (nx) nx.addEventListener('click', function () {
+      if (WZ.i === n - 1) { finishWazari(false); return; }
+      WZ.i += 1; paintWazari(); window.scrollTo(0, 0);
+    });
+    bindChrome();
+  }
+  function finishWazari(auto) {
+    if (WZ.timer) { clearInterval(WZ.timer); WZ.timer = null; }
+    if (!WZ.paper || !WZ.paper.length) { location.hash = '#/wazari'; return; }
+    var ok = 0, byUnit = {};
+    WZ.paper.forEach(function (it, i) {
+      var q = it.ex.questions[it.qi], u = it.ex.groupLabel || 'منهج متنوع';
+      byUnit[u] = byUnit[u] || { ok: 0, n: 0 };
+      byUnit[u].n += 1;
+      if (WZ.picks[i] === q.answer) { ok += 1; byUnit[u].ok += 1; }
+      if (WZ.picks[i] !== undefined) recordAnswer(it.ex, it.qi, WZ.picks[i]);
+    });
+    var n = WZ.paper.length, pct = Math.round(ok / n * 100);
+    var grade = gradeById[WZ.grade] || {};
+    store.set('elamer.wazari.last', { ok: ok, n: n, pct: pct, grade: WZ.grade, at: Date.now() });
+    var html = subbar('نتيجة الامتحان الوزاري', (auto ? 'خلص الوقت' : 'سلّمت الورقة'), '#/wazari') +
+      '<div class="qcard" style="text-align:center"><div class="grouphead">' + esc(grade.name || '') + '</div>' +
+      '<p class="qtext" style="font-size:34px;font-weight:800">' + ar(ok) + ' من ' + ar(n) + ' · ' + ar(pct) + '٪</p>' +
+      '<p>' + (pct >= 85 ? 'ممتاز — جاهز للامتحان.' : pct >= 60 ? 'كويس، وراجع اللي تحت.' : 'محتاج مراجعة جدية، ابدأ بالوحدات اللي فيها أقل درجة.') + '</p></div>' +
+      '<div class="grouphead">سلم التوزيع على الوحدات</div><div class="list">';
+    Object.keys(byUnit).forEach(function (u) {
+      var b = byUnit[u], p2 = Math.round(b.ok / b.n * 100);
+      html += '<div class="doc"><span class="doc__icon">' + ar(p2) + '٪</span><span class="doc__text"><strong>' + esc(u) +
+        '</strong><small>صح ' + ar(b.ok) + ' من ' + ar(b.n) + '</small></span></div>';
+    });
+    html += '</div><div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان تاني</a>' +
+      '<a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>' + footer();
+    app.innerHTML = html;
+    document.title = 'نتيجة الامتحان الوزاري · مستر عامر';
+    WZ.paper = null;
+    bindChrome();
+    window.scrollTo(0, 0);
+  }
+
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
@@ -2697,6 +2928,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/minute') { renderMinute(); window.scrollTo(0, 0); return; }
     if (h === '/mistakes') { renderMistakes(); window.scrollTo(0, 0); return; }
     if (h === '/path') { renderPath(); window.scrollTo(0, 0); return; }
+    if (h === '/cards') { renderCards(); window.scrollTo(0, 0); return; }
+    if (h === '/wazari') { renderWazari(); window.scrollTo(0, 0); return; }
     if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
