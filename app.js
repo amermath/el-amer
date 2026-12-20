@@ -1183,7 +1183,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += examSoonBanner();
     html += lastExamCard();
     html += resumeCard();
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a></div>';
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
@@ -2477,6 +2477,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     else if (m[key]) delete m[key];
     store.set(TOOL.mist, m);
     store.set(TOOL.grade, ex.grade);
+    bumpMonth(ex.id);
   }
 
   function toolGradeSelect(id) {
@@ -3240,6 +3241,102 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<small>خد مراجعة ليلة الامتحان قبل ما تنام</small></div>' +
       '<a class="btn btn--gold" href="#/night" style="align-self:center">مراجعة</a></div>';
   }
+  /* ================= ١٩) لوحة شرف أسبوعية · ٢٠) مسابقة شهرية بشارات ================= */
+  var MONTH_KEY = 'elamer.month.v1';
+  function monthKeyNow() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function monthStats() {
+    var m = store.get(MONTH_KEY, null);
+    if (!m || m.k !== monthKeyNow()) m = { k: monthKeyNow(), q: 0, ex: [], days: [] };
+    return m;
+  }
+  function bumpMonth(exId) {
+    var m = monthStats();
+    m.q += 1;
+    if (exId && m.ex.indexOf(exId) === -1 && m.ex.length < 200) m.ex.push(exId);
+    var t = todayKey();
+    if (m.days.indexOf(t) === -1 && m.days.length < 62) m.days.push(t);
+    store.set(MONTH_KEY, m);
+  }
+  function weekRows() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('elamer.rows.') !== 0) continue;
+        var rows = store.get(k, []) || [];
+        rows.forEach(function (r) { if (r && r.n && typeof r.s === 'number') out.push(r); });
+      }
+    } catch (e) {}
+    return out;
+  }
+  function renderBoard() {
+    digitHindi = false;
+    var rows = weekRows();
+    var weekAgo = Date.now() - 7 * 86400000;
+    var week = rows.filter(function (r) { return (r.at || 0) >= weekAgo || !r.at; });
+    week.sort(function (a, b) { return (b.s / (b.q || 1)) - (a.s / (a.q || 1)) || b.s - a.s; });
+    var W = weekData();
+    var mine = Object.keys(W.best || {}).map(function (id) { return { t: cleanExamTitle((examById(id) || {}).title || id), s: W.best[id].score, q: W.best[id].total }; });
+    mine.sort(function (a, b) { return (b.s / b.q) - (a.s / a.q); });
+    var html = subbar('لوحة الشرف الأسبوعية', 'أعلى الدرجات هذا الأسبوع', '#/');
+    html += '<div class="study-panel"><p>اللوحة بتجمع نتايج الفصل اللي اتلزقت في «وضع المدرس» على الجهاز ده + أفضل نتايجك انت الأسبوع ده.</p>';
+    if (!week.length && !mine.length) {
+      html += '<div class="note">لسه مفيش نتايج هذا الأسبوع. حل امتحان أو سلّم كود نتيجة للمدرس.</div>' +
+        '<a class="btn btn--gold btn--block" href="#/wazari">امتحان زي الوزارة</a>';
+    }
+    if (week.length) {
+      html += '<div class="grouphead">الفصل · ' + ar(week.length) + ' نتيجة</div><div class="list">';
+      week.slice(0, 10).forEach(function (r, i) {
+        var pct = Math.round((r.s / (r.q || 1)) * 100);
+        html += '<div class="doc"><span class="doc__icon">' + ar(i + 1) + '</span><span class="doc__text"><strong>' + esc(r.n) +
+          '</strong><small>' + ar(r.s) + ' من ' + ar(r.q || 0) + ' · ' + ar(pct) + '٪</small></span></div>';
+      });
+      html += '</div>';
+    }
+    if (mine.length) {
+      html += '<div class="grouphead">أفضل نتايجك انت</div><div class="list">';
+      mine.slice(0, 5).forEach(function (r, i) {
+        html += '<div class="doc"><span class="doc__icon">' + ar(i + 1) + '</span><span class="doc__text"><strong>' + esc(r.t) +
+          '</strong><small>' + ar(r.s) + ' من ' + ar(r.q) + '</small></span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'لوحة الشرف الأسبوعية · مستر عامر';
+    bindChrome();
+  }
+  function renderContest() {
+    digitHindi = false;
+    var m = monthStats();
+    var exams = m.ex.length, qs = m.q, days = m.days.length;
+    var badges = [
+      { n: 'بداية الشهر', need: 1, got: exams, of: 'امتحان', icon: '🌱' },
+      { n: 'مجتهد', need: 5, got: exams, of: 'امتحانات', icon: '📘' },
+      { n: 'نجم الشهر', need: 20, got: exams, of: 'امتحان', icon: '⭐' },
+      { n: 'وحش المسائل', need: 100, got: qs, of: 'سؤال', icon: '🏅' },
+      { n: 'ملتزم', need: 10, got: days, of: 'يوم', icon: '📅' }
+    ];
+    var html = subbar('مسابقة الشهر', 'شارات وشهادة — من غير جوايز مادية', '#/');
+    html += '<div class="study-panel"><p>كل شهر بيبدأ من جديد. اللي يوصل لشارة بياخدها على جهازه ويقدر يطبع شهادة الشهر من صفحة الشهادة.</p>' +
+      '<div class="examintro__meta"><span>' + ar(exams) + ' امتحان</span><span>' + ar(qs) + ' سؤال</span><span>' + ar(days) + ' يوم نشاط</span></div>' +
+      '<div class="grouphead">شارات الشهر (' + ar(new Date().getMonth() + 1) + ')</div><div class="list">';
+    badges.forEach(function (b) {
+      var done = b.got >= b.need;
+      var pct = Math.min(100, Math.round(b.got / b.need * 100));
+      html += '<div class="doc"><span class="doc__icon">' + b.icon + '</span><span class="doc__text"><strong>' + esc(b.n) + (done ? ' ✓' : '') +
+        '</strong><small>' + ar(Math.min(b.got, b.need)) + ' من ' + ar(b.need) + ' ' + esc(b.of) + ' · ' + ar(pct) + '٪</small></span></div>';
+    });
+    html += '</div>';
+    var anyDone = badges.some(function (b) { return b.got >= b.need; });
+    html += '<a class="btn btn--gold btn--block" href="#/cert">شهادة الشهر</a>' +
+      '<a class="btn btn--block" href="#/wazari">حل امتحان يزوّد رصيدك</a>' +
+      (anyDone ? '<p class="note">عندك شارات مكسوبة الشهر ده — افتح الشهادة وابعتها لأهلك.</p>' : '<p class="note">أول شارة عند امتحان واحد بس.</p>');
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'مسابقة الشهر · مستر عامر';
+    bindChrome();
+  }
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
@@ -3253,6 +3350,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
+    if (h === '/board') { renderBoard(); window.scrollTo(0, 0); return; }
+    if (h === '/contest') { renderContest(); window.scrollTo(0, 0); return; }
     if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
