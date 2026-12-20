@@ -29,7 +29,7 @@ let LESSONS = {};
 try { LESSONS = JSON.parse(fs.readFileSync(path.join(__dirname, 'lessons/manifest.json'), 'utf8')); } catch (e) { LESSONS = {}; }
 function lessonsBlock(grade) {
   const ls = LESSONS[grade] || [];
-  if (!ls.length) return '';
+  if (!ls.length) return secLessonsBlock(grade);
   const units = {};
   ls.forEach(l => { const u = l.unit || 'دروس'; (units[u] = units[u] || []).push(l); });
   let h = '<h2>شرح الدروس (' + ls.length + ' درس)</h2>';
@@ -331,6 +331,32 @@ const examPath = e => `/${e.grade}/exams/${examSlug(e)}/`;
 const docHref = d => '/el-amer' + docPath(d);
 const examHref = e => '/el-amer' + examPath(e);
 
+/* ---------- دروس الثانوي: من امتحانات الدروس (الثانوي ملهوش صفحات شرح) ---------- */
+function secUnits(gradeId) {
+  const ls = (examsByGrade[gradeId] || []).filter(e => e.group);
+  const units = [];
+  ls.forEach(e => {
+    const u = e.groupLabel || 'دروس';
+    let f = units.find(x => x.name === u);
+    if (!f) { f = { name: u, items: [] }; units.push(f); }
+    let t = String(e.title || '').replace(/^امتحان\s+(درس|مفهوم)\s*[:：]\s*/, '');
+    t = t.replace(/\s*·\s*[^·]*$/, '').trim();
+    f.items.push({ title: t, href: examPath(e) });
+  });
+  return units;
+}
+function secLessonsBlock(grade) {
+  const units = secUnits(grade);
+  if (!units.length) return '';
+  const n = units.reduce((a, u) => a + u.items.length, 0);
+  let h = '<h2>امتحانات الدروس (' + num(n) + ' درس)</h2>';
+  units.forEach(u => {
+    h += '<div class="card"><p style="margin:0 0 8px;font-weight:800">' + esc(u.name) + '</p><ul class="files" style="margin:0">' +
+      u.items.map(l => '<li><a href="/el-amer' + l.href + '">امتحان درس ' + esc(l.title) + '</a></li>').join('') + '</ul></div>';
+  });
+  return h;
+}
+
 const CSS = `
 *{box-sizing:border-box}
 body{margin:0;background:#F7F3E9;color:#14213d;font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;line-height:1.85}
@@ -544,7 +570,7 @@ D.grades.forEach(g => {
     h1: HUB_SEO[g.id] ? `رياضيات ${aliasOf(g)} ترم أول` : `رياضيات ${g.name} · الترم الأول`,
     lead: `${num(gd.length)} ملف${exs.length ? ` و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال)` : ''} في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
     body: `<h2>الأقسام</h2><div class="grid">${secCards}</div>
-${(LESSONS[g.id] || []).length ? `<p class="tags"><a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)} بالترتيب — الدروس والوحدات ←</a></p>` : ''}
+${((LESSONS[g.id] || []).length || secUnits(g.id).length) ? `<p class="tags"><a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)} بالترتيب — الدروس والوحدات ←</a></p>` : ''}
 <h2>الملفات</h2><ul class="files">${fileRows}</ul>
 ${lessonsBlock(g.id)}
 <p class="tags">${esc(STAGE[g.stage] || '')} · المنهج: الترم الأول · ${esc(g.note || '')}</p>`,
@@ -720,7 +746,7 @@ ${ansRows ? `<h2>مفتاح الإجابة</h2><ul class="files">${ansRows}</ul>
 ${exs.length ? `<h2>امتحانات تفاعلية للتدريب</h2><p class="tags"><a href="/el-amer/${g.id}/exams/">${num(exs.length)} امتحان على الدروس — تصحيح فوري ←</a></p>` : ''}`,
     cta: `<a class="btn" href="/el-amer/${g.id}/models/">كل نماذج ${esc(g.name)}</a>
 <a class="btn ghost" href="/el-amer/${g.id}/">صفحة ${esc(g.name)}</a>`,
-    footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>${(LESSONS[g.id] || []).length ? ` · <a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)}</a>` : ''}`,
+    footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>${((LESSONS[g.id] || []).length || secUnits(g.id).length) ? ` · <a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)}</a>` : ''}`,
     jsonld: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -740,7 +766,9 @@ ${exs.length ? `<h2>امتحانات تفاعلية للتدريب</h2><p class=
 D.grades.forEach(g => {
   HI = isHiGrade(g);
   const ls = LESSONS[g.id] || [];
-  if (!ls.length) return;
+  const secU = ls.length ? [] : secUnits(g.id);
+  if (!ls.length && !secU.length) return;
+  const secMode = !ls.length;
   const units = [];
   ls.forEach(l => {
     const u = l.unit || 'دروس';
@@ -748,12 +776,17 @@ D.grades.forEach(g => {
     if (!f) { f = { name: u, items: [] }; units.push(f); }
     f.items.push(l);
   });
+  secU.forEach(u => units.push(u));
+  const lessonCount = secMode ? units.reduce((a, u) => a + u.items.length, 0) : ls.length;
   const unitHtml = units.map((u, i) => `<h2>${esc(u.name)}</h2><ul class="files">${u.items.map(l => {
+    if (l.href) return `<li><a href="/el-amer${esc(l.href)}">امتحان درس ${esc(l.title)}</a><em>${num(10)} أسئلة · تصحيح فوري</em></li>`;
     const exSlug = l.id.replace(new RegExp('^' + g.id + '-'), '');
     return `<li><a href="/el-amer${esc(l.path)}">${esc(l.title)}</a><em>شرح الدرس · <a href="/el-amer/${g.id}/exams/${esc(exSlug)}/">امتحان الدرس</a></em></li>`;
   }).join('')}</ul>`).join('\n');
   const p = `/${g.id}/curriculum/`;
-  const desc = `منهج رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()} بالترتيب: ${num(units.length)} وحدة و${num(ls.length)} درس، ولكل درس شرح وامتحان تفاعلي. إعداد مستر عامر عبدالناصر.`;
+  const desc = secMode
+    ? `منهج رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()} بالترتيب: ${num(units.length)} وحدة و${num(lessonCount)} درس، ولكل درس امتحان تفاعلي بدرجة فورية وحل كل سؤال مع السبب. إعداد مستر عامر عبدالناصر.`
+    : `منهج رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()} بالترتيب: ${num(units.length)} وحدة و${num(ls.length)} درس، ولكل درس شرح وامتحان تفاعلي. إعداد مستر عامر عبدالناصر.`;
   writePage(`${g.id}/curriculum`, page({
     grade: g.id,
     title: `منهج رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()} — الدروس بالترتيب · مستر عامر`,
@@ -761,8 +794,8 @@ D.grades.forEach(g => {
     path: p,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'المنهج' }]),
     h1: `منهج رياضيات ${aliasOf(g)} · الترم الأول ${yearTxt()}`,
-    lead: `${num(units.length)} وحدة و${num(ls.length)} درس بالترتيب — كل درس وراه شرحه وامتحانه.`,
-    body: `<div class="card"><p style="margin:0">المنهج مقسّم على الوحدات زي ما هو في كتاب الوزارة. اضغط على اسم الدرس تفتح شرحه، أو على «امتحان الدرس» تحل 10 أسئلة وتشوف درجتك على طول.</p></div>
+    lead: `${num(units.length)} وحدة و${num(lessonCount)} درس بالترتيب — ${secMode ? 'كل درس وراه امتحانه التفاعلي' : 'كل درس وراه شرحه وامتحانه'}.`,
+    body: `<div class="card"><p style="margin:0">${secMode ? 'المنهج مقسّم على الوحدات زي ما هو في كتاب الوزارة. اضغط على اسم الدرس تحل امتحان الدرس التفاعلي (10 أسئلة) وتشوف درجتك والإجابة الصح على طول.' : 'المنهج مقسّم على الوحدات زي ما هو في كتاب الوزارة. اضغط على اسم الدرس تفتح شرحه، أو على «امتحان الدرس» تحل 10 أسئلة وتشوف درجتك على طول.'}</p></div>
 ${unitHtml}`,
     cta: `<a class="btn" href="/el-amer/${g.id}/">صفحة ${esc(g.name)}</a>
 <a class="btn ghost" href="/el-amer/${g.id}/exams/">كل الامتحانات</a>`,
