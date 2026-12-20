@@ -2927,7 +2927,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       html += '<div class="doc"><span class="doc__icon">' + ar(p2) + '٪</span><span class="doc__text"><strong>' + esc(u) +
         '</strong><small>صح ' + ar(b.ok) + ' من ' + ar(b.n) + '</small></span></div>';
     });
-    html += '</div><div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان تاني</a>' +
+    html += '</div><div class="study-shortcuts"><a class="btn btn--gold" href="#/cert">شهادة إنجاز</a><a class="btn" href="#/wazari">امتحان تاني</a>' +
       '<a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>' + footer();
     app.innerHTML = html;
     document.title = 'نتيجة الامتحان الوزاري · مستر عامر';
@@ -3070,6 +3070,111 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<div class="lastexam__txt"><strong>كمّل من حيث وقفت</strong>' +
       '<small>' + esc(title) + (g.name ? ' · ' + esc(g.name) : '') + ' · وقفت عند سؤال ' + ar(r.qi + 1) + '</small></div></a>';
   }
+  /* ================= ٩) شهادة إنجاز قابلة للمشاركة ================= */
+  function certData() {
+    var w = store.get('elamer.wazari.last', null);
+    var L = lastExam();
+    if (w && w.at && (!L || w.at > L.r.at)) return { title: 'امتحان زي الوزارة', grade: w.grade, ok: w.ok, n: w.n, pct: w.pct, at: w.at };
+    if (L && L.r) return { title: cleanExamTitle(L.ex ? L.ex.title : L.id), grade: L.ex ? L.ex.grade : '', ok: L.r.score, n: L.r.total, pct: Math.round(L.r.score / L.r.total * 100), at: L.r.at };
+    return null;
+  }
+  function drawCert(name) {
+    var d = certData();
+    var W = 1080, H = 1400, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.direction = 'rtl';
+    g.fillStyle = '#FFFDF6'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#C9A227'; g.lineWidth = 14; g.strokeRect(30, 30, W - 60, H - 60);
+    g.strokeStyle = '#0E1E3A'; g.lineWidth = 3; g.strokeRect(58, 58, W - 116, H - 116);
+    g.fillStyle = '#0E1E3A'; g.fillRect(58, 58, W - 116, 150);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#FFFFFF'; g.font = '700 56px Cairo, Tahoma, sans-serif';
+    g.fillText('سلسلة العامر', W / 2, 118);
+    g.fillStyle = '#C8D2E6'; g.font = '600 30px Cairo, Tahoma, sans-serif';
+    g.fillText('مستر عامر عبدالناصر · رياضيات', W / 2, 170);
+    g.fillStyle = '#C9A227'; g.font = '800 84px Cairo, Tahoma, sans-serif';
+    g.fillText('شهادة إنجاز', W / 2, 330);
+    g.fillStyle = '#26324A'; g.font = '600 36px Cairo, Tahoma, sans-serif';
+    g.fillText('تشهد سلسلة العامر بأن', W / 2, 430);
+    g.fillStyle = '#0E1E3A'; g.font = '800 64px Cairo, Tahoma, sans-serif';
+    g.fillText(name || 'طالب العامر', W / 2, 520);
+    var grade = (gradeById[(d && d.grade) || ''] || {}).name || '';
+    g.fillStyle = '#26324A'; g.font = '600 34px Cairo, Tahoma, sans-serif';
+    g.fillText('أتمّ ' + (d ? d.title : 'امتحان') + (grade ? ' · ' + grade : ''), W / 2, 600);
+    if (d) {
+      g.fillStyle = '#C9A227'; g.beginPath(); g.arc(W / 2, 800, 150, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#FFFFFF'; g.font = '800 120px Cairo, Tahoma, sans-serif';
+      g.fillText(d.ok + '', W / 2, 785);
+      g.font = '700 42px Cairo, Tahoma, sans-serif';
+      g.fillText('من ' + d.n, W / 2, 865);
+      g.fillStyle = '#0E1E3A'; g.font = '800 56px Cairo, Tahoma, sans-serif';
+      g.fillText(d.pct + '٪', W / 2, 1010);
+    }
+    var dt = new Date((d && d.at) || Date.now());
+    g.fillStyle = '#68718A'; g.font = '600 30px Cairo, Tahoma, sans-serif';
+    g.fillText('التاريخ: ' + dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 1090);
+    g.fillStyle = '#26324A'; g.font = '700 34px Cairo, Tahoma, sans-serif';
+    g.fillText('مستر عامر عبدالناصر', W - 190, 1210);
+    g.fillStyle = '#68718A'; g.font = '600 24px Cairo, Tahoma, sans-serif';
+    g.fillText('إعداد وتوقيع', W - 190, 1250);
+    if (qrCardImg) g.drawImage(qrCardImg, 90, 1150, 180, 180);
+    return c;
+  }
+  function renderCert() {
+    digitHindi = false;
+    var d = certData();
+    if (!d) {
+      app.innerHTML = subbar('شهادة إنجاز', 'لسه مفيش نتيجة', '#/') +
+        '<div class="study-panel"><p>الشهادة بتطلع بعد أي امتحان أو امتحان وزاري.</p>' +
+        '<a class="btn btn--gold btn--block" href="#/wazari">امتحان زي الوزارة</a></div>' + footer();
+      bindChrome(); return;
+    }
+    var g = gradeById[d.grade] || {};
+    app.innerHTML = subbar('شهادة إنجاز', esc(g.name || '') + ' · ' + ar(d.pct) + '٪', '#/') +
+      '<div class="study-panel"><p>اكتب اسمك (اختياري) وشوف الشهادة، ونزّلها أو ابعتها لوالدك أو للمستر.</p>' +
+      '<div class="study-fields"><label>الاسم<input id="certName" type="text" maxlength="28" placeholder="اسم الطالب"></label></div>' +
+      '<button class="btn btn--gold btn--block" id="certMake" type="button">اعمل الشهادة</button></div>' +
+      '<div id="certOut"></div>' + footer();
+    document.title = 'شهادة إنجاز · مستر عامر';
+    var b = document.getElementById('certMake');
+    if (b) b.addEventListener('click', function () { paintCert(); });
+    bindChrome();
+  }
+  function paintCert() {
+    var nameEl = document.getElementById('certName');
+    var name = (nameEl && nameEl.value || '').trim();
+    loadQrCard().then(function () {
+      var c = drawCert(name);
+      var out = document.getElementById('certOut');
+      if (!out) return;
+      var url = c.toDataURL('image/png');
+      out.innerHTML = '<img src="' + url + '" alt="شهادة إنجاز" style="width:100%;border-radius:12px;box-shadow:0 6px 20px rgba(14,30,58,.15)">' +
+        '<div class="study-shortcuts" style="margin-top:12px"><button class="btn btn--gold" type="button" id="certSave">نزّل الشهادة</button>' +
+        '<button class="btn" type="button" id="certShare">شارك</button></div>';
+      var sv = document.getElementById('certSave');
+      if (sv) sv.addEventListener('click', function () {
+        var a = document.createElement('a');
+        a.href = url; a.download = 'شهادة-العامر-' + (name || 'طالب') + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+      var sh = document.getElementById('certShare');
+      if (sh) sh.addEventListener('click', function () {
+        c.toBlob(function (blob) {
+          if (!blob) return;
+          var file = new File([blob], 'شهادة-العامر.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: 'شهادة إنجاز · سلسلة العامر', text: 'شهادة إنجاز من سلسلة العامر' }).catch(function () {});
+          } else {
+            toast('التحميل اتحفظ — ابعته من معرض الصور.');
+            var a = document.createElement('a'); a.href = url; a.download = 'شهادة-العامر.png';
+            document.body.appendChild(a); a.click(); a.remove();
+          }
+        }, 'image/png');
+      });
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
@@ -3081,6 +3186,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/cards') { renderCards(); window.scrollTo(0, 0); return; }
     if (h === '/wazari') { renderWazari(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
+    if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
