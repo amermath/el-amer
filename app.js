@@ -731,6 +731,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var pick = X.picks[qi];
     var answered = X.revealed;
     var correct = q.answer;
+    var sbX = q.explain ? stepsBlock(ex, q, 'x' + qi) : '';
     var html = subbar(ex.title, 'سؤال ' + ar(X.i + 1) + ' من ' + ar(n) + (X.qs ? ' · الغلط بس' : ''), '#/g/' + ex.grade + '/exams');
     html += '<div class="exam">' +
       '<div class="exam__track"><i style="width:' + Math.round(X.i / n * 100) + '%"></i></div>' +
@@ -755,7 +756,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '">' +
         '<strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
         (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[correct]) + '</span>') +
-        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' + stepsBlock(ex, q, 'x' + qi) : '') +
+        (sbX || (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '')) +
         '</div>';
     }
     html += '</div><div class="exam__foot">' +
@@ -2506,6 +2507,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     digitHindi = hindiDigitsFor(ex);
     var qi = MIN.qs[MIN.i], q = ex.questions[qi], pick = MIN.picks[qi], answered = MIN.revealed;
     var n = MIN.qs.length;
+    var sbM = q.explain ? stepsBlock(ex, q, 'm' + qi) : '';
     var html = '<div class="grouphead">سؤال ' + ar(MIN.i + 1) + ' من ' + ar(n) + ' · ' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</div>';
     html += '<div class="qcard"><p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
     q.options.forEach(function (op, idx) {
@@ -2519,7 +2521,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var ok = pick === q.answer;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
         (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
-        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' + stepsBlock(ex, q, 'm' + qi) : '') + '</div>' +
+        (sbM || (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '')) + '</div>' +
         '<button class="btn btn--gold btn--block" id="minNext" type="button">' + (MIN.i === n - 1 ? 'شوف نتيجتك' : 'السؤال اللي بعده') + '</button>';
     } else {
       html += '<p class="exam__hint">اختار إجابة عشان تعرف الصح على طول</p>';
@@ -2616,6 +2618,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var ex = MIS.cur.ex, q = ex.questions[MIS.cur.qi], out = document.getElementById('app');
     digitHindi = hindiDigitsFor(ex);
     var answered = MIS.revealed, pick = MIS.pick;
+    var sbR = q.explain ? stepsBlock(ex, q, 'r' + MIS.cur.qi) : '';
     var html = subbar('مراجعة الأخطاء', 'سؤال ' + ar(MIS.i + 1) + ' من ' + ar(MIS.list.length), '#/mistakes');
     html += '<div class="qcard"><span class="qtag">من: ' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</span>' +
       '<p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
@@ -2630,7 +2633,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var ok = pick === q.answer;
       html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'تمام — اتشال من الدفتر ✓' : 'لسه محتاج مراجعة') + '</strong>' +
         (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
-        (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' + stepsBlock(ex, q, 'r' + MIS.cur.qi) : '') + '</div>' +
+        (sbR || (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '')) + '</div>' +
         '<button class="btn btn--gold btn--block" id="rxNext" type="button">اللي بعده</button>';
     }
     html += '</div>';
@@ -2699,6 +2702,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var out = [], buf = '';
     for (var i = 0; i < s.length; i++) {
       var ch = s.charAt(i); buf += ch;
+      if (ch === '.') {
+        var pv = s.charAt(i - 1), nx = s.charAt(i + 1);
+        if (/[0-9٠-٩]/.test(pv) && /[0-9٠-٩]/.test(nx)) { continue; }
+      }
       if (ch === '.' || ch === '؛' || ch === '؟' || ch === '?') { if (buf.trim()) out.push(buf.trim()); buf = ''; }
     }
     if (buf.trim()) out.push(buf.trim());
