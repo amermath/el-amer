@@ -3316,7 +3316,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       { n: 'مجتهد', need: 5, got: exams, of: 'امتحانات', icon: '📘' },
       { n: 'نجم الشهر', need: 20, got: exams, of: 'امتحان', icon: '⭐' },
       { n: 'وحش المسائل', need: 100, got: qs, of: 'سؤال', icon: '🏅' },
-      { n: 'ملتزم', need: 10, got: days, of: 'يوم', icon: '📅' }
+      { n: 'ملتزم', need: 10, got: days, of: 'يوم', icon: '📅' },
+      { n: 'داعية خير', need: 1, got: ((store.get(INV_KEY, {}) || {}).joined || 0), of: 'صاحب جاي من كودك', icon: '🤝' }
     ];
     var html = subbar('مسابقة الشهر', 'شارات وشهادة — من غير جوايز مادية', '#/');
     html += '<div class="study-panel"><p>كل شهر بيبدأ من جديد. اللي يوصل لشارة بياخدها على جهازه ويقدر يطبع شهادة الشهر من صفحة الشهادة.</p>' +
