@@ -708,6 +708,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<button class="btn btn--gold btn--block" id="xStart" type="button">ابدأ الامتحان</button>' +
         (function(){ var r = resumeInfo(); return (r && r.id === ex.id && r.qi > 0 && r.qi < ex.questions.length) ? '<button class="btn btn--block" id="xResume" type="button">كمّل من سؤال ' + ar(r.qi + 1) + '</button>' : ''; })() +
         '<button class="btn btn--block" id="xPrint" type="button">اطبع الامتحان ورقة</button>' +
+      '<a class="btn btn--block" target="_blank" rel="noopener" href="' + esc(ytUrl((ex.title || '').replace(/^امتحان (درس|مفهوم): /, ''))) + '">شوف شرح الدرس على يوتيوب</a>' +
       '</div>' +
       '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
     document.title = ex.title + ' · مستر عامر';
@@ -1183,7 +1184,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += examSoonBanner();
     html += lastExamCard();
     html += resumeCard();
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
@@ -3337,8 +3338,65 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     document.title = 'مسابقة الشهر · مستر عامر';
     bindChrome();
   }
+  /* ================= ١٧) كود دعوة صديق · ١٨) ربط قناة يوتيوب ================= */
+  /* لينك القناة الرسمية: يتحدد من مستر عامر. فاضي = التطبيق بيدوّر على الدرس في يوتيوب. */
+  var YT_CHANNEL = '';
+  var INV_KEY = 'elamer.invite.v1', REF_KEY = 'elamer.refby.v1';
+  function inviteCode() {
+    var o = store.get(INV_KEY, null);
+    if (o && o.code) return o.code;
+    var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = '';
+    for (var i = 0; i < 5; i++) c += abc.charAt(Math.floor(Math.random() * abc.length));
+    store.set(INV_KEY, { code: c, at: Date.now(), joined: 0 });
+    return c;
+  }
+  function inviteLink() { return location.origin + location.pathname + '?ref=' + inviteCode(); }
+  function captureRef() {
+    var m = (location.search || '').match(/[?&]ref=([A-Za-z0-9]{3,10})/);
+    if (!m) return;
+    var code = m[1].toUpperCase();
+    var mine = inviteCode();
+    if (code === mine) return;
+    var prev = store.get(REF_KEY, null);
+    if (prev && prev.code === code) return;
+    store.set(REF_KEY, { code: code, at: Date.now() });
+    var o = store.get(INV_KEY, null) || {};
+    store.set(INV_KEY, { code: o.code || mine, at: o.at || Date.now(), joined: (o.joined || 0) + 1 });
+    toast('أهلاً بيك — جيت من كود صاحبك ' + code);
+  }
+  function renderInvite() {
+    digitHindi = false;
+    var code = inviteCode(), o = store.get(INV_KEY, {}) || {}, by = store.get(REF_KEY, null);
+    app.innerHTML = subbar('كود دعوة صديق', 'ابعت التطبيق لصحابك بكودك', '#/') +
+      '<div class="study-panel"><p>ابعت الكود أو اللينك لصحابك. أي صاحب يفتح اللينك على نفس الجهاز بيتحسب هنا، وكمان بتاخد شارة «داعية خير» في مسابقة الشهر.</p>' +
+      '<div class="qcard" style="text-align:center"><div class="grouphead">كودك</div>' +
+      '<p class="qtext" style="font-size:44px;font-weight:800;letter-spacing:6px">' + esc(code) + '</p>' +
+      '<p style="word-break:break-all;font-size:12px;color:#68718A">' + esc(inviteLink()) + '</p>' +
+      '<div class="study-shortcuts"><button class="btn btn--gold" type="button" id="invShare">شارك الكود</button>' +
+      '<button class="btn" type="button" id="invCopy">انسخ اللينك</button></div>' +
+      '<p class="note">' + (by ? 'انت جيت من كود ' + esc(by.code) + ' · ' : '') + 'أصحاب جو من كودك على الجهاز ده: ' + ar(o.joined || 0) + '</p></div></div>' + footer();
+    document.title = 'كود دعوة صديق · مستر عامر';
+    var sh = document.getElementById('invShare');
+    if (sh) sh.addEventListener('click', function () {
+      var txt = 'جرّب تطبيق سلسلة العامر للرياضيات — مذكرات وامتحانات تفاعلية. كودي: ' + code + ' ' + inviteLink();
+      if (navigator.share) navigator.share({ title: 'سلسلة العامر', text: txt, url: inviteLink() }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('اتنسخ — ابعته لصحابك'); }).catch(function () {});
+    });
+    var cp = document.getElementById('invCopy');
+    if (cp) cp.addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(inviteLink()).then(function () { toast('اللينك اتنسخ'); }).catch(function () { toast(inviteLink()); });
+      else toast(inviteLink());
+    });
+    bindChrome();
+  }
+  function ytUrl(lessonTitle) {
+    var q = 'مستر عامر للرياضيات ' + (lessonTitle || '');
+    if (YT_CHANNEL) return YT_CHANNEL + '/search?query=' + encodeURIComponent(lessonTitle || '');
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+  }
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
+    if (!route.refDone) { route.refDone = true; try { captureRef(); } catch (e) {} }
     closeViewer();
     var m;
     if (h === '/study') { renderStudyPlan(); window.scrollTo(0, 0); return; }
@@ -3352,6 +3410,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
     if (h === '/board') { renderBoard(); window.scrollTo(0, 0); return; }
     if (h === '/contest') { renderContest(); window.scrollTo(0, 0); return; }
+    if (h === '/invite') { renderInvite(); window.scrollTo(0, 0); return; }
     if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
