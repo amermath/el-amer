@@ -892,11 +892,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<button class="btn btn--gold btn--block" id="xCard" type="button">شارك نتيجتي</button>' +
       '<button class="btn btn--block" id="xShare" type="button">شارك على واتساب (نص)</button>' +
       '<button class="btn btn--block" id="xDuel" type="button">تحدي صديق ١ ضد ١</button>' +
+      '<div id="pubBox" class="note" style="text-align:right">نتيجتك محفوظة على جهازك. لو عايز تنشرها على «نتايج تدريب» العامة اضغط الزرار — مش هيترفع حاجة غير لما توافق.</div>' +
+      '<button class="btn btn--block" id="xPub" type="button">انشر نتيجتي على «نتايج تدريب» (اختياري)</button>' +
       '<button class="btn btn--block" id="xSave" type="button">نزّل الصورة</button>' +
       '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
       '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
       '</div>';
-    try { syncResult(ex, score, n, (document.getElementById('xName') || {}).value || store.get('elamer.sname', '')); } catch (e) {}
     html += duelResultBlock(ex, score, n);
     html += resultClassBlock(ex, score, n);
     html += '<div class="grouphead">مراجعة الإجابات</div><div class="review">';
@@ -922,6 +923,39 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     });
     var again = document.getElementById('xAgain');
     if (again) again.addEventListener('click', function () { renderExamIntro(); window.scrollTo(0, 0); });
+    var pubBtn = document.getElementById('xPub');
+    if (pubBtn) pubBtn.addEventListener('click', function () {
+      var box = document.getElementById('pubBox');
+      if (!box) return;
+      box.innerHTML = '<strong>ده اللي هيظهر للناس لو نشرت:</strong><br>' +
+        'الاسم الظاهر: <b id="pubName">' + esc(boardAlias()) + '</b> · ' + esc((gradeById[ex.grade] || {}).name || '') +
+        ' · <b>' + ar(score) + ' من ' + ar(n) + '</b>' +
+        '<div class="study-fields" style="margin-top:8px"><label>الاسم الظاهر (اختياري)<input id="pubLabel" type="text" maxlength="24" placeholder="' + esc(boardAlias()) + '"></label></div>' +
+        '<p style="color:#B3261E;font-weight:700;margin:6px 0">متكتبش اسمك الحقيقي — اكتب كود أو اسم مختار.</p>' +
+        '<div class="study-shortcuts"><button class="btn btn--gold" type="button" id="pubGo">انشر بالاسم ده</button>' +
+        '<button class="btn" type="button" id="pubNo">إلغاء</button></div>';
+      var go = document.getElementById('pubGo');
+      if (go) go.addEventListener('click', function () {
+        var lbl = (document.getElementById('pubLabel') || {}).value || boardAlias();
+        syncPublish(ex, score, n, lbl, function (id) {
+          if (id) {
+            box.innerHTML = '<strong>اتنشرت على «نتايج تدريب» ✓</strong><br>الاسم الظاهر: <b>' + esc(lbl) + '</b> · ' + ar(score) + ' من ' + ar(n) +
+              '<div class="study-shortcuts" style="margin-top:8px"><button class="btn" type="button" id="pubDel">امسح نتيجتي من اللوحة</button>' +
+              '<a class="btn btn--gold" href="#/board">شوف اللوحة</a></div>';
+            var del = document.getElementById('pubDel');
+            if (del) del.addEventListener('click', function () {
+              syncUnpublish(id, function (ok) {
+                box.innerHTML = ok ? '<strong>اتمسحت نتيجتك من اللوحة ✓</strong>' : '<strong>معرفتش أمسحها دلوقتي — جرّب تاني بعد شوية.</strong>';
+              });
+            });
+          } else {
+            box.innerHTML = '<strong>مش قادر ينشر دلوقتي</strong> — النتيجة محفوظة على جهازك عادي.';
+          }
+        });
+      });
+      var no = document.getElementById('pubNo');
+      if (no) no.addEventListener('click', function () { box.innerHTML = 'مفيش حاجة اتنشرت. نتيجتك على جهازك بس.'; });
+    });
     var dl = document.getElementById('xDuel');
     if (dl) dl.addEventListener('click', function () {
       var url = duelLink(ex, score, n);
@@ -3279,12 +3313,23 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var box = document.getElementById('fbBoard');
       if (!box) return;
       remote.sort(function (a, b) { return (b.s / (b.q || 1)) - (a.s / (a.q || 1)); });
-      box.innerHTML = '<div class="grouphead">لوحة الشرف العامة · ' + ar(remote.length) + ' نتيجة</div><div class="list">' +
+      var mine = store.get('elamer.mine.v1', []) || [];
+      box.innerHTML = '<div class="grouphead">نتايج تدريب (عامة) · ' + ar(remote.length) + ' نتيجة</div>' +
+        '<p class="note">دي نتايج تدريب شاركها طلبة بكود أو اسم مختار — مش نتايج مدرسة موثقة.</p><div class="list">' +
         remote.slice(0, 20).map(function (r, i) {
           var pct = Math.round((r.s / (r.q || 1)) * 100);
+          var m = null;
+          for (var z = 0; z < mine.length; z++) if (mine[z].id === r.__id) m = mine[z];
           return '<div class="doc"><span class="doc__icon">' + ar(i + 1) + '</span><span class="doc__text"><strong>' + esc(r.n || 'طالب') +
-            '</strong><small>' + ar(r.s) + ' من ' + ar(r.q || 0) + ' · ' + ar(pct) + '٪</small></span></div>';
+            '</strong><small>' + ar(r.s) + ' من ' + ar(r.q || 0) + ' · ' + ar(pct) + '٪</small></span>' +
+            (m ? '<button class="btn" type="button" data-delboard="' + esc(r.__id) + '">امسح</button>' : '') + '</div>';
         }).join('') + '</div>';
+      var ds = box.querySelectorAll('[data-delboard]');
+      for (var q = 0; q < ds.length; q++) ds[q].addEventListener('click', function () {
+        var id = this.getAttribute('data-delboard');
+        var self = this;
+        syncUnpublish(id, function (ok) { if (ok) { var d = self.closest('.doc'); if (d) d.remove(); } else toast('معرفتش أمسحها — جرّب تاني'); });
+      });
     });
     var weekAgo = Date.now() - 7 * 86400000;
     var week = rows.filter(function (r) { return (r.at || 0) >= weekAgo || !r.at; });
@@ -3292,7 +3337,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var W = weekData();
     var mine = Object.keys(W.best || {}).map(function (id) { return { t: cleanExamTitle((examById(id) || {}).title || id), s: W.best[id].score, q: W.best[id].total }; });
     mine.sort(function (a, b) { return (b.s / b.q) - (a.s / a.q); });
-    var html = subbar('لوحة الشرف الأسبوعية', 'أعلى الدرجات هذا الأسبوع', '#/');
+    var html = subbar('لوحة الشرف الأسبوعية', 'نتايج تدريب — مش نتايج مدرسة موثقة', '#/');
     html += '<div class="study-panel"><p>اللوحة بتجمع نتايج الفصل اللي اتلزقت في «وضع المدرس» على الجهاز ده + أفضل نتايجك انت الأسبوع ده.</p>';
     if (!week.length && !mine.length) {
       html += '<div class="note">لسه مفيش نتايج هذا الأسبوع. حل امتحان أو سلّم كود نتيجة للمدرس.</div>' +
@@ -3435,7 +3480,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.idToken) { cb(null); return; }
-      store.set(FB.tokKey, { token: d.idToken, exp: Date.now() + (parseInt(d.expiresIn, 10) || 3600) * 1000 });
+      store.set(FB.tokKey, { token: d.idToken, uid: d.localId || '', exp: Date.now() + (parseInt(d.expiresIn, 10) || 3600) * 1000 });
       cb(d.idToken);
     }).catch(function () { cb(null); });
   }
@@ -3467,17 +3512,55 @@ if (typeof window !== 'undefined') window.mathify = mathify;
               var v = f[k];
               o[k] = v.integerValue !== undefined ? parseInt(v.integerValue, 10) : (v.stringValue !== undefined ? v.stringValue : '');
             });
+            o.__id = (doc.name || '').split('/').pop();
             out.push(o);
           });
           cb(out);
         }).catch(function () { cb([]); });
     });
   }
-  function syncResult(ex, score, n, name) {
-    fbAdd('board', {
-      n: (name || 'طالب').slice(0, 24), g: (ex.grade || '').slice(0, 12),
-      s: Math.max(0, Math.min(100, score)), q: Math.max(1, Math.min(200, n)),
-      k: (store.get('elamer.classctx', null) || {}).code || '', at: Date.now()
+  function boardAlias() {
+    var a = store.get('elamer.alias.v1', '');
+    if (a) return a;
+    var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = '';
+    for (var i = 0; i < 3; i++) c += abc.charAt(Math.floor(Math.random() * abc.length));
+    a = 'طالب-' + c;
+    store.set('elamer.alias.v1', a);
+    return a;
+  }
+  /* النشر اختياري بالكامل: مفيش أي رفع تلقائي */
+  function syncPublish(ex, score, n, label, cb) {
+    fbToken(function (tok) {
+      if (!tok) { if (cb) cb(null); return; }
+      var uid = (store.get(FB.tokKey, {}) || {}).uid || '';
+      var f = {
+        n: String(label || boardAlias()).slice(0, 24), g: (ex.grade || '').slice(0, 12),
+        s: Math.max(0, Math.min(100, score)), q: Math.max(1, Math.min(200, n)),
+        k: '', at: Date.now(), uid: uid
+      };
+      var body = {};
+      Object.keys(f).forEach(function (k) {
+        body[k] = typeof f[k] === 'number' ? { integerValue: String(f[k]) } : { stringValue: String(f[k]) };
+      });
+      fetch(fbBase() + '/board?key=' + FB.apiKey, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ fields: body })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        var nm = d && d.name ? d.name.split('/').pop() : null;
+        if (nm) {
+          var mine = store.get('elamer.mine.v1', []) || [];
+          mine.unshift({ id: nm, at: Date.now(), s: score, q: n });
+          store.set('elamer.mine.v1', mine.slice(0, 20));
+        }
+        if (cb) cb(nm);
+      }).catch(function () { if (cb) cb(null); });
+    });
+  }
+  function syncUnpublish(id, cb) {
+    fbToken(function (tok) {
+      if (!tok || !id) { if (cb) cb(false); return; }
+      fetch(fbBase() + '/board/' + encodeURIComponent(id) + '?key=' + FB.apiKey, { method: 'DELETE', headers: { Authorization: 'Bearer ' + tok } })
+        .then(function (r) { if (cb) cb(r.ok); }).catch(function () { if (cb) cb(false); });
     });
   }
   function syncInvite(code) {
