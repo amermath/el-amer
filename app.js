@@ -3389,13 +3389,24 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<p style="word-break:break-all;font-size:12px;color:#68718A">' + esc(inviteLink()) + '</p>' +
       '<div class="study-shortcuts"><button class="btn btn--gold" type="button" id="invShare">شارك الكود</button>' +
       '<button class="btn" type="button" id="invCopy">انسخ اللينك</button></div>' +
-      '<p class="note">' + (by ? 'انت جيت من كود ' + esc(by.code) + ' · ' : '') + 'أصحاب جو من كودك على الجهاز ده: ' + ar(o.joined || 0) + '</p></div></div>' + footer();
+      '<p class="note">' + (by ? 'انت جيت من كود ' + esc(by.code) + ' · ' : '') + 'أصحاب جو من كودك على الجهاز ده: ' + ar(o.joined || 0) + '</p>' +
+      '<p class="note" id="invShared">بنجيب العدّاد العام…</p></div></div>' + footer();
     document.title = 'كود دعوة صديق · مستر عامر';
     var sh = document.getElementById('invShare');
     if (sh) sh.addEventListener('click', function () {
       var txt = 'جرّب تطبيق سلسلة العامر للرياضيات — مذكرات وامتحانات تفاعلية. كودي: ' + code + ' ' + inviteLink();
       if (navigator.share) navigator.share({ title: 'سلسلة العامر', text: txt, url: inviteLink() }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('اتنسخ — ابعته لصحابك'); }).catch(function () {});
+    });
+    fbToken(function (tok) {
+      if (!tok) { var el0 = document.getElementById('invShared'); if (el0) el0.textContent = 'العدّاد العام مش متاح دلوقتي — المحلي شغال.'; return; }
+      fetch(fbBase() + '/invites/' + encodeURIComponent(code) + '?key=' + FB.apiKey, { headers: { Authorization: 'Bearer ' + tok } })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          var el = document.getElementById('invShared');
+          if (!el) return;
+          var n = d && d.fields && d.fields.n ? parseInt(d.fields.n.integerValue || '0', 10) : 0;
+          el.textContent = 'أصحاب جو من كودك على كل الأجهزة: ' + ar(n);
+        }).catch(function () {});
     });
     var cp = document.getElementById('invCopy');
     if (cp) cp.addEventListener('click', function () {
