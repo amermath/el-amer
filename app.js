@@ -2801,7 +2801,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     EXAMS.loadIndex();
     var g = toolGrade();
     var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
-    var nQ = Math.min(20, list.reduce(function (s, x) { return s + (x.count || 0); }, 0));
+    var nQ = Math.min(20, 2 * Math.min(10, list.length));
     app.innerHTML = subbar('امتحان زي الوزارة', 'ورقة كاملة · مؤقت · درجة وسلم توزيع', '#/') +
       '<div class="study-panel"><p>ورقة على نمط امتحان الوزارة: أسئلة من كل وحدات الصف، مؤقت بيعد بالعكس، ومفيش تصحيح غير في الآخر زي الامتحان الحقيقي.</p>' +
       '<div class="study-fields">' + toolGradeSelect('wzGrade') + '</div>' +
@@ -2830,7 +2830,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         if (!ex || !ex.questions) return;
         var k = 0;
         for (var i = 0; i < ex.questions.length && k < 2; i++) {
-          qs.push({ ex: ex, qi: i }); k += 1;
+          qs.push({ ex: ex, qi: i, u: (ex.groupLabel || (examById(ex.id) || {}).groupLabel || 'منهج متنوع') }); k += 1;
         }
       });
       var rr = rngOf(Date.now() % 7777);
@@ -2892,7 +2892,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!WZ.paper || !WZ.paper.length) { location.hash = '#/wazari'; return; }
     var ok = 0, byUnit = {};
     WZ.paper.forEach(function (it, i) {
-      var q = it.ex.questions[it.qi], u = it.ex.groupLabel || 'منهج متنوع';
+      var q = it.ex.questions[it.qi], u = it.u || 'منهج متنوع';
       byUnit[u] = byUnit[u] || { ok: 0, n: 0 };
       byUnit[u].n += 1;
       if (WZ.picks[i] === q.answer) { ok += 1; byUnit[u].ok += 1; }
