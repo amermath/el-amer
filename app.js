@@ -890,10 +890,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<input class="result__name" id="xName" type="text" maxlength="26" autocomplete="off" placeholder="اسمك (اختياري — يظهر على الكارت)">' +
       '<button class="btn btn--gold btn--block" id="xCard" type="button">شارك نتيجتي</button>' +
       '<button class="btn btn--block" id="xShare" type="button">شارك على واتساب (نص)</button>' +
+      '<button class="btn btn--block" id="xDuel" type="button">تحدي صديق ١ ضد ١</button>' +
       '<button class="btn btn--block" id="xSave" type="button">نزّل الصورة</button>' +
       '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
       '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
       '</div>';
+    html += duelResultBlock(ex, score, n);
     html += resultClassBlock(ex, score, n);
     html += '<div class="grouphead">مراجعة الإجابات</div><div class="review">';
     ex.questions.forEach(function (q, i) {
@@ -918,6 +920,19 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     });
     var again = document.getElementById('xAgain');
     if (again) again.addEventListener('click', function () { renderExamIntro(); window.scrollTo(0, 0); });
+    var dl = document.getElementById('xDuel');
+    if (dl) dl.addEventListener('click', function () {
+      var url = duelLink(ex, score, n);
+      var txt = 'تحديك: «' + (ex.title || '').replace(/^امتحان (درس|مفهوم): /, '') + '» — أنا جبت ' + ar(score) + ' من ' + ar(n) + '. تقدر تجيب أكتر؟ ' + url;
+      if (navigator.share) navigator.share({ title: 'تحدي صديق · سلسلة العامر', text: txt, url: url }).catch(function () {});
+      else { if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('اللينك اتنسخ — ابعته لصاحبك'); }).catch(function () {}); else toast(url); }
+    });
+    var da = document.getElementById('duelAgain');
+    if (da) da.addEventListener('click', function () {
+      var u = this.getAttribute('data-dl');
+      if (navigator.share) navigator.share({ title: 'تحدي صديق', text: 'تحديك في سلسلة العامر: ' + u, url: u }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('اللينك اتنسخ'); }).catch(function () {});
+    });
     var shareBtn = document.getElementById('xShare');
     if (shareBtn) shareBtn.addEventListener('click', function () {
       var text = 'حليت «' + lessonName + '» على سلسلة العامر وجبت ' + ar(score) + ' من ' + ar(n) + ' (' + ar(pct) + '%). جرّب انت كمان: ' + shareUrl;
@@ -1165,6 +1180,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
     html += todayBanner();
     html += '<div id="searchResults"></div>';
+    html += examSoonBanner();
     html += lastExamCard();
     html += resumeCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>';
@@ -3175,6 +3191,55 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
+  /* ================= ١٠) تحدي صديق ١ ضد ١ · ١٣) تنبيه «امتحان بكره» ================= */
+  var DUEL_KEY = 'elamer.duel.v1';
+  function duelLink(ex, score, total) {
+    return location.origin + location.pathname + '#/duel/' + ex.id + '/' + score + '/' + total;
+  }
+  function renderDuel(id, s, t) {
+    digitHindi = false; EXAMS.loadIndex();
+    var meta = examById(id);
+    var g = meta ? (gradeById[meta.grade] || {}) : {};
+    var title = meta ? (meta.title || '').replace(/^امتحان (درس|مفهوم): /, '') : id;
+    store.set(DUEL_KEY, { id: id, score: +s, total: +t, at: Date.now() });
+    var html = subbar('تحدي صديق', '١ ضد ١ على نفس الامتحان', '#/') +
+      '<div class="examintro"><div class="examintro__badge">' + ICONS.exam + '</div>' +
+      '<h2>' + esc(title) + '</h2>' +
+      '<p>' + esc(g.name || '') + '</p>' +
+      '<div class="examintro__meta"><span>صاحبك جاب ' + ar(+s) + ' من ' + ar(+t) + '</span><span>نفس الأسئلة</span><span>النتيجة تظهر في الآخر</span></div>' +
+      '<button class="btn btn--gold btn--block" id="duelGo" type="button">اقبل التحدي وابدأ</button>' +
+      '<a class="btn btn--block" href="#/g/' + esc(meta ? meta.grade : '') + '/exams">رجوع للامتحانات</a></div>' +
+      '<div class="note">اللي يجب درجة أعلى يكسب. النتيجة بتظهر ليك انت بس، ولو عايز تبعته لصاحبك اضغط «شارك النتيجة» بعد ما تخلص.</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'تحدي صديق · مستر عامر';
+    var b = document.getElementById('duelGo');
+    if (b) b.addEventListener('click', function () { location.hash = '#/x/' + id; });
+    bindChrome();
+  }
+  function duelResultBlock(ex, score, n) {
+    var d = store.get(DUEL_KEY, null);
+    if (!d || d.id !== ex.id) return '';
+    if (Date.now() - (d.at || 0) > 2 * 86400000) return '';
+    var mine = score, his = d.score;
+    var verdict = mine > his ? 'كسبت التحدي 🎉' : mine === his ? 'تعادل — نفس الدرجة' : 'صاحبك كسب المرة دي';
+    return '<div class="qcard" style="text-align:center;margin-top:12px"><div class="grouphead">نتيجة التحدي</div>' +
+      '<p class="qtext" style="font-size:26px;font-weight:800">' + esc(verdict) + '</p>' +
+      '<p>انت: ' + ar(mine) + ' من ' + ar(n) + ' · صاحبك: ' + ar(his) + ' من ' + ar(d.total) + '</p>' +
+      '<button class="btn btn--gold btn--block" type="button" id="duelAgain" data-dl="' + esc(duelLink(ex, mine, n)) + '">تحدي صديق تاني (نفس الامتحان)</button></div>';
+  }
+  function examSoonBanner() {
+    var p = store.get(STUDY_PLAN, {}) || {};
+    if (!p.exam || !p.grade) return '';
+    var diff = dayNum(p.exam) - dayNum(dayString(new Date()));
+    if (!(diff >= 0 && diff <= 1)) return '';
+    var g = gradeById[p.grade] || {};
+    var when = diff === 0 ? 'النهاردة' : 'بكره';
+    return '<div class="lastexam" style="background:#FFF6DC;border:1px solid #E9D28A">' +
+      '<div class="lastexam__ring">' + ICONS.exam + '</div>' +
+      '<div class="lastexam__txt"><strong>امتحانك ' + when + (g.name ? ' · ' + esc(g.name) : '') + '</strong>' +
+      '<small>خد مراجعة ليلة الامتحان قبل ما تنام</small></div>' +
+      '<a class="btn btn--gold" href="#/night" style="align-self:center">مراجعة</a></div>';
+  }
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
@@ -3187,6 +3252,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/wazari') { renderWazari(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
+    if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
     if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
