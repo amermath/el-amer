@@ -1780,6 +1780,20 @@ window.ELAMER_CONTENT = {
       "week": null
     },
     {
+      "id": "s3-sharh-al-amer-pure-mathematics-qr",
+      "grade": "s3",
+      "section": "sharh",
+      "group": null,
+      "groupLabel": null,
+      "title": "سلسلة العامر — مذكرة الرياضيات البحتة (نسخة بكود مسح في كل درس) للصف الثالث الثانوي",
+      "file": "content/s3/sharh/al-amer-s3-pure-mathematics-qr.pdf",
+      "size": 2520907,
+      "pages": 123,
+      "added": "2026-12-20",
+      "stream": "pure",
+      "week": null
+    },
+    {
       "id": "s3-sharh-al-amer-statistics",
       "grade": "s3",
       "section": "sharh",
