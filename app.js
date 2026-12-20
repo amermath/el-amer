@@ -896,6 +896,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<button class="btn btn--block" id="xAgain" type="button">أعد الامتحان</button>' +
       '<a class="btn btn--block" href="#/g/' + ex.grade + '/exams">رجوع للامتحانات</a>' +
       '</div>';
+    try { syncResult(ex, score, n, (document.getElementById('xName') || {}).value || store.get('elamer.sname', '')); } catch (e) {}
     html += duelResultBlock(ex, score, n);
     html += resultClassBlock(ex, score, n);
     html += '<div class="grouphead">مراجعة الإجابات</div><div class="review">';
@@ -3273,6 +3274,18 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function renderBoard() {
     digitHindi = false;
     var rows = weekRows();
+    fbList('board', function (remote) {
+      if (!remote || !remote.length) return;
+      var box = document.getElementById('fbBoard');
+      if (!box) return;
+      remote.sort(function (a, b) { return (b.s / (b.q || 1)) - (a.s / (a.q || 1)); });
+      box.innerHTML = '<div class="grouphead">لوحة الشرف العامة · ' + ar(remote.length) + ' نتيجة</div><div class="list">' +
+        remote.slice(0, 20).map(function (r, i) {
+          var pct = Math.round((r.s / (r.q || 1)) * 100);
+          return '<div class="doc"><span class="doc__icon">' + ar(i + 1) + '</span><span class="doc__text"><strong>' + esc(r.n || 'طالب') +
+            '</strong><small>' + ar(r.s) + ' من ' + ar(r.q || 0) + ' · ' + ar(pct) + '٪</small></span></div>';
+        }).join('') + '</div>';
+    });
     var weekAgo = Date.now() - 7 * 86400000;
     var week = rows.filter(function (r) { return (r.at || 0) >= weekAgo || !r.at; });
     week.sort(function (a, b) { return (b.s / (b.q || 1)) - (a.s / (a.q || 1)) || b.s - a.s; });
@@ -3302,7 +3315,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       });
       html += '</div>';
     }
-    html += '</div>' + footer();
+    html += '</div><div id="fbBoard"></div>' + footer();
     app.innerHTML = html;
     document.title = 'لوحة الشرف الأسبوعية · مستر عامر';
     bindChrome();
@@ -3361,6 +3374,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var prev = store.get(REF_KEY, null);
     if (prev && prev.code === code) return;
     store.set(REF_KEY, { code: code, at: Date.now() });
+    try { syncInvite(code); } catch (e) {}
     var o = store.get(INV_KEY, null) || {};
     store.set(INV_KEY, { code: o.code || mine, at: o.at || Date.now(), joined: (o.joined || 0) + 1 });
     toast('أهلاً بيك — جيت من كود صاحبك ' + code);
@@ -3394,6 +3408,78 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var q = 'مستر عامر للرياضيات ' + (lessonTitle || '');
     if (YT_CHANNEL) return YT_CHANNEL + '/search?query=' + encodeURIComponent(lessonTitle || '');
     return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+  }
+  /* ================= مزامنة Firebase (مجهولة، مفيش بيانات شخصية) ================= */
+  var FB = {
+    apiKey: 'AIzaSyD1QDdN199JIa6vbMZYud6WqILBp-S42do',
+    project: 'el-amer-app',
+    tokKey: 'elamer.fbtok.v1',
+    busy: false
+  };
+  function fbBase() { return 'https://firestore.googleapis.com/v1/projects/' + FB.project + '/databases/(default)/documents'; }
+  function fbToken(cb) {
+    var t = store.get(FB.tokKey, null);
+    if (t && t.token && t.exp > Date.now() + 60000) { cb(t.token); return; }
+    fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB.apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.idToken) { cb(null); return; }
+      store.set(FB.tokKey, { token: d.idToken, exp: Date.now() + (parseInt(d.expiresIn, 10) || 3600) * 1000 });
+      cb(d.idToken);
+    }).catch(function () { cb(null); });
+  }
+  function fbAdd(coll, fields, cb) {
+    fbToken(function (tok) {
+      if (!tok) { if (cb) cb(null); return; }
+      var f = {};
+      Object.keys(fields).forEach(function (k) {
+        var v = fields[k];
+        if (typeof v === 'number') f[k] = { integerValue: String(v) };
+        else f[k] = { stringValue: String(v) };
+      });
+      fetch(fbBase() + '/' + coll + '?key=' + FB.apiKey, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ fields: f })
+      }).then(function (r) { return r.json(); }).then(function (d) { if (cb) cb(d && d.name ? d : null); })
+        .catch(function () { if (cb) cb(null); });
+    });
+  }
+  function fbList(coll, cb) {
+    fbToken(function (tok) {
+      if (!tok) { if (cb) cb([]); return; }
+      fetch(fbBase() + '/' + coll + '?pageSize=100&key=' + FB.apiKey, { headers: { Authorization: 'Bearer ' + tok } })
+        .then(function (r) { return r.json(); }).then(function (d) {
+          var out = [];
+          (d.documents || []).forEach(function (doc) {
+            var f = doc.fields || {}, o = {};
+            Object.keys(f).forEach(function (k) {
+              var v = f[k];
+              o[k] = v.integerValue !== undefined ? parseInt(v.integerValue, 10) : (v.stringValue !== undefined ? v.stringValue : '');
+            });
+            out.push(o);
+          });
+          cb(out);
+        }).catch(function () { cb([]); });
+    });
+  }
+  function syncResult(ex, score, n, name) {
+    fbAdd('board', {
+      n: (name || 'طالب').slice(0, 24), g: (ex.grade || '').slice(0, 12),
+      s: Math.max(0, Math.min(100, score)), q: Math.max(1, Math.min(200, n)),
+      k: (store.get('elamer.classctx', null) || {}).code || '', at: Date.now()
+    });
+  }
+  function syncInvite(code) {
+    if (!code) return;
+    fbToken(function (tok) {
+      if (!tok) return;
+      var url = fbBase() + '/invites/' + encodeURIComponent(code) + '?key=' + FB.apiKey;
+      fetch(url, { headers: { Authorization: 'Bearer ' + tok } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        var cur = d && d.fields && d.fields.n ? parseInt(d.fields.n.integerValue || '0', 10) : 0;
+        var body = { fields: { n: { integerValue: String(cur + 1) }, at: { integerValue: String(Date.now()) } } };
+        return fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) });
+      }).catch(function () {});
+    });
   }
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
