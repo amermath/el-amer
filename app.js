@@ -3068,7 +3068,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     return '<a class="lastexam" href="#/x/' + esc(r.id) + '" style="text-decoration:none">' +
       '<div class="lastexam__ring">' + ar(r.qi) + '<small>سؤال</small></div>' +
       '<div class="lastexam__txt"><strong>كمّل من حيث وقفت</strong>' +
-      '<small>' + esc(title) + (g.name ? ' · ' + esc(g.name) : '') + ' · ناقص ' + ar(r.qi) + ' سؤال</small></div></a>';
+      '<small>' + esc(title) + (g.name ? ' · ' + esc(g.name) : '') + ' · وقفت عند سؤال ' + ar(r.qi + 1) + '</small></div></a>';
   }
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
