@@ -706,12 +706,19 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<p>' + esc(ex.source || '') + '</p>' +
         '<div class="examintro__meta"><span>' + ar(n) + ' سؤال</span><span>تصحيح فوري</span><span>درجة ومراجعة</span></div>' +
         '<button class="btn btn--gold btn--block" id="xStart" type="button">ابدأ الامتحان</button>' +
+        (function(){ var r = resumeInfo(); return (r && r.id === ex.id && r.qi > 0 && r.qi < ex.questions.length) ? '<button class="btn btn--block" id="xResume" type="button">كمّل من سؤال ' + ar(r.qi + 1) + '</button>' : ''; })() +
         '<button class="btn btn--block" id="xPrint" type="button">اطبع الامتحان ورقة</button>' +
       '</div>' +
       '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
     document.title = ex.title + ' · مستر عامر';
     var b = document.getElementById('xStart');
     if (b) b.addEventListener('click', function () { X.i = 0; X.picks = []; X.revealed = false; X.qs = null; renderQuestion(); });
+    var rs = document.getElementById('xResume');
+    if (rs) rs.addEventListener('click', function () {
+      var r = resumeInfo(); if (!r || r.id !== ex.id) return;
+      X.i = Math.min(r.qi, ex.questions.length - 1); X.picks = r.picks || []; X.revealed = false; X.qs = null;
+      renderQuestion();
+    });
     var pr = document.getElementById('xPrint');
     if (pr) pr.addEventListener('click', function () { printExamSheet(ex); });
     bindChrome();
@@ -773,6 +780,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         X.picks[qi] = +this.getAttribute('data-opt');
         X.revealed = true;
         recordAnswer(ex, qi, X.picks[qi]);
+        saveResume(ex, qi + 1 < ex.questions.length ? qi + 1 : ex.questions.length);
         renderQuestion();
       });
     }
@@ -1158,8 +1166,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += todayBanner();
     html += '<div id="searchResults"></div>';
     html += lastExamCard();
+    html += resumeCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2927,6 +2936,140 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     window.scrollTo(0, 0);
   }
 
+  /* ================= ٧) مراجعة ليلة الامتحان · ٨) كمّل من حيث وقفت ================= */
+  var NIGHT = { items: [], i: 0, picks: [], revealed: false, done: 0 };
+
+  function weakExams(g, limit) {
+    var hist = store.get(TOOL.hist, {}) || {};
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    var scored = list.map(function (x) {
+      var h = hist[x.id];
+      return { m: x, n: h ? h.n : 0, ok: h ? h.ok : 0, pct: h && h.n ? Math.round(h.ok / h.n * 100) : -1 };
+    });
+    scored.sort(function (a, b) {
+      if (a.pct === -1 && b.pct === -1) return 0;
+      if (a.pct === -1) return 1;
+      if (b.pct === -1) return -1;
+      return a.pct - b.pct || b.n - a.n;
+    });
+    return scored.slice(0, limit || 15).map(function (s) { return s.m; });
+  }
+
+  function renderNight() {
+    digitHindi = false; EXAMS.loadIndex();
+    app.innerHTML = subbar('مراجعة ليلة الامتحان', '٣٠ سؤال من أضعف نقطك', '#/') +
+      '<div class="study-panel"><p>بنجمع لك ٣٠ سؤال من الدروس اللي دقتك فيها أقل، ونصححهم معاك سؤال بسؤال.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('ngGrade') + '</div>' +
+      '<button class="btn btn--gold btn--block" id="ngStart" type="button">ابدأ المراجعة</button>' +
+      '<div class="note">لو لسه ماحلّتش امتحانات كفاية، المراجعة هتاخد أسئلة من كل دروس الصف.</div></div>' +
+      '<div id="ngOut"></div>' + footer();
+    document.title = 'مراجعة ليلة الامتحان · مستر عامر';
+    var sel = document.getElementById('ngGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderNight(); });
+    var b = document.getElementById('ngStart');
+    if (b) b.addEventListener('click', function () { startNight(); });
+    bindChrome();
+  }
+
+  function startNight() {
+    var g = toolGrade();
+    var picks = weakExams(g, 15);
+    var out = document.getElementById('ngOut');
+    if (!picks.length) { if (out) out.innerHTML = '<div class="empty"><strong>مفيش امتحانات للصف ده لسه</strong></div>'; return; }
+    if (out) out.innerHTML = '<div class="empty"><strong>بنجهّز المراجعة…</strong></div>';
+    Promise.all(picks.map(function (m) { return fetchExam(m.id).catch(function () { return null; }); })).then(function (exs) {
+      var items = [];
+      exs.forEach(function (ex) {
+        if (!ex || !ex.questions) return;
+        var k = 0;
+        for (var i = 0; i < ex.questions.length && k < 2; i++) { items.push({ ex: ex, qi: i }); k += 1; }
+      });
+      items = items.slice(0, 30);
+      NIGHT = { items: items, i: 0, picks: [], revealed: false, done: 0 };
+      paintNight();
+    });
+  }
+
+  function paintNight() {
+    var out = document.getElementById('ngOut');
+    if (!out) return;
+    if (NIGHT.i >= NIGHT.items.length) { paintNightDone(); return; }
+    var it = NIGHT.items[NIGHT.i], ex = it.ex, q = ex.questions[it.qi];
+    digitHindi = hindiDigitsFor(ex);
+    var pick = NIGHT.picks[NIGHT.i], answered = NIGHT.revealed;
+    var html = '<div class="grouphead">سؤال ' + ar(NIGHT.i + 1) + ' من ' + ar(NIGHT.items.length) + ' · ' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</div>';
+    html += '<div class="qcard"><p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
+    q.options.forEach(function (op, idx) {
+      var cls = 'opt';
+      if (answered) { if (idx === q.answer) cls += ' opt--ok'; else if (idx === pick) cls += ' opt--bad'; else cls += ' opt--dim'; }
+      html += '<button class="' + cls + '" type="button" data-ng="' + idx + '"' + (answered ? ' disabled' : '') + '><span class="opt__k">' +
+        ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="opt__t">' + examMath(ex, op) + '</span></button>';
+    });
+    html += '</div>';
+    if (answered) {
+      var ok = pick === q.answer;
+      var sb = q.explain ? stepsBlock(ex, q, 'n' + NIGHT.i) : '';
+      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
+        (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
+        (sb || (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '')) + '</div>' +
+        '<button class="btn btn--gold btn--block" id="ngNext" type="button">' + (NIGHT.i === NIGHT.items.length - 1 ? 'شوف النتيجة' : 'السؤال اللي بعده') + '</button>';
+    } else {
+      html += '<p class="exam__hint">اختار إجابة عشان تعرف الصح على طول</p>';
+    }
+    html += '</div>';
+    out.innerHTML = html;
+    var btns = out.querySelectorAll('[data-ng]');
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+      if (NIGHT.revealed) return;
+      var p = +this.getAttribute('data-ng');
+      NIGHT.picks[NIGHT.i] = p; NIGHT.revealed = true;
+      recordAnswer(ex, it.qi, p);
+      paintNight();
+    });
+    wireSteps(out);
+    var nx = document.getElementById('ngNext');
+    if (nx) nx.addEventListener('click', function () { NIGHT.i += 1; NIGHT.revealed = false; paintNight(); window.scrollTo(0, 0); });
+  }
+
+  function paintNightDone() {
+    digitHindi = false;
+    var ok = 0;
+    NIGHT.items.forEach(function (it, i) { if (NIGHT.picks[i] === it.ex.questions[it.qi].answer) ok += 1; });
+    var n = NIGHT.items.length, pct = Math.round(ok / n * 100);
+    var out = document.getElementById('ngOut');
+    if (!out) return;
+    out.innerHTML = '<div class="qcard" style="text-align:center"><div class="grouphead">خلصت مراجعة الليلة</div>' +
+      '<p class="qtext" style="font-size:32px;font-weight:800">' + ar(ok) + ' من ' + ar(n) + ' · ' + ar(pct) + '٪</p>' +
+      '<p>' + (pct >= 85 ? 'جاهز للامتحان.' : pct >= 60 ? 'كويس، راجع الأخطاء بس.' : 'ابدأ من الدروس اللي تحت.') + '</p>' +
+      '<a class="btn btn--gold btn--block" href="#/mistakes">راجع أخطائك (' + ar(Object.keys(mistakesMap()).length) + ')</a>' +
+      '<a class="btn btn--block" href="#/night">مراجعة تانية</a></div>';
+    NIGHT.items = [];
+  }
+
+  /* ---------- ٨) كمّل من حيث وقفت ---------- */
+  var RESUME_KEY = 'elamer.resume.v1';
+  function saveResume(ex, nextQi) {
+    if (nextQi >= ex.questions.length) { store.set(RESUME_KEY, null); return; }
+    store.set(RESUME_KEY, { id: ex.id, qi: nextQi, at: Date.now(), picks: (typeof X !== 'undefined' && X && X.exam && X.exam.id === ex.id) ? (X.picks || []) : [] });
+  }
+  function resumeInfo() {
+    var r = store.get(RESUME_KEY, null);
+    if (!r || !r.id) return null;
+    if (Date.now() - (r.at || 0) > 7 * 86400000) return null;
+    if (!examById(r.id)) return null;
+    return r;
+  }
+  function resumeCard() {
+    var r = resumeInfo();
+    if (!r) return '';
+    var meta = examById(r.id) || {};
+    var g = gradeById[meta.grade || ''] || {};
+    var title = (meta.title || '').replace(/^امتحان (درس|مفهوم): /, '');
+    return '<a class="lastexam" href="#/x/' + esc(r.id) + '" style="text-decoration:none">' +
+      '<div class="lastexam__ring">' + ar(r.qi) + '<small>سؤال</small></div>' +
+      '<div class="lastexam__txt"><strong>كمّل من حيث وقفت</strong>' +
+      '<small>' + esc(title) + (g.name ? ' · ' + esc(g.name) : '') + ' · ناقص ' + ar(r.qi) + ' سؤال</small></div></a>';
+  }
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     closeViewer();
@@ -2937,6 +3080,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/path') { renderPath(); window.scrollTo(0, 0); return; }
     if (h === '/cards') { renderCards(); window.scrollTo(0, 0); return; }
     if (h === '/wazari') { renderWazari(); window.scrollTo(0, 0); return; }
+    if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/week') { renderWeek(); window.scrollTo(0, 0); return; }
     if (h === '/progress') { renderStudyProgress(); window.scrollTo(0, 0); return; }
     if (h === '/qr') { renderQr(); return; }
