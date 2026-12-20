@@ -3320,7 +3320,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var html = subbar('مسابقة الشهر', 'شارات وشهادة — من غير جوايز مادية', '#/');
     html += '<div class="study-panel"><p>كل شهر بيبدأ من جديد. اللي يوصل لشارة بياخدها على جهازه ويقدر يطبع شهادة الشهر من صفحة الشهادة.</p>' +
       '<div class="examintro__meta"><span>' + ar(exams) + ' امتحان</span><span>' + ar(qs) + ' سؤال</span><span>' + ar(days) + ' يوم نشاط</span></div>' +
-      '<div class="grouphead">شارات الشهر (' + ar(new Date().getMonth() + 1) + ')</div><div class="list">';
+      '<div class="grouphead">شارات شهر ' + esc(new Date().toLocaleDateString('ar-EG', { month: 'long' })) + '</div><div class="list">';
     badges.forEach(function (b) {
       var done = b.got >= b.need;
       var pct = Math.min(100, Math.round(b.got / b.need * 100));
