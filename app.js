@@ -2678,6 +2678,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       html += '<div class="grouphead">المستحق النهاردة</div><div class="list">';
       Object.keys(byExam).slice(0, 20).forEach(function (id) {
         var meta = examById(id) || {}, g = gradeById[(meta.grade || '')] || {}, rs = byExam[id];
+        digitHindi = hindiDigitsFor(meta);
         html += '<div class="doc"><span class="doc__icon">' + ar(rs.length) + '</span><span class="doc__text"><strong>' +
           esc((meta.title || id).replace(/^امتحان (درس|مفهوم): /, '')) + '</strong><small>' + esc(g.name || '') + ' · ' + ar(rs.length) + ' سؤال</small></span></div>';
       });
@@ -2687,6 +2688,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       html += '<div class="grouphead">جاي بعدين</div><div class="list">';
       soon.forEach(function (r) {
         var meta = examById(r.e) || {};
+        digitHindi = hindiDigitsFor(meta);
         html += '<div class="doc"><span class="doc__icon">' + ar(srsDaysLeft(r)) + 'ي</span><span class="doc__text"><strong>' +
           esc((meta.title || r.e).replace(/^امتحان (درس|مفهوم): /, '')) + '</strong><small>سؤال ' + ar(r.q + 1) + ' · بعد ' + ar(srsDaysLeft(r)) + ' يوم</small></span></div>';
       });
