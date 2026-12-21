@@ -1225,7 +1225,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += lastExamCard();
     html += resumeCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/review">راجع اللي نسيت</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn" href="#/map">خريطة المنهج</a><a class="btn" href="#/azhar">بنك أسئلة الأزهر</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn" href="#/map">خريطة المنهج</a><a class="btn" href="#/azhar">بنك أسئلة الأزهر</a><a class="btn" href="#/five">امتحان في ٥ دقايق</a><a class="btn" href="#/paper">امتحان ورقي بالـQR</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2168,7 +2168,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '</select>' +
       '<div id="tUnits" class="tch__lessons"></div>' +
       '<div class="tch__acts"><button class="btn btn--gold btn--block" id="tMake" type="button">اعمل الفصل وطلّع الكود</button></div>' +
-      '<div class="study-shortcuts"><a class="btn" href="#/vs">تحدي فصل ضد فصل</a><a class="btn" href="#/gov">امتحان محافظة بالوقت</a></div>' +
+      '<div class="study-shortcuts"><a class="btn" href="#/vs">تحدي فصل ضد فصل</a><a class="btn" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/classan">تحليل الفصل</a></div>' +
       '<p class="tch__hint">طالب عندك؟ <a href="#/j">افتح صفحة «عندي كود فصل»</a> · <a href="/el-amer/teachers/" target="_blank" rel="noopener">شرح الوضع للمدرسين</a></p>' +
       '<div id="tOut"></div>' +
       '<div id="tMine"></div>' +
@@ -2958,6 +2958,234 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- ٦) امتحان زي الوزارة ---------- */
   var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
+  /* ---------- امتحان ورقي عشوائي + QR تصحيح ---------- */
+  function qrSvgFor(text, size) {
+    try {
+      var q = qrcode(0, 'M');
+      q.addData(text); q.make();
+      return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch (e) { return ''; }
+  }
+  function examIdx(id) {
+    var list = EXAMS.list || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return -1;
+  }
+  function paperCode(paper) {
+    return paper.map(function (it) { return examIdx(it.ex.id) + '.' + it.qi; }).join(',');
+  }
+  function renderPaper(codeStr) {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    if (codeStr) { openPaper(codeStr); return; }
+    var g = toolGrade();
+    var html = subbar('امتحان ورقي عشوائي', 'اطبع · الطالب يحل بالقلم · يصحح بالكود', '#/');
+    html += '<div class="study-panel"><p>ورقة امتحان عشوائية من منهج الصف: تطبعها وتديها للطلبة يحلوها بالقلم، وفي آخر الورقة كود QR — الطالب يمسحه بكاميرا الموبايل فتحل الورقة نفسها على التطبيق وتتصحح لوحدها.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('papGrade') +
+      '<label>عدد الأسئلة<select id="papN"><option value="10">١٠ أسئلة</option><option value="20">٢٠ سؤال</option></select></label></div>' +
+      '<button class="btn btn--gold btn--block" id="papMake" type="button">طلّع الورقة</button>' +
+      '<div class="note">كل ورقة بتطلع أسئلة مختلفة. الكود بيشيل الأسئلة نفسها، فأي طالب يمسحه يلاقي نفس الورقة.</div></div><div id="papOut"></div>' + footer();
+    app.innerHTML = html;
+    document.title = 'امتحان ورقي عشوائي · مستر عامر';
+    var sel = document.getElementById('papGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderPaper(); });
+    var b = document.getElementById('papMake');
+    if (b) b.addEventListener('click', function () {
+      var n = +(document.getElementById('papN') || {}).value || 10;
+      makePaper(toolGrade(), n);
+    });
+    bindChrome();
+  }
+  function makePaper(g, n) {
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    if (!list.length) { toast('مفيش امتحانات للصف ده لسه.'); return; }
+    var r = rngOf(Date.now() % 99173);
+    var pool = list.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var need = Math.min(pool.length, Math.ceil(n / 2));
+    var chosen = pool.slice(0, need);
+    var out = document.getElementById('papOut');
+    if (out) out.innerHTML = '<div class="empty" style="margin-top:12px"><strong>بيجهّز الورقة…</strong></div>';
+    Promise.all(chosen.map(function (m) { return fetchExam(m.id).catch(function () { return null; }); })).then(function (exs) {
+      var qs = [];
+      exs.forEach(function (ex) {
+        if (!ex || !ex.questions) return;
+        for (var i = 0; i < ex.questions.length && i < 2; i++) qs.push({ ex: ex, qi: i });
+      });
+      var rr = rngOf(Date.now() % 3313);
+      for (var i = qs.length - 1; i > 0; i--) { var j = Math.floor(rr() * (i + 1)); var t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+      qs = qs.slice(0, Math.min(n, qs.length));
+      paintPaper(qs, g);
+    });
+  }
+  function paintPaper(qs, g) {
+    var gName = (gradeById[g] || {}).name || '';
+    var code = paperCode(qs);
+    var url = location.origin + location.pathname + '#/paper/' + code;
+    var svg = qrSvgFor(url);
+    var html = subbar('الورقة جاهزة', ar(qs.length) + ' سؤال · ' + esc(gName), '#/paper');
+    html += '<div class="study-panel"><p>اطبعها من الزرار تحت. الكود اللي في آخر الورقة بيفتح نفس الأسئلة على التطبيق ويتصحح لوحده.</p>' +
+      '<div class="study-shortcuts"><button class="btn btn--gold" type="button" id="papPrint">اطبع الورقة</button>' +
+      '<button class="btn" type="button" id="papCopy">انسخ لينك التصحيح</button></div></div>';
+    html += '<div class="card psheet" id="papSheet">' +
+      '<div class="psheet__brand">سلسلة العامر · مستر عامر للرياضيات · ' + esc(gName) + '</div>' +
+      '<h1>امتحان تدريبي</h1>' +
+      '<div class="psheet__meta">عدد الأسئلة: ' + ar(qs.length) + ' · تصحيح ذاتي بكود المسح</div>' +
+      '<div class="psheet__who"><span>الاسم: ....................................</span><span>الفصل: ..................</span><span>التاريخ: ..................</span></div><ol>';
+    qs.forEach(function (it, i) {
+      var ex = it.ex, q = ex.questions[it.qi];
+      html += '<li><div class="psheet__row"><span class="psheet__n">' + ar(i + 1) + '</span><div class="psheet__q">' + examMath(ex, q.q) + '</div></div>' +
+        '<div class="psheet__opts">' + q.options.map(function (op, idx) {
+          return '<span>' + ['أ', 'ب', 'ج', 'د'][idx] + ') ' + examMath(ex, op) + '</span>';
+        }).join('') + '</div></li>';
+    });
+    html += '</ol><div class="psheet__foot" style="display:flex;gap:10px;align-items:center;justify-content:space-between">' +
+      '<div>امسح الكود ده بكاميرا الموبايل → الورقة تتحل وتتصحح لوحدها<br>amermath.github.io/el-amer · سلسلة العامر</div>' +
+      '<div style="width:120px;height:120px;flex:0 0 120px">' + svg + '</div></div></div>';
+    html += footer();
+    app.innerHTML = html;
+    document.title = 'ورقة امتحان جاهزة · مستر عامر';
+    var pr = document.getElementById('papPrint');
+    if (pr) pr.addEventListener('click', function () { window.print(); });
+    var cp = document.getElementById('papCopy');
+    if (cp) cp.addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('اتنسخ لينك التصحيح'); }).catch(function () { toast('مش قادر أنسخ'); });
+      else toast(url);
+    });
+    bindChrome();
+  }
+  function openPaper(codeStr) {
+    var refs = [];
+    try {
+      codeStr.split(',').forEach(function (p) {
+        var a = p.split('.');
+        var idx = +a[0], qi = +a[1];
+        var meta = (EXAMS.list || [])[idx];
+        if (meta && isFinite(qi)) refs.push({ id: meta.id, qi: qi });
+      });
+    } catch (e) { refs = []; }
+    if (!refs.length) { toast('الورقة مش مقروءة'); location.hash = '#/paper'; return; }
+    app.innerHTML = subbar('تصحيح الورقة', 'بيحمّل الأسئلة…', '#/paper') + '<div class="empty" style="margin-top:20px"><strong>بيحمّل…</strong></div>';
+    Promise.all(refs.map(function (r) { return fetchExam(r.id).catch(function () { return null; }); })).then(function (exs) {
+      var qs = [];
+      refs.forEach(function (r, i) { if (exs[i]) qs.push({ ex: exs[i], qi: r.qi, u: (exs[i].groupLabel || 'منهج متنوع') }); });
+      if (!qs.length) { toast('الأسئلة مش موجودة'); return; }
+      WZ = { paper: qs, i: 0, picks: {}, left: 0, timer: null, started: Date.now(), grade: qs[0].ex.grade, kind: 'paper', gov: '' };
+      paintWazari();
+    });
+  }
+
+  /* ---------- امتحان في ٥ دقايق ---------- */
+  function renderFive() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var g = toolGrade();
+    var last = store.get('elamer.five.last', null);
+    var html = subbar('امتحان في ٥ دقايق', '١٠ أسئلة · مؤقت ٥ دقايق', '#/');
+    html += '<div class="study-panel"><p>عشر أسئلة في خمس دقايق بالظبط. الوقت بيخلص لوحده والورقة بتتسلّم وتتصحح على طول — تمرين سريع بين الحصص أو قبل النوم.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('fiveGrade') + '</div>' +
+      '<button class="btn btn--gold btn--block" id="fiveStart" type="button">ابدأ الـ٥ دقايق</button>';
+    if (last) {
+      html += '<div class="grouphead">آخر محاولة</div><div class="list"><div class="doc"><span class="doc__icon">' + ar(last.ok) + '/' + ar(last.n) + '</span>' +
+        '<span class="doc__text"><strong>' + ar(last.pct) + '٪</strong><small>' + esc(new Date(last.at).toLocaleDateString('ar-EG')) + '</small></span></div></div>';
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'امتحان في ٥ دقايق · مستر عامر';
+    var sel = document.getElementById('fiveGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderFive(); });
+    var b = document.getElementById('fiveStart');
+    if (b) b.addEventListener('click', function () { buildFive(); });
+    bindChrome();
+  }
+  function buildFive() {
+    var g = toolGrade();
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    if (!list.length) { toast('مفيش امتحانات للصف ده لسه.'); return; }
+    var r = rngOf(Date.now() % 55541);
+    var pool = list.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var chosen = pool.slice(0, Math.min(5, pool.length));
+    app.innerHTML = subbar('امتحان ٥ دقايق', 'بيجهّز…', '#/five') + '<div class="empty" style="margin-top:20px"><strong>بيجهّز الأسئلة…</strong></div>';
+    Promise.all(chosen.map(function (m) { return fetchExam(m.id).catch(function () { return null; }); })).then(function (exs) {
+      var qs = [];
+      exs.forEach(function (ex) {
+        if (!ex || !ex.questions) return;
+        for (var i = 0; i < ex.questions.length && i < 2; i++) qs.push({ ex: ex, qi: i, u: (ex.groupLabel || 'منهج متنوع') });
+      });
+      var rr = rngOf(Date.now() % 4441);
+      for (var i = qs.length - 1; i > 0; i--) { var j = Math.floor(rr() * (i + 1)); var t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+      qs = qs.slice(0, Math.min(10, qs.length));
+      WZ = { paper: qs, i: 0, picks: {}, left: 5 * 60, timer: null, started: Date.now(), grade: g, kind: 'five', gov: '' };
+      paintWazari();
+      startWzTimer();
+    });
+  }
+
+  /* ---------- تحليل الفصل ---------- */
+  function renderClassAnalysis() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var ctx = store.get('elamer.classctx', null);
+    var classes = savedClasses();
+    var code = (ctx && ctx.code) || (classes[0] && classes[0].code) || '';
+    var rows = code ? classRows(code) : [];
+    var html = subbar('تحليل الفصل', code ? classLabel(code) : 'مفيش فصل', '#/t');
+    html += '<div class="study-panel">';
+    if (!code) {
+      html += '<div class="note">مفيش فصل متسجل على الجهاز ده. اعمل فصل من «وضع المدرس» الأول، وبعدها الزق أكواد نتايج الطلاب.</div>' +
+        '<a class="btn btn--gold btn--block" href="#/t">افتح وضع المدرس</a></div>' + footer();
+      app.innerHTML = html; bindChrome(); return;
+    }
+    if (!rows.length) {
+      html += '<div class="note">لسه مفيش نتايج متسجلة في الفصل ده. الزق أكواد الطلاب في لوحة الفصل، وبعدها التحليل هيظهر هنا.</div>' +
+        '<a class="btn btn--gold btn--block" href="#/c/' + esc(code) + '">لوحة الفصل</a></div>' + footer();
+      app.innerHTML = html; document.title = 'تحليل الفصل · مستر عامر'; bindChrome(); return;
+    }
+    var byStudent = {}, byExam = {}, sum = 0, nAll = 0;
+    rows.forEach(function (r) {
+      var pct = r.q ? Math.round(r.s / r.q * 100) : 0;
+      var st = byStudent[r.n] || { n: 0, s: 0, q: 0, worst: 100, worstT: '' };
+      st.n++; st.s += (r.s || 0); st.q += (r.q || 0);
+      if (pct < st.worst) { st.worst = pct; st.worstT = lessonTitleOf(r.x) || ''; }
+      byStudent[r.n] = st;
+      var ex = byExam[r.x] || { s: 0, q: 0, n: 0 };
+      ex.n++; ex.s += (r.s || 0); ex.q += (r.q || 0);
+      byExam[r.x] = ex;
+      sum += pct; nAll++;
+    });
+    var avg = Math.round(sum / nAll);
+    var students = Object.keys(byStudent).map(function (k) {
+      var v = byStudent[k];
+      return { name: k, pct: v.q ? Math.round(v.s / v.q * 100) : 0, n: v.n, worst: v.worstT };
+    }).sort(function (a, b) { return a.pct - b.pct; });
+    var exams = Object.keys(byExam).map(function (k) {
+      var v = byExam[k];
+      return { title: lessonTitleOf(k) || k, pct: v.q ? Math.round(v.s / v.q * 100) : 0, n: v.n };
+    }).sort(function (a, b) { return a.pct - b.pct; });
+    html += '<div class="grouphead">الصورة العامة</div><div class="list">' +
+      '<div class="doc"><span class="doc__icon">' + ar(avg) + '٪</span><span class="doc__text"><strong>متوسط الفصل</strong><small>' + ar(nAll) + ' نتيجة · ' + ar(students.length) + ' طالب</small></span></div>' +
+      (exams.length ? '<div class="doc"><span class="doc__icon">' + ar(exams[0].pct) + '٪</span><span class="doc__text"><strong>أضعف درس في الفصل</strong><small>' + esc(exams[0].title) + '</small></span></div>' : '') +
+      '</div>';
+    html += '<div class="grouphead">طلاب محتاجين متابعة (الأقل من ٥٠٪)</div><div class="list">';
+    var weak = students.filter(function (x) { return x.pct < 50; });
+    if (!weak.length) html += '<div class="note">مفيش حد تحت ٥٠٪ — الفصل كله فوق النص.</div>';
+    else weak.slice(0, 20).forEach(function (x) {
+      html += '<div class="doc"><span class="doc__icon">' + ar(x.pct) + '٪</span><span class="doc__text"><strong>' + esc(x.name) + '</strong><small>' +
+        ar(x.n) + ' امتحان' + (x.worst ? ' · أضعف: ' + esc(x.worst) : '') + '</small></span></div>';
+    });
+    html += '</div><div class="grouphead">أداء الدروس</div><div class="list">';
+    exams.slice(0, 15).forEach(function (x) {
+      html += '<div class="doc"><span class="doc__icon">' + ar(x.pct) + '٪</span><span class="doc__text"><strong>' + esc(x.title) + '</strong><small>' + ar(x.n) + ' طالب حلّه</small></span></div>';
+    });
+    html += '</div>';
+    html += '<div class="note">التحليل ده من الأكواد اللي انت لزقتها في لوحة الفصل على الجهاز ده — مفيش أي بيانات طلبة مرفوعة على النت.</div>';
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'تحليل الفصل · مستر عامر';
+    bindChrome();
+  }
+
   /* ---------- بنك أسئلة الأزهر ---------- */
   var AZHAR = [
     { id: 'az-p4', label: 'الرابع الابتدائي الأزهري', app: 'p4' },
@@ -3360,12 +3588,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     digitHindi = false;
     var n = WZ.paper.length, pick = WZ.picks[WZ.i];
     var m = Math.floor(WZ.left / 60), s = WZ.left % 60;
-    var wzTitle = WZ.kind === 'gov' ? ('امتحان محافظة · ' + (WZ.gov || '')) : 'امتحان زي الوزارة';
-    var wzBack = WZ.kind === 'gov' ? '#/gov' : '#/wazari';
+    var wzTitle = WZ.kind === 'gov' ? ('امتحان محافظة · ' + (WZ.gov || '')) : WZ.kind === 'five' ? 'امتحان ٥ دقايق' : WZ.kind === 'paper' ? 'تصحيح الورقة' : 'امتحان زي الوزارة';
+    var wzBack = WZ.kind === 'gov' ? '#/gov' : WZ.kind === 'five' ? '#/five' : WZ.kind === 'paper' ? '#/paper' : '#/wazari';
     var html = subbar(wzTitle, 'سؤال ' + ar(WZ.i + 1) + ' من ' + ar(n), wzBack) +
       '<div class="exam"><div class="exam__track"><i style="width:' + Math.round(WZ.i / n * 100) + '%"></i></div>' +
-      '<div class="grouphead">الوقت الباقي: <span id="wzClock">' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + '</span> · ' +
-      ar(Object.keys(WZ.picks).length) + ' من ' + ar(n) + ' متجاوب</div>' +
+      (WZ.kind === 'paper'
+        ? '<div class="grouphead">' + ar(Object.keys(WZ.picks).length) + ' من ' + ar(n) + ' متجاوب · مفيش وقت — حّل على راحتك</div>'
+        : '<div class="grouphead">الوقت الباقي: <span id="wzClock">' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + '</span> · ' +
+          ar(Object.keys(WZ.picks).length) + ' من ' + ar(n) + ' متجاوب</div>') +
       '<div class="qcard"><span class="qtag">' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</span>' +
       '<p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
     q.options.forEach(function (op, idx) {
@@ -3405,8 +3635,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var n = WZ.paper.length, pct = Math.round(ok / n * 100);
     var grade = gradeById[WZ.grade] || {};
     store.set('elamer.wazari.last', { ok: ok, n: n, pct: pct, grade: WZ.grade, at: Date.now(), kind: WZ.kind || 'wazari', gov: WZ.gov || '' });
-    var wzIsGov = WZ.kind === 'gov';
-    var html = subbar(wzIsGov ? ('نتيجة امتحان محافظة · ' + (WZ.gov || '')) : 'نتيجة الامتحان الوزاري', (auto ? 'خلص الوقت' : 'سلّمت الورقة'), wzIsGov ? '#/gov' : '#/wazari') +
+    var wzIsGov = WZ.kind === 'gov', wzIsFive = WZ.kind === 'five', wzIsPaper = WZ.kind === 'paper';
+    if (wzIsFive) store.set('elamer.five.last', { ok: ok, n: n, pct: pct, at: Date.now() });
+    var html = subbar(wzIsPaper ? 'نتيجة الورقة' : wzIsGov ? ('نتيجة امتحان محافظة · ' + (WZ.gov || '')) : wzIsFive ? 'نتيجة امتحان الـ٥ دقايق' : 'نتيجة الامتحان الوزاري', (auto ? 'خلص الوقت' : 'سلّمت الورقة'), wzIsGov ? '#/gov' : wzIsFive ? '#/five' : wzIsPaper ? '#/paper' : '#/wazari') +
       '<div class="qcard" style="text-align:center"><div class="grouphead">' + esc(grade.name || '') + '</div>' +
       '<p class="qtext" style="font-size:34px;font-weight:800">' + ar(ok) + ' من ' + ar(n) + ' · ' + ar(pct) + '٪</p>' +
       '<p>' + (pct >= 85 ? 'ممتاز — جاهز للامتحان.' : pct >= 60 ? 'كويس، وراجع اللي تحت.' : 'محتاج مراجعة جدية، ابدأ بالوحدات اللي فيها أقل درجة.') + '</p></div>' +
@@ -3416,7 +3647,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       html += '<div class="doc"><span class="doc__icon">' + ar(p2) + '٪</span><span class="doc__text"><strong>' + esc(u) +
         '</strong><small>صح ' + ar(b.ok) + ' من ' + ar(b.n) + '</small></span></div>';
     });
-    html += '</div><div class="study-shortcuts"><a class="btn btn--gold" href="#/cert">شهادة إنجاز</a><a class="btn" href="' + (wzIsGov ? '#/gov' : '#/wazari') + '">امتحان تاني</a>' +
+    html += '</div><div class="study-shortcuts"><a class="btn btn--gold" href="#/cert">شهادة إنجاز</a><a class="btn" href="' + (wzIsGov ? '#/gov' : wzIsFive ? '#/five' : wzIsPaper ? '#/paper' : '#/wazari') + '">امتحان تاني</a>' +
       '<a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>' + footer();
     app.innerHTML = html;
     document.title = 'نتيجة الامتحان الوزاري · مستر عامر';
@@ -4028,6 +4259,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/parent') { renderParent(); window.scrollTo(0, 0); return; }
     if (h === '/map') { renderMap(); window.scrollTo(0, 0); return; }
     if (h === '/azhar') { renderAzhar(); window.scrollTo(0, 0); return; }
+    if (h === '/five') { renderFive(); window.scrollTo(0, 0); return; }
+    if (h === '/paper') { renderPaper(''); window.scrollTo(0, 0); return; }
+    if (h.indexOf('/paper/') === 0) { renderPaper(h.slice(7)); window.scrollTo(0, 0); return; }
+    if (h === '/classan') { renderClassAnalysis(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
