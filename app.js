@@ -1225,7 +1225,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += lastExamCard();
     html += resumeCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/review">راجع اللي نسيت</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2168,6 +2168,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '</select>' +
       '<div id="tUnits" class="tch__lessons"></div>' +
       '<div class="tch__acts"><button class="btn btn--gold btn--block" id="tMake" type="button">اعمل الفصل وطلّع الكود</button></div>' +
+      '<div class="study-shortcuts"><a class="btn" href="#/vs">تحدي فصل ضد فصل</a><a class="btn" href="#/gov">امتحان محافظة بالوقت</a></div>' +
       '<p class="tch__hint">طالب عندك؟ <a href="#/j">افتح صفحة «عندي كود فصل»</a> · <a href="/el-amer/teachers/" target="_blank" rel="noopener">شرح الوضع للمدرسين</a></p>' +
       '<div id="tOut"></div>' +
       '<div id="tMine"></div>' +
@@ -2954,6 +2955,175 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- ٦) امتحان زي الوزارة ---------- */
   var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
+  /* ---------- تحدي فصل ضد فصل ---------- */
+  var VS = { ex: null, a: 'الفصل أ', b: 'الفصل ب', i: 0, sa: 0, sb: 0, show: false };
+  function renderVs() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var g = toolGrade();
+    var cls = savedClasses();
+    var last = store.get('elamer.vs.last', null);
+    var html = subbar('تحدي فصل ضد فصل', 'على السبورة · سؤال بسؤال', '#/t');
+    html += '<div class="study-panel"><p>اعرض الأسئلة على السبورة، وكل فصل يجاوب. اضغط اسم الفصل اللي جاوب صح، والدرجة بتتحسب على طول — آخر الورقة يطلع الفصل الفايز.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('vsGrade') +
+      '<label>الفصل الأول<input id="vsA" type="text" maxlength="24" value="' + esc(VS.a) + '"></label>' +
+      '<label>الفصل التاني<input id="vsB" type="text" maxlength="24" value="' + esc(VS.b) + '"></label></div>';
+    if (cls.length) {
+      html += '<div class="study-shortcuts">' + cls.slice(0, 6).map(function (c, i) {
+        return '<button class="btn" type="button" data-vspick="' + i + '">' + esc(c.name || c.code || ('فصل ' + (i + 1))) + '</button>';
+      }).join('') + '</div>';
+    }
+    html += '<button class="btn btn--gold btn--block" id="vsStart" type="button">ابدأ التحدي (' + ar(10) + ' أسئلة)</button>' +
+      '<div class="note">مفيش رفع نتايج ولا مشاركة تلقائية — الدرجات على شاشتك انت بس.</div>';
+    if (last) {
+      html += '<div class="grouphead">آخر تحدي</div><div class="list"><div class="doc"><span class="doc__icon">' + ar(last.sa) + '-' + ar(last.sb) + '</span>' +
+        '<span class="doc__text"><strong>' + esc(last.a) + ' ضد ' + esc(last.b) + '</strong><small>' + esc(new Date(last.at).toLocaleDateString('ar-EG')) + '</small></span></div></div>';
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'تحدي فصل ضد فصل · مستر عامر';
+    var sel = document.getElementById('govGrade') || document.getElementById('vsGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderVs(); });
+    var picks = app.querySelectorAll('[data-vspick]');
+    for (var i = 0; i < picks.length; i++) picks[i].addEventListener('click', function () {
+      var c = savedClasses()[+this.getAttribute('data-vspick')] || {};
+      var nm = c.name || c.code || '';
+      if (!nm) return;
+      if (!VS.a || VS.a === 'الفصل أ') { VS.a = nm; } else { VS.b = nm; }
+      renderVs();
+    });
+    var b = document.getElementById('vsStart');
+    if (b) b.addEventListener('click', function () {
+      VS.a = (document.getElementById('vsA') || {}).value || 'الفصل أ';
+      VS.b = (document.getElementById('vsB') || {}).value || 'الفصل ب';
+      buildVs();
+    });
+    bindChrome();
+  }
+  function buildVs() {
+    var g = toolGrade();
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    if (!list.length) { toast('مفيش امتحانات للصف ده لسه.'); return; }
+    var r = rngOf(Date.now() % 77771);
+    var pool = list.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var chosen = pool.slice(0, Math.min(5, pool.length));
+    app.innerHTML = subbar('تحدي فصل ضد فصل', 'بيجهّز الأسئلة…', '#/vs') + '<div class="empty" style="margin-top:20px"><strong>بيجهّز…</strong></div>';
+    Promise.all(chosen.map(function (m) { return fetchExam(m.id).catch(function () { return null; }); })).then(function (exs) {
+      var qs = [];
+      exs.forEach(function (ex) {
+        if (!ex || !ex.questions) return;
+        for (var i = 0; i < ex.questions.length && i < 2; i++) qs.push({ ex: ex, qi: i });
+      });
+      var rr = rngOf(Date.now() % 3331);
+      for (var i = qs.length - 1; i > 0; i--) { var j = Math.floor(rr() * (i + 1)); var t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+      VS.paper = qs.slice(0, 10); VS.i = 0; VS.sa = 0; VS.sb = 0; VS.show = false;
+      paintVs();
+    });
+  }
+  function paintVs() {
+    var n = VS.paper.length;
+    if (VS.i >= n) { finishVs(); return; }
+    var it = VS.paper[VS.i], ex = it.ex, q = ex.questions[it.qi];
+    digitHindi = hindiDigitsFor(ex);
+    var html = subbar('تحدي · ' + VS.a + ' ضد ' + VS.b, 'سؤال ' + ar(VS.i + 1) + ' من ' + ar(n), '#/vs') +
+      '<div class="qcard"><div class="grouphead" style="display:flex;justify-content:space-between">' +
+      '<span>' + esc(VS.a) + ': ' + ar(VS.sa) + '</span><span>' + esc(VS.b) + ': ' + ar(VS.sb) + '</span></div>' +
+      '<span class="qtag">' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</span>' +
+      '<p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
+    q.options.forEach(function (op, idx) {
+      var cls = 'opt' + (VS.show && idx === q.answer ? ' opt--ok' : '');
+      html += '<button class="' + cls + '" type="button"' + (VS.show ? ' disabled' : '') + '><span class="opt__k">' + ['أ', 'ب', 'ج', 'د'][idx] +
+        '</span><span class="opt__t">' + examMath(ex, op) + '</span></button>';
+    });
+    html += '</div>';
+    if (VS.show) html += '<p class="qfeed qfeed--ok" style="display:block">الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + (q.explain ? ' — ' + examMath(ex, q.explain) : '') + '</p>';
+    html += '<div class="study-shortcuts" style="margin-top:12px">' +
+      '<button class="btn btn--gold" type="button" id="vsAwin">' + esc(VS.a) + ' جاوب صح +١</button>' +
+      '<button class="btn btn--gold" type="button" id="vsBwin">' + esc(VS.b) + ' جاوب صح +١</button>' +
+      '<button class="btn" type="button" id="vsNone">محدش جاوب</button></div></div>';
+    app.innerHTML = html;
+    var a = document.getElementById('vsAwin'), b = document.getElementById('vsBwin'), nn = document.getElementById('vsNone');
+    if (a) a.addEventListener('click', function () { VS.sa += 1; VS.show = true; VS.i += 1; paintVs(); });
+    if (b) b.addEventListener('click', function () { VS.sb += 1; VS.show = true; VS.i += 1; paintVs(); });
+    if (nn) nn.addEventListener('click', function () { VS.show = true; VS.i += 1; paintVs(); });
+    bindChrome();
+  }
+  function finishVs() {
+    digitHindi = false;
+    var win = VS.sa > VS.sb ? VS.a : VS.sb > VS.sa ? VS.b : 'تعادل';
+    store.set('elamer.vs.last', { a: VS.a, b: VS.b, sa: VS.sa, sb: VS.sb, at: Date.now() });
+    app.innerHTML = subbar('نتيجة التحدي', 'خلص', '#/vs') +
+      '<div class="qcard" style="text-align:center"><p class="qtext" style="font-size:30px;font-weight:800">' + esc(win) + '</p>' +
+      '<p class="result__pct">' + ar(VS.sa) + ' — ' + ar(VS.sb) + '</p>' +
+      '<p>' + esc(VS.a) + ' ' + ar(VS.sa) + ' · ' + esc(VS.b) + ' ' + ar(VS.sb) + '</p></div>' +
+      '<div class="study-shortcuts"><a class="btn btn--gold" href="#/vs">تحدي تاني</a><a class="btn" href="#/t">وضع المدرس</a></div>' + footer();
+    document.title = 'نتيجة التحدي · مستر عامر';
+    bindChrome();
+  }
+
+  /* ---------- امتحان محافظة بالوقت ---------- */
+  var GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'شمال سيناء', 'جنوب سيناء', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'مطروح'];
+  function govName() {
+    var v = store.get('elamer.gov.v1', '');
+    return GOVS.indexOf(v) >= 0 ? v : 'المنيا';
+  }
+  function renderGov() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var last = store.get('elamer.wazari.last', {}) || {};
+    var html = subbar('امتحان محافظة بالوقت', '٢٠ سؤال · ٤٠ دقيقة · تصحيح في الآخر', '#/');
+    html += '<div class="study-panel"><p>امتحان على نمط امتحان المحافظة: ٢٠ سؤال من منهج صفك، ٤٠ دقيقة مؤقت بيعد بالعكس، ومفيش تصحيح غير لما تسلّم — زي اللجنة بالظبط.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('govGrade') +
+      '<label>المحافظة<select id="govSel">' + GOVS.map(function (n) {
+        return '<option value="' + esc(n) + '"' + (n === govName() ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('') + '</select></label></div>' +
+      '<div class="examintro__meta"><span>' + ar(20) + ' سؤال</span><span>' + ar(40) + ' دقيقة</span><span>تصحيح في الآخر</span></div>' +
+      '<button class="btn btn--gold btn--block" id="govStart" type="button">ابدأ امتحان المحافظة</button>' +
+      '<div class="note">الورقة بتتجمّع من امتحانات صفك كلها، وكل مرة بتطلع ورقة مختلفة. الوقت بيقف لوحده لو سبته.</div>';
+    if (last && last.kind === 'gov' && last.n) {
+      html += '<div class="grouphead">آخر محاولة</div><div class="list"><div class="doc"><span class="doc__icon">' + ar(last.pct) + '٪</span>' +
+        '<span class="doc__text"><strong>' + esc(last.gov || '') + ' · ' + ar(last.ok) + ' من ' + ar(last.n) + '</strong><small>' +
+        esc(new Date(last.at || Date.now()).toLocaleDateString('ar-EG')) + '</small></span></div></div>';
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'امتحان محافظة بالوقت · مستر عامر';
+    var sel = document.getElementById('govGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderGov(); });
+    var gs = document.getElementById('govSel');
+    if (gs) gs.addEventListener('change', function () { store.set('elamer.gov.v1', this.value); renderGov(); });
+    var b = document.getElementById('govStart');
+    if (b) b.addEventListener('click', function () { buildGov(); });
+    bindChrome();
+  }
+  function buildGov() {
+    var g = toolGrade();
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    if (!list.length) { toast('مفيش امتحانات للصف ده لسه.'); return; }
+    var r = rngOf(Date.now() % 99991);
+    var pool = list.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var chosen = pool.slice(0, Math.min(10, pool.length));
+    app.innerHTML = subbar('امتحان محافظة · ' + govName(), 'بيجهّز الورقة…', '#/gov') + '<div class="empty" style="margin-top:20px"><strong>بيجهّز الورقة…</strong></div>';
+    Promise.all(chosen.map(function (m) { return fetchExam(m.id).catch(function () { return null; }); })).then(function (exs) {
+      var qs = [];
+      exs.forEach(function (ex) {
+        if (!ex || !ex.questions) return;
+        var k = 0;
+        for (var i = 0; i < ex.questions.length && k < 2; i++) {
+          qs.push({ ex: ex, qi: i, u: (ex.groupLabel || (examById(ex.id) || {}).groupLabel || 'منهج متنوع') }); k += 1;
+        }
+      });
+      var rr = rngOf(Date.now() % 8887);
+      for (var i = qs.length - 1; i > 0; i--) { var j = Math.floor(rr() * (i + 1)); var t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+      qs = qs.slice(0, Math.min(20, qs.length));
+      WZ = { paper: qs, i: 0, picks: {}, left: 40 * 60, timer: null, started: Date.now(), grade: g, kind: 'gov', gov: govName() };
+      paintWazari();
+      startWzTimer();
+    });
+  }
+
   function renderWazari() {
     digitHindi = false;
     EXAMS.loadIndex();
@@ -3016,7 +3186,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     digitHindi = false;
     var n = WZ.paper.length, pick = WZ.picks[WZ.i];
     var m = Math.floor(WZ.left / 60), s = WZ.left % 60;
-    var html = subbar('امتحان زي الوزارة', 'سؤال ' + ar(WZ.i + 1) + ' من ' + ar(n), '#/wazari') +
+    var wzTitle = WZ.kind === 'gov' ? ('امتحان محافظة · ' + (WZ.gov || '')) : 'امتحان زي الوزارة';
+    var wzBack = WZ.kind === 'gov' ? '#/gov' : '#/wazari';
+    var html = subbar(wzTitle, 'سؤال ' + ar(WZ.i + 1) + ' من ' + ar(n), wzBack) +
       '<div class="exam"><div class="exam__track"><i style="width:' + Math.round(WZ.i / n * 100) + '%"></i></div>' +
       '<div class="grouphead">الوقت الباقي: <span id="wzClock">' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + '</span> · ' +
       ar(Object.keys(WZ.picks).length) + ' من ' + ar(n) + ' متجاوب</div>' +
@@ -3058,8 +3230,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     });
     var n = WZ.paper.length, pct = Math.round(ok / n * 100);
     var grade = gradeById[WZ.grade] || {};
-    store.set('elamer.wazari.last', { ok: ok, n: n, pct: pct, grade: WZ.grade, at: Date.now() });
-    var html = subbar('نتيجة الامتحان الوزاري', (auto ? 'خلص الوقت' : 'سلّمت الورقة'), '#/wazari') +
+    store.set('elamer.wazari.last', { ok: ok, n: n, pct: pct, grade: WZ.grade, at: Date.now(), kind: WZ.kind || 'wazari', gov: WZ.gov || '' });
+    var wzIsGov = WZ.kind === 'gov';
+    var html = subbar(wzIsGov ? ('نتيجة امتحان محافظة · ' + (WZ.gov || '')) : 'نتيجة الامتحان الوزاري', (auto ? 'خلص الوقت' : 'سلّمت الورقة'), wzIsGov ? '#/gov' : '#/wazari') +
       '<div class="qcard" style="text-align:center"><div class="grouphead">' + esc(grade.name || '') + '</div>' +
       '<p class="qtext" style="font-size:34px;font-weight:800">' + ar(ok) + ' من ' + ar(n) + ' · ' + ar(pct) + '٪</p>' +
       '<p>' + (pct >= 85 ? 'ممتاز — جاهز للامتحان.' : pct >= 60 ? 'كويس، وراجع اللي تحت.' : 'محتاج مراجعة جدية، ابدأ بالوحدات اللي فيها أقل درجة.') + '</p></div>' +
@@ -3069,7 +3242,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       html += '<div class="doc"><span class="doc__icon">' + ar(p2) + '٪</span><span class="doc__text"><strong>' + esc(u) +
         '</strong><small>صح ' + ar(b.ok) + ' من ' + ar(b.n) + '</small></span></div>';
     });
-    html += '</div><div class="study-shortcuts"><a class="btn btn--gold" href="#/cert">شهادة إنجاز</a><a class="btn" href="#/wazari">امتحان تاني</a>' +
+    html += '</div><div class="study-shortcuts"><a class="btn btn--gold" href="#/cert">شهادة إنجاز</a><a class="btn" href="' + (wzIsGov ? '#/gov' : '#/wazari') + '">امتحان تاني</a>' +
       '<a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a></div>' + footer();
     app.innerHTML = html;
     document.title = 'نتيجة الامتحان الوزاري · مستر عامر';
@@ -3676,6 +3849,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/path') { renderPath(); window.scrollTo(0, 0); return; }
     if (h === '/cards') { renderCards(); window.scrollTo(0, 0); return; }
     if (h === '/wazari') { renderWazari(); window.scrollTo(0, 0); return; }
+    if (h === '/gov') { renderGov(); window.scrollTo(0, 0); return; }
+    if (h === '/vs') { renderVs(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
