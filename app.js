@@ -886,7 +886,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '</div>';
     html += '<div class="result__acts">' +
       (wrongs.length && wrongs.length < n
-        ? '<button class="btn btn--gold btn--block" id="xWrongs" type="button">حل الغلط بس · ' + ar(wrongs.length) + (wrongs.length === 1 ? ' سؤال' : ' أسئلة') + '</button>'
+        ? '<button class="btn btn--gold btn--block" id="xWrongs" type="button">حل الغلط بس · ' + ar(wrongs.length) + (wrongs.length === 1 ? ' سؤال' : ' أسئلة') + '</button>' +
+          '<button class="btn btn--block" id="xExplain" type="button">اشرحلي الغلط خطوة بخطوة · ' + ar(wrongs.length) + '</button>'
         : '') +
       '<input class="result__name" id="xName" type="text" maxlength="26" autocomplete="off" placeholder="اسمك (اختياري — يظهر على الكارت)">' +
       '<button class="btn btn--gold btn--block" id="xCard" type="button">شارك نتيجتي</button>' +
@@ -916,6 +917,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     app.innerHTML = html;
     document.title = 'نتيجة ' + ex.title + ' · مستر عامر';
     bindClassSend(ex, score, n);
+    var expBtn = document.getElementById('xExplain');
+    if (expBtn) expBtn.addEventListener('click', function () {
+      startDrill(wrongs.map(function (i) { return { e: ex.id, q: i }; }), 'explain');
+    });
     var wrongsBtn = document.getElementById('xWrongs');
     if (wrongsBtn) wrongsBtn.addEventListener('click', function () {
       X.qs = wrongs.slice(); X.i = 0; X.revealed = false;
@@ -1219,7 +1224,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += examSoonBanner();
     html += lastExamCard();
     html += resumeCard();
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/review">راجع اللي نسيت</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
@@ -2472,6 +2477,31 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ================= أدوات الطالب: اختبر نفسك · دفتر أخطائي · مسار شخصي ================= */
   var TOOL = { mist: 'elamer.mistakes.v1', hist: 'elamer.hist.v1', grade: 'elamer.tool.grade.v1' };
+
+  /* ---------- تكرار متباعد: راجع اللي نسيت ---------- */
+  var SRS_KEY = 'elamer.srs.v1', SRS_DAYS = [1, 3, 7, 14, 30];
+  function srsMap() { return store.get(SRS_KEY, {}) || {}; }
+  function srsTouch(key, ok) {
+    var m = srsMap(), r = m[key] || { step: 0, n: 0 };
+    r.step = ok ? Math.min((r.step || 0) + 1, SRS_DAYS.length - 1) : 0;
+    r.n = (r.n || 0) + 1;
+    r.at = Date.now();
+    r.due = Date.now() + SRS_DAYS[r.step] * 86400000;
+    m[key] = r;
+    store.set(SRS_KEY, m);
+  }
+  function srsAll() {
+    var m = srsMap(), out = [];
+    Object.keys(m).forEach(function (k) {
+      var r = m[k] || {}, p = k.split(':');
+      if (!p[0]) return;
+      out.push({ key: k, e: p[0], q: +p[1], due: r.due || 0, step: r.step || 0 });
+    });
+    out.sort(function (a, b) { return a.due - b.due; });
+    return out;
+  }
+  function srsDue() { var now = Date.now(); return srsAll().filter(function (r) { return r.due <= now; }); }
+  function srsDaysLeft(r) { return Math.max(0, Math.ceil((r.due - Date.now()) / 86400000)); }
   var XCACHE = {};
 
   function toolGrade() {
@@ -2512,6 +2542,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!ok) m[key] = { e: ex.id, q: qi, g: ex.grade, t: Date.now() };
     else if (m[key]) delete m[key];
     store.set(TOOL.mist, m);
+    srsTouch(key, ok);
     store.set(TOOL.grade, ex.grade);
     bumpMonth(ex.id);
   }
@@ -2624,9 +2655,58 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   /* ---------- ٢) دفتر أخطائي ---------- */
-  var MIS = { list: [], i: 0, cur: null, revealed: false, pick: -1, done: 0 };
+  var MIS = { list: [], i: 0, cur: null, revealed: false, pick: -1, done: 0, items: null, mode: 'mist' };
 
   function mistakesMap() { return store.get(TOOL.mist, {}) || {}; }
+
+  /* ---------- راجع اللي نسيت (تكرار متباعد) ---------- */
+  function renderReview() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var due = srsDue(), all = srsAll();
+    var soon = all.filter(function (r) { return r.due > Date.now(); }).slice(0, 8);
+    var byExam = {};
+    due.forEach(function (r) { (byExam[r.e] = byExam[r.e] || []).push(r); });
+    var html = subbar('راجع اللي نسيت', ar(due.length) + ' سؤال مستني النهاردة', '#/');
+    html += '<div class="study-panel"><p>كل سؤال غلطت فيه بيرجع لك بعد يوم، وبعدها ٣ أيام، ٧، ١٤، ٣٠ — لحد ما يثبت في دماغك. اللي جاوبته صح النهاردة مش هيرجع غير في معاده.</p>';
+    if (!due.length) {
+      html += '<div class="note">مفيش حاجة مستنية النهاردة' + (soon.length ? ' — أقرب مراجعة بعد ' + ar(srsDaysLeft(soon[0])) + ' يوم.' : ' — ابدأ أي امتحان وأنا أظبط المواعيد لوحدي.') + '</div>' +
+        '<a class="btn btn--gold btn--block" href="#/minute">اختبر نفسك في دقيقة</a>';
+    } else {
+      html += '<button class="btn btn--gold btn--block" id="revStart" type="button">راجع المستحق النهاردة (' + ar(Math.min(due.length, 20)) + ')</button>';
+      html += '<div class="grouphead">المستحق النهاردة</div><div class="list">';
+      Object.keys(byExam).slice(0, 20).forEach(function (id) {
+        var meta = examById(id) || {}, g = gradeById[(meta.grade || '')] || {}, rs = byExam[id];
+        html += '<div class="doc"><span class="doc__icon">' + ar(rs.length) + '</span><span class="doc__text"><strong>' +
+          esc((meta.title || id).replace(/^امتحان (درس|مفهوم): /, '')) + '</strong><small>' + esc(g.name || '') + ' · ' + ar(rs.length) + ' سؤال</small></span></div>';
+      });
+      html += '</div>';
+    }
+    if (soon.length) {
+      html += '<div class="grouphead">جاي بعدين</div><div class="list">';
+      soon.forEach(function (r) {
+        var meta = examById(r.e) || {};
+        html += '<div class="doc"><span class="doc__icon">' + ar(srsDaysLeft(r)) + 'ي</span><span class="doc__text"><strong>' +
+          esc((meta.title || r.e).replace(/^امتحان (درس|مفهوم): /, '')) + '</strong><small>سؤال ' + ar(r.q + 1) + ' · بعد ' + ar(srsDaysLeft(r)) + ' يوم</small></span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'راجع اللي نسيت · مستر عامر';
+    var b = document.getElementById('revStart');
+    if (b) b.addEventListener('click', function () {
+      var items = due.slice(0, 20).map(function (r) { return { e: r.e, q: r.q }; });
+      startDrill(items, 'srs');
+    });
+    bindChrome();
+  }
+
+  function startDrill(items, mode) {
+    MIS.items = items; MIS.list = items.map(function (it, i) { return it.e + ':' + i; });
+    MIS.mode = mode || 'mist'; MIS.i = 0; MIS.cur = null; MIS.revealed = false; MIS.pick = -1;
+    loadMistakeQuestion(); window.scrollTo(0, 0);
+  }
 
   function renderMistakes() {
     digitHindi = false;
@@ -2642,6 +2722,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<a class="btn btn--gold btn--block" href="#/minute">اختبر نفسك في دقيقة</a>';
     } else {
       html += '<button class="btn btn--gold btn--block" id="misStart" type="button">راجع أخطائي (' + ar(keys.length) + ')</button>';
+      html += '<a class="btn btn--block" href="#/review">راجع اللي نسيت (بمواعيد) · ' + ar(srsDue().length) + ' مستحق النهاردة</a>';
       html += '<div class="grouphead">اللي محتاج مراجعة</div><div class="list">';
       exIds.slice(0, 20).forEach(function (id) {
         var meta = examById(id) || {}, g = gradeById[(meta.grade || '')] || {};
@@ -2661,16 +2742,18 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   function startMistakeReview(keys) {
-    MIS = { list: keys.slice(0, 30), i: 0, cur: null, revealed: false, pick: -1, done: 0 };
+    MIS = { list: keys.slice(0, 30), i: 0, cur: null, revealed: false, pick: -1, done: 0, items: null, mode: 'mist' };
     loadMistakeQuestion();
   }
 
   function loadMistakeQuestion() {
     if (MIS.i >= MIS.list.length) { paintMistakeDone(); return; }
-    var m = mistakesMap(), rec = m[MIS.list[MIS.i]];
-    if (!rec) { MIS.i += 1; loadMistakeQuestion(); return; }
-    fetchExam(rec.e).then(function (ex) {
-      MIS.cur = { ex: ex, qi: rec.q };
+    var item = null;
+    if (MIS.items) item = MIS.items[MIS.i];
+    else { var rec = mistakesMap()[MIS.list[MIS.i]]; if (rec) item = { e: rec.e, q: rec.q }; }
+    if (!item) { MIS.i += 1; loadMistakeQuestion(); return; }
+    fetchExam(item.e).then(function (ex) {
+      MIS.cur = { ex: ex, qi: item.q };
       MIS.revealed = false; MIS.pick = -1;
       paintMistakeQuestion();
     }).catch(function () { MIS.i += 1; loadMistakeQuestion(); });
@@ -2681,7 +2764,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     digitHindi = hindiDigitsFor(ex);
     var answered = MIS.revealed, pick = MIS.pick;
     var sbR = q.explain ? stepsBlock(ex, q, 'r' + MIS.cur.qi) : '';
-    var html = subbar('مراجعة الأخطاء', 'سؤال ' + ar(MIS.i + 1) + ' من ' + ar(MIS.list.length), '#/mistakes');
+    var LB = { mist: ['مراجعة الأخطاء', '#/mistakes'], srs: ['راجع اللي نسيت', '#/review'], explain: ['اشرحلي الغلط', '#/'] }[MIS.mode || 'mist'];
+    var html = subbar(LB[0], 'سؤال ' + ar(MIS.i + 1) + ' من ' + ar(MIS.list.length), LB[1]);
     html += '<div class="qcard"><span class="qtag">من: ' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</span>' +
       '<p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
     q.options.forEach(function (op, idx) {
@@ -2693,7 +2777,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += '</div>';
     if (answered) {
       var ok = pick === q.answer;
-      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'تمام — اتشال من الدفتر ✓' : 'لسه محتاج مراجعة') + '</strong>' +
+      var okMsg = MIS.mode === 'srs' ? (ok ? 'تمام — هيرجع لك بعد ' + ar(SRS_DAYS[Math.min(((srsMap()[ex.id + ':' + MIS.cur.qi] || {}).step || 0), SRS_DAYS.length - 1)]) + ' يوم ✓' : 'لسه محتاج مراجعة — هرجّعه لك بكره')
+        : MIS.mode === 'explain' ? (ok ? 'صح ✓ — شوف الخطوات تحت' : 'شوف الخطوات تحت وافهم سبب الغلط')
+        : (ok ? 'تمام — اتشال من الدفتر ✓' : 'لسه محتاج مراجعة');
+      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + okMsg + '</strong>' +
         (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
         (sbR || (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '')) + '</div>' +
         '<button class="btn btn--gold btn--block" id="rxNext" type="button">اللي بعده</button>';
@@ -2718,10 +2805,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function paintMistakeDone() {
     digitHindi = false;
     var left = Object.keys(mistakesMap()).length;
-    app.innerHTML = subbar('مراجعة الأخطاء', 'خلصت', '#/mistakes') +
-      '<div class="qcard" style="text-align:center"><p class="qtext" style="font-size:26px;font-weight:800">خلصت مراجعة أخطائك</p>' +
-      '<p>فاضل في الدفتر: ' + ar(left) + ' سؤال</p>' +
-      '<a class="btn btn--gold btn--block" href="#/mistakes">ارجع للدفتر</a></div>' + footer();
+    var due = srsDue().length;
+    var back = { mist: ['مراجعة الأخطاء', '#/mistakes', 'ارجع للدفتر'], srs: ['راجع اللي نسيت', '#/review', 'ارجع للمراجعة'], explain: ['اشرحلي الغلط', '#/', 'ارجع للرئيسية'] }[MIS.mode || 'mist'];
+    app.innerHTML = subbar(back[0], 'خلصت', back[1]) +
+      '<div class="qcard" style="text-align:center"><p class="qtext" style="font-size:26px;font-weight:800">خلصت اللي كان مستني</p>' +
+      '<p>فاضل في دفتر الأخطاء: ' + ar(left) + ' سؤال · مستني مراجعة بعدين: ' + ar(due) + ' سؤال</p>' +
+      '<a class="btn btn--gold btn--block" href="' + back[1] + '">' + back[2] + '</a></div>' + footer();
     bindChrome();
   }
 
@@ -3583,6 +3672,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/study') { renderStudyPlan(); window.scrollTo(0, 0); return; }
     if (h === '/minute') { renderMinute(); window.scrollTo(0, 0); return; }
     if (h === '/mistakes') { renderMistakes(); window.scrollTo(0, 0); return; }
+    if (h === '/review') { renderReview(); window.scrollTo(0, 0); return; }
     if (h === '/path') { renderPath(); window.scrollTo(0, 0); return; }
     if (h === '/cards') { renderCards(); window.scrollTo(0, 0); return; }
     if (h === '/wazari') { renderWazari(); window.scrollTo(0, 0); return; }
