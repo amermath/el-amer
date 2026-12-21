@@ -3051,13 +3051,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   /* ---------- تقرير ولي الأمر على واتساب ---------- */
-  function weekStats() {
+  function weekStats(gradeId) {
     var res = examResults(), keys = Object.keys(res), week = Date.now() - 7 * 86400000;
     var rows = [];
     keys.forEach(function (id) {
       var r = res[id] || {};
       if (!r.at || r.at < week) return;
       var meta = examById(id) || {};
+      if (gradeId && meta.grade && meta.grade !== gradeId) return;
       var pct = r.total ? Math.round(r.score / r.total * 100) : 0;
       rows.push({ id: id, title: (meta.title || id).replace(/^امتحان (درس|مفهوم): /, ''), pct: pct, at: r.at, grade: meta.grade || '' });
     });
@@ -3067,8 +3068,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var avg = rows.length ? Math.round(rows.reduce(function (a, r) { return a + r.pct; }, 0) / rows.length) : 0;
     return { rows: rows, days: Object.keys(days).length, avg: avg };
   }
-  function parentReportText(name, gradeName) {
-    var st = weekStats();
+  function parentReportText(name, gradeName, gradeId) {
+    var st = weekStats(gradeId);
     var lines = [];
     lines.push('تقرير أسبوعي — رياضيات ' + (gradeName || '') + ' · سلسلة العامر');
     lines.push('الطالب: ' + name);
@@ -3097,7 +3098,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<label>اسم الطالب (اختياري)<input id="prName" type="text" maxlength="24" value="' + esc(savedName) + '"></label></div>' +
       '<div class="note">مفيش أي حاجة بتترفع على النت — التقرير بيتكتب على جهازك وانت اللي بتبعته.</div>';
     html += '<div class="grouphead">اللي هيتبعت</div><div class="card" style="white-space:pre-wrap;font-size:14px;line-height:1.9" id="prPreview">' +
-      esc(parentReportText(savedName, gName)) + '</div>';
+      esc(parentReportText(savedName, gName, g)) + '</div>';
     html += '<div class="study-shortcuts"><button class="btn btn--gold" type="button" id="prSend">ابعته على واتساب</button>' +
       '<button class="btn" type="button" id="prCopy">انسخ النص</button></div>';
     html += '</div>' + footer();
@@ -3107,7 +3108,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var nm = (document.getElementById('prName') || {}).value || boardAlias();
       store.set('elamer.parent.name', nm);
       var pv = document.getElementById('prPreview');
-      if (pv) pv.textContent = parentReportText(nm, gName);
+      if (pv) pv.textContent = parentReportText(nm, gName, g);
     }
     var sel = document.getElementById('prGrade');
     if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderParent(); });
@@ -3116,12 +3117,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var sd = document.getElementById('prSend');
     if (sd) sd.addEventListener('click', function () {
       var nm = (document.getElementById('prName') || {}).value || boardAlias();
-      window.open('https://wa.me/?text=' + encodeURIComponent(parentReportText(nm, gName)), '_blank');
+      window.open('https://wa.me/?text=' + encodeURIComponent(parentReportText(nm, gName, g)), '_blank');
     });
     var cp = document.getElementById('prCopy');
     if (cp) cp.addEventListener('click', function () {
       var nm = (document.getElementById('prName') || {}).value || boardAlias();
-      var txt = parentReportText(nm, gName);
+      var txt = parentReportText(nm, gName, g);
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('اتنسخ — ابعته لولي الأمر'); }).catch(function () { toast('مش قادر أنسخ'); });
       else toast('مش قادر أنسخ على المتصفح ده');
     });
