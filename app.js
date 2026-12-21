@@ -1225,7 +1225,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += lastExamCard();
     html += resumeCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/review">راجع اللي نسيت</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2671,6 +2671,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var html = subbar('راجع اللي نسيت', ar(due.length) + ' سؤال مستني النهاردة', '#/');
     html += '<div class="study-panel"><p>كل سؤال غلطت فيه بيرجع لك بعد يوم، وبعدها ٣ أيام، ٧، ١٤، ٣٠ — لحد ما يثبت في دماغك. اللي جاوبته صح النهاردة مش هيرجع غير في معاده.</p>';
     if (!due.length) {
+      digitHindi = soon.length ? hindiDigitsFor(examById(soon[0].e)) : false;
       html += '<div class="note">مفيش حاجة مستنية النهاردة' + (soon.length ? ' — أقرب مراجعة بعد ' + ar(srsDaysLeft(soon[0])) + ' يوم.' : ' — ابدأ أي امتحان وأنا أظبط المواعيد لوحدي.') + '</div>' +
         '<a class="btn btn--gold btn--block" href="#/minute">اختبر نفسك في دقيقة</a>';
     } else {
@@ -2957,6 +2958,84 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- ٦) امتحان زي الوزارة ---------- */
   var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
+  /* ---------- تقرير ولي الأمر على واتساب ---------- */
+  function weekStats() {
+    var res = examResults(), keys = Object.keys(res), week = Date.now() - 7 * 86400000;
+    var rows = [];
+    keys.forEach(function (id) {
+      var r = res[id] || {};
+      if (!r.at || r.at < week) return;
+      var meta = examById(id) || {};
+      var pct = r.total ? Math.round(r.score / r.total * 100) : 0;
+      rows.push({ id: id, title: (meta.title || id).replace(/^امتحان (درس|مفهوم): /, ''), pct: pct, at: r.at, grade: meta.grade || '' });
+    });
+    rows.sort(function (a, b) { return a.pct - b.pct; });
+    var days = {};
+    rows.forEach(function (r) { days[dayString(new Date(r.at))] = 1; });
+    var avg = rows.length ? Math.round(rows.reduce(function (a, r) { return a + r.pct; }, 0) / rows.length) : 0;
+    return { rows: rows, days: Object.keys(days).length, avg: avg };
+  }
+  function parentReportText(name, gradeName) {
+    var st = weekStats();
+    var lines = [];
+    lines.push('تقرير أسبوعي — رياضيات ' + (gradeName || '') + ' · سلسلة العامر');
+    lines.push('الطالب: ' + name);
+    if (!st.rows.length) {
+      lines.push('مفيش امتحانات اتحلّت الأسبوع ده على التطبيق.');
+      lines.push('نقترح: امتحان درس واحد في اليوم (١٠ أسئلة) — ١٠ دقايق بس.');
+      return lines.join('\n');
+    }
+    lines.push('عدد الامتحانات: ' + st.rows.length + ' · متوسط الدرجات: ' + st.avg + '٪');
+    lines.push('أيام المذاكرة: ' + st.days + ' من ٧');
+    var best = st.rows[st.rows.length - 1], worst = st.rows[0];
+    if (best) lines.push('أحسن درس: ' + best.title + ' (' + best.pct + '٪)');
+    if (worst && worst.pct < 70) lines.push('محتاج مراجعة: ' + worst.title + ' (' + worst.pct + '٪)');
+    lines.push('الرابط: https://amermath.github.io/el-amer/');
+    return lines.join('\n');
+  }
+  function renderParent() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var g = toolGrade(), gName = (gradeById[g] || {}).name || '';
+    var st = weekStats();
+    var savedName = store.get('elamer.parent.name', '') || boardAlias();
+    var html = subbar('تقرير ولي الأمر', 'الأسبوع اللي فات · واتساب', '#/');
+    html += '<div class="study-panel"><p>تقرير جاهز تبعتة لولي الأمر على واتساب: عدد الامتحانات، المتوسط، أحسن درس، والدروس اللي محتاجة مراجعة. الاسم اختياري — لو سيبته فاضي هيتبعت بكود.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('prGrade') +
+      '<label>اسم الطالب (اختياري)<input id="prName" type="text" maxlength="24" value="' + esc(savedName) + '"></label></div>' +
+      '<div class="note">مفيش أي حاجة بتترفع على النت — التقرير بيتكتب على جهازك وانت اللي بتبعته.</div>';
+    html += '<div class="grouphead">اللي هيتبعت</div><div class="card" style="white-space:pre-wrap;font-size:14px;line-height:1.9" id="prPreview">' +
+      esc(parentReportText(savedName, gName)) + '</div>';
+    html += '<div class="study-shortcuts"><button class="btn btn--gold" type="button" id="prSend">ابعته على واتساب</button>' +
+      '<button class="btn" type="button" id="prCopy">انسخ النص</button></div>';
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'تقرير ولي الأمر · مستر عامر';
+    function refresh() {
+      var nm = (document.getElementById('prName') || {}).value || boardAlias();
+      store.set('elamer.parent.name', nm);
+      var pv = document.getElementById('prPreview');
+      if (pv) pv.textContent = parentReportText(nm, gName);
+    }
+    var sel = document.getElementById('prGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderParent(); });
+    var nmIn = document.getElementById('prName');
+    if (nmIn) nmIn.addEventListener('input', refresh);
+    var sd = document.getElementById('prSend');
+    if (sd) sd.addEventListener('click', function () {
+      var nm = (document.getElementById('prName') || {}).value || boardAlias();
+      window.open('https://wa.me/?text=' + encodeURIComponent(parentReportText(nm, gName)), '_blank');
+    });
+    var cp = document.getElementById('prCopy');
+    if (cp) cp.addEventListener('click', function () {
+      var nm = (document.getElementById('prName') || {}).value || boardAlias();
+      var txt = parentReportText(nm, gName);
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('اتنسخ — ابعته لولي الأمر'); }).catch(function () { toast('مش قادر أنسخ'); });
+      else toast('مش قادر أنسخ على المتصفح ده');
+    });
+    bindChrome();
+  }
+
   /* ---------- تحدي فصل ضد فصل ---------- */
   var VS = { ex: null, a: 'الفصل أ', b: 'الفصل ب', i: 0, sa: 0, sb: 0, show: false };
   function renderVs() {
@@ -3853,6 +3932,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/wazari') { renderWazari(); window.scrollTo(0, 0); return; }
     if (h === '/gov') { renderGov(); window.scrollTo(0, 0); return; }
     if (h === '/vs') { renderVs(); window.scrollTo(0, 0); return; }
+    if (h === '/parent') { renderParent(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
