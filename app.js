@@ -1225,7 +1225,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += lastExamCard();
     html += resumeCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/review">راجع اللي نسيت</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn" href="#/map">خريطة المنهج</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2958,6 +2958,52 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- ٦) امتحان زي الوزارة ---------- */
   var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
+  /* ---------- خريطة المنهج ---------- */
+  function renderMap() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var g = toolGrade(), gName = (gradeById[g] || {}).name || '';
+    var res = examResults();
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    var units = [];
+    list.forEach(function (x) {
+      var u = x.groupLabel || 'منهج متنوع';
+      var f = null;
+      for (var i = 0; i < units.length; i++) if (units[i].name === u) { f = units[i]; break; }
+      if (!f) { f = { name: u, items: [] }; units.push(f); }
+      var r = res[x.id] || null;
+      var pct = r && r.total ? Math.round(r.score / r.total * 100) : -1;
+      f.items.push({ id: x.id, title: (x.title || '').replace(/^امتحان (درس|مفهوم): /, '').split(' · ')[0], pct: pct });
+    });
+    var done = 0, total = 0;
+    units.forEach(function (u) { u.items.forEach(function (it) { total++; if (it.pct >= 0) done++; }); });
+    var html = subbar('خريطة المنهج', gName + ' · ' + ar(done) + ' من ' + ar(total) + ' درس اتحلّ', '#/');
+    html += '<div class="study-panel"><p>كل درس في منهجك مربع صغير. لونه على حسب درجتك فيه: أخضر ≥ ٨٠٪، أصفر ٥٠–٧٩٪، أحمر أقل من ٥٠٪، ورمادي يعني لسه ماحلّتهوش. اضغط أي مربع تحل الدرس.</p>' +
+      '<div class="study-fields">' + toolGradeSelect('mapGrade') + '</div>';
+    if (!units.length) {
+      html += '<div class="note">مفيش امتحانات للصف ده لسه.</div>';
+    } else {
+      html += '<div class="grouphead">تقدّمك: ' + ar(total ? Math.round(done / total * 100) : 0) + '٪ من المنهج</div>';
+      units.forEach(function (u) {
+        var uDone = 0, uSum = 0, uN = 0;
+        u.items.forEach(function (it) { if (it.pct >= 0) { uDone++; uSum += it.pct; uN++; } });
+        var uPct = uN ? Math.round(uSum / uN) : 0;
+        html += '<div class="card"><p style="margin:0 0 8px;font-weight:800">' + esc(u.name) +
+          ' <small style="font-weight:400;color:#5a6272">· ' + ar(uDone) + '/' + ar(u.items.length) + (uN ? ' · متوسط ' + ar(uPct) + '٪' : '') + '</small></p>' +
+          '<div class="mapgrid">' + u.items.map(function (it) {
+            var cls = it.pct < 0 ? 'mapcell mapcell--none' : it.pct >= 80 ? 'mapcell mapcell--ok' : it.pct >= 50 ? 'mapcell mapcell--mid' : 'mapcell mapcell--bad';
+            return '<a class="' + cls + '" href="#/x/' + esc(it.id) + '" title="' + esc(it.title) + '">' + esc(it.title.slice(0, 18)) + '</a>';
+          }).join('') + '</div></div>';
+      });
+    }
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'خريطة المنهج · مستر عامر';
+    var sel = document.getElementById('mapGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderMap(); });
+    bindChrome();
+  }
+
   /* ---------- تقرير ولي الأمر على واتساب ---------- */
   function weekStats() {
     var res = examResults(), keys = Object.keys(res), week = Date.now() - 7 * 86400000;
@@ -3933,6 +3979,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/gov') { renderGov(); window.scrollTo(0, 0); return; }
     if (h === '/vs') { renderVs(); window.scrollTo(0, 0); return; }
     if (h === '/parent') { renderParent(); window.scrollTo(0, 0); return; }
+    if (h === '/map') { renderMap(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
