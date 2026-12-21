@@ -1225,7 +1225,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += lastExamCard();
     html += resumeCard();
     html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/review">راجع اللي نسيت</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn" href="#/map">خريطة المنهج</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
+    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان محافظة بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn" href="#/map">خريطة المنهج</a><a class="btn" href="#/azhar">بنك أسئلة الأزهر</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
     html += '<div id="dropBox"></div>';
 
     if (recents.length) {
@@ -2958,11 +2958,57 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- ٦) امتحان زي الوزارة ---------- */
   var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
+  /* ---------- بنك أسئلة الأزهر ---------- */
+  var AZHAR = [
+    { id: 'az-p4', label: 'الرابع الابتدائي الأزهري', app: 'p4' },
+    { id: 'az-p5', label: 'الخامس الابتدائي الأزهري', app: 'p5' },
+    { id: 'az-p6', label: 'السادس الابتدائي الأزهري', app: 'p6' },
+    { id: 'az-s1', label: 'الأول الثانوي الأزهري', app: 's1' }
+  ];
+  function azharPick() {
+    var v = store.get('elamer.azhar.v1', '');
+    for (var i = 0; i < AZHAR.length; i++) if (AZHAR[i].id === v) return AZHAR[i];
+    return AZHAR[0];
+  }
+  function renderAzhar() {
+    EXAMS.loadIndex();
+    var a = azharPick();
+    digitHindi = isHiGradeId(a.app);
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === a.app; });
+    var units = [];
+    list.forEach(function (x) {
+      var u = x.groupLabel || 'منهج متنوع', f = null;
+      for (var i = 0; i < units.length; i++) if (units[i].name === u) { f = units[i]; break; }
+      if (!f) { f = { name: u, items: [] }; units.push(f); }
+      f.items.push(x);
+    });
+    var qTotal = list.reduce(function (n, x) { return n + (x.count || 0); }, 0);
+    var html = subbar('بنك أسئلة الأزهر', a.label + ' · ' + ar(list.length) + ' امتحان · ' + ar(qTotal) + ' سؤال', '#/');
+    html += '<div class="study-panel"><p>بنك أسئلة لطلبة المعهد: اختار صفك الأزهري، وهتلاقي كل الدروس والامتحانات مرتّبة على الوحدات — كل امتحان ١٠ أسئلة بتصحيح فوري وشرح سبب الحل.</p>' +
+      '<div class="study-fields"><label>الصف الأزهري<select id="azSel">' + AZHAR.map(function (x) {
+        return '<option value="' + esc(x.id) + '"' + (x.id === a.id ? ' selected' : '') + '>' + esc(x.label) + '</option>';
+      }).join('') + '</select></label></div>' +
+      '<div class="note">الأسئلة مبنية على مواضيع كتاب الوزارة المطابقة لمنهج الأزهر في الرياضيات. لو فيه فرق في منهج معهدك، ابعتلي ورقة المعهد وأنا أضيف أسئلتها.</div>';
+    if (!units.length) html += '<div class="note">مفيش أسئلة للصف ده لسه.</div>';
+    units.forEach(function (u) {
+      html += '<div class="card"><p style="margin:0 0 8px;font-weight:800">' + esc(u.name) + ' <small style="font-weight:400;color:#5a6272">· ' + ar(u.items.length) + ' امتحان</small></p>' +
+        '<ul class="files" style="margin:0">' + u.items.map(function (x) {
+          return '<li><a href="#/x/' + esc(x.id) + '">' + esc((x.title || '').replace(/^امتحان (درس|مفهوم): /, '')) + '</a><em>' + ar(x.count || 0) + ' سؤال · تصحيح فوري</em></li>';
+        }).join('') + '</ul></div>';
+    });
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'بنك أسئلة الأزهر · مستر عامر';
+    var sel = document.getElementById('azSel');
+    if (sel) sel.addEventListener('change', function () { store.set('elamer.azhar.v1', this.value); renderAzhar(); });
+    bindChrome();
+  }
+
   /* ---------- خريطة المنهج ---------- */
   function renderMap() {
-    digitHindi = false;
     EXAMS.loadIndex();
     var g = toolGrade(), gName = (gradeById[g] || {}).name || '';
+    digitHindi = isHiGradeId(g);
     var res = examResults();
     var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
     var units = [];
@@ -3040,9 +3086,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     return lines.join('\n');
   }
   function renderParent() {
-    digitHindi = false;
     EXAMS.loadIndex();
     var g = toolGrade(), gName = (gradeById[g] || {}).name || '';
+    digitHindi = isHiGradeId(g);
     var st = weekStats();
     var savedName = store.get('elamer.parent.name', '') || boardAlias();
     var html = subbar('تقرير ولي الأمر', 'الأسبوع اللي فات · واتساب', '#/');
@@ -3980,6 +4026,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/vs') { renderVs(); window.scrollTo(0, 0); return; }
     if (h === '/parent') { renderParent(); window.scrollTo(0, 0); return; }
     if (h === '/map') { renderMap(); window.scrollTo(0, 0); return; }
+    if (h === '/azhar') { renderAzhar(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
