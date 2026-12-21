@@ -3019,6 +3019,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     });
   }
   function paintPaper(qs, g) {
+    digitHindi = hindiDigitsFor({ grade: g, id: '', title: '' });
     var gName = (gradeById[g] || {}).name || '';
     var code = paperCode(qs);
     var url = location.origin + location.pathname + '#/paper/' + code;
@@ -3031,7 +3032,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<div class="psheet__brand">سلسلة العامر · مستر عامر للرياضيات · ' + esc(gName) + '</div>' +
       '<h1>امتحان تدريبي</h1>' +
       '<div class="psheet__meta">عدد الأسئلة: ' + ar(qs.length) + ' · تصحيح ذاتي بكود المسح</div>' +
-      '<div class="psheet__who"><span>الاسم: ....................................</span><span>الفصل: ..................</span><span>التاريخ: ..................</span></div><ol>';
+      '<div class="psheet__who"><span>الاسم: ....................................</span><span>الفصل: ..................</span><span>التاريخ: ..................</span></div><ol style="list-style:none;padding:0;margin:0">';
     qs.forEach(function (it, i) {
       var ex = it.ex, q = ex.questions[it.qi];
       html += '<li><div class="psheet__row"><span class="psheet__n">' + ar(i + 1) + '</span><div class="psheet__q">' + examMath(ex, q.q) + '</div></div>' +
