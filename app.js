@@ -3386,13 +3386,27 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (meanR > 0 && dev / meanR < 0.14 && aspect > 0.72 && aspect < 1.38) {
       return { type: 'shape', sh: 'circle', c: it.c, s: it.s, x1: cx, y1: cy, x2: cx + meanR, y2: cy };
     }
-    var perim = 2 * (bw + bh);
-    if (Math.abs(len - perim) < perim * 0.2) {
-      return { type: 'shape', sh: 'rect', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
+    var corners = 0, step = Math.max(1, Math.floor(p.length / 24));
+    var prevA = null;
+    for (var ci = step; ci < p.length; ci += step) {
+      var a1 = Math.atan2(p[ci].y - p[ci - step].y, p[ci].x - p[ci - step].x);
+      if (prevA != null) {
+        var dd = Math.abs(((a1 - prevA + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+        if (dd > 0.9) corners++;
+      }
+      prevA = a1;
     }
-    var tri = bw + bh + diag;
-    if (Math.abs(len - tri) < tri * 0.2) {
-      return { type: 'shape', sh: 'tri', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
+    if (corners >= 3 && corners <= 5) {
+      var perim = 2 * (bw + bh);
+      if (Math.abs(len - perim) < perim * 0.28) {
+        return { type: 'shape', sh: 'rect', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
+      }
+    }
+    if (corners >= 2 && corners <= 4) {
+      var tri = bw + bh + diag;
+      if (Math.abs(len - tri) < tri * 0.3) {
+        return { type: 'shape', sh: 'tri', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
+      }
     }
     return null;
   }
@@ -3740,6 +3754,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     cv.addEventListener('pointerup', endPointer);
     cv.addEventListener('pointercancel', endPointer);
+    window.addEventListener('pointerup', function (e) { if (pointers[e.pointerId]) endPointer(e); });
+    window.addEventListener('pointercancel', function (e) { if (pointers[e.pointerId]) endPointer(e); });
 
     var bar = document.getElementById('wbxMorePanel');
     var more = document.getElementById('wbxMore');
