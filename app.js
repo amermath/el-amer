@@ -3168,6 +3168,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbxMore" title="أدوات تانية">⋯</button>' +
           '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
         '</div>' +
+        '<div class="wbx__scrim" id="wbScrim" hidden></div>' +
         '<div class="wbx__more" id="wbxMorePanel" hidden>' +
           '<button class="wbx__b" data-wbtool="pan">✋ تحريك</button>' +
           '<button class="wbx__b" data-wbtool="line">خط</button>' +
@@ -3687,7 +3688,25 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
     var bar = document.getElementById('wbxMorePanel');
     var more = document.getElementById('wbxMore');
-    if (more) more.addEventListener('click', function () { if (bar) bar.hidden = !bar.hidden; });
+    var scrim = document.getElementById('wbScrim');
+    function wbCloseMore() { if (bar) bar.hidden = true; if (scrim) scrim.hidden = true; }
+    if (scrim) scrim.addEventListener('click', wbCloseMore);
+    if (more) more.addEventListener('click', function () {
+      if (!bar) return;
+      var open = bar.hidden;
+      bar.hidden = !open;
+      if (scrim) scrim.hidden = !open;
+    });
+    if (bar) {
+      var sy0 = null;
+      bar.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length === 1) sy0 = e.touches[0].clientY; }, { passive: true });
+      bar.addEventListener('touchend', function (e) {
+        if (sy0 == null) return;
+        var y1 = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : sy0;
+        if (y1 - sy0 > 70) wbCloseMore();
+        sy0 = null;
+      }, { passive: true });
+    }
     var close = document.getElementById('wbxClose');
     if (close) close.addEventListener('click', function () { location.hash = '#/t'; });
 
@@ -3698,6 +3717,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (WB.tool === 'text') { WB.textAt = null; wbOpenEditor(); }
       var mp = document.getElementById('wbxMorePanel');
       if (mp) mp.hidden = true;
+      var sc2 = document.getElementById('wbScrim');
+      if (sc2) sc2.hidden = true;
       wbPaint();
     });
     var offB = document.getElementById('wbOffset');
