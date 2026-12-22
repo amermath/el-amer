@@ -3974,13 +3974,6 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (pdfOpen) pdfOpen.addEventListener('click', wbPickPdf);
     var pdfApp = document.getElementById('wbPdfApp');
     if (pdfApp) pdfApp.addEventListener('click', function () { var mp2 = document.getElementById('wbxMorePanel'); if (mp2) mp2.hidden = true; var sc3 = document.getElementById('wbScrim'); if (sc3) sc3.hidden = true; wbOpenDocs(); });
-    function wbDocsHide() {
-      var b = document.getElementById('wbDocs');
-      if (!b) return;
-      b.hidden = true; b.style.pointerEvents = 'none';
-      var l = document.getElementById('wbDocsList');
-      if (l) l.innerHTML = '';
-    }
     var docsClose = document.getElementById('wbDocsClose');
     if (docsClose) docsClose.addEventListener('click', function () { wbDocsHide(); wbCloseMore(); });
     var docsQ = document.getElementById('wbDocsQ');
@@ -4326,6 +4319,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         wbEnsureInteractive();
       });
     });
+  }
+
+  function wbDocsHide() {
+    var b = document.getElementById('wbDocs');
+    if (!b) return;
+    b.hidden = true; b.style.pointerEvents = 'none';
+    var l = document.getElementById('wbDocsList');
+    if (l) l.innerHTML = '';
   }
 
   function wbOpenDocs() {
