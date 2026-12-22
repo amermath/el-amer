@@ -1636,7 +1636,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     function peek() { return arr[i]; }
     function atom() {
       var n = arr[i];
-      if (!n) return NaN;
+      if (!n) { var e0 = new Error('syntax'); e0.syntax = true; throw e0; }
       i++;
       if (n.t === 'd') return parseFloat(n.v);
       if (n.t === 'o') { if (n.v === '-') return -atom(); if (n.v === '+') return atom(); return NaN; }
@@ -1819,9 +1819,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     C2.cur = { arr: node.a.ch, i: 0, parent: C2.cur, owner: node.a, node: node };
   }
   function c2Equals() {
-    var v;
-    try { v = c2EvalArr(C2.top.ch); } catch (e) { v = NaN; }
-    if (typeof v !== 'number' || isNaN(v)) { C2.msg = 'Syntax ERROR'; c2ShowRes(null); return; }
+    var v = null, syn = false;
+    try { v = c2EvalArr(C2.top.ch); }
+    catch (e) { syn = true; v = NaN; }
+    if (syn) { C2.msg = 'Syntax ERROR'; c2ShowRes(null); return; }
+    if (typeof v !== 'number' || isNaN(v)) { C2.msg = 'Math ERROR'; c2ShowRes(null); return; }
     if (!isFinite(v)) { C2.msg = 'Math ERROR'; c2ShowRes(null); return; }
     C2.ans = v;
     c2ShowRes(v);
