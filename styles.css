@@ -641,6 +641,12 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
   .wbx__more .wbx__b{font-size:13px}
 }
 
+.toolsbar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F0EBDE;border-radius:18px;padding:14px 16px;margin:16px 0 8px;text-decoration:none;color:#14213d;box-shadow:0 4px 14px rgba(14,30,58,.06)}
+.toolsbar__ico{font-size:24px;line-height:1}
+.toolsbar__txt{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.toolsbar__txt b{font-size:17px;font-weight:800}
+.toolsbar__txt small{font-size:12.5px;color:#5a6272}
+
 /* الرئيسية النضيفة */
 .home{padding:6px 0 20px}
 .home__h{font-size:26px;margin:10px 0 2px;line-height:1.3}
