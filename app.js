@@ -3974,8 +3974,15 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (pdfOpen) pdfOpen.addEventListener('click', wbPickPdf);
     var pdfApp = document.getElementById('wbPdfApp');
     if (pdfApp) pdfApp.addEventListener('click', function () { var mp2 = document.getElementById('wbxMorePanel'); if (mp2) mp2.hidden = true; var sc3 = document.getElementById('wbScrim'); if (sc3) sc3.hidden = true; wbOpenDocs(); });
+    function wbDocsHide() {
+      var b = document.getElementById('wbDocs');
+      if (!b) return;
+      b.hidden = true; b.style.pointerEvents = 'none';
+      var l = document.getElementById('wbDocsList');
+      if (l) l.innerHTML = '';
+    }
     var docsClose = document.getElementById('wbDocsClose');
-    if (docsClose) docsClose.addEventListener('click', function () { var b = document.getElementById('wbDocs'); if (b) { b.hidden = true; b.style.pointerEvents = 'none'; } wbCloseMore(); });
+    if (docsClose) docsClose.addEventListener('click', function () { wbDocsHide(); wbCloseMore(); });
     var docsQ = document.getElementById('wbDocsQ');
     if (docsQ) docsQ.addEventListener('input', function () { wbDocsList(this.value); });
     var pdfClear = document.getElementById('wbPdfClear');
@@ -4307,8 +4314,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var id = this.getAttribute('data-docid');
       var d = docById[id];
       if (!d || !d.file) return;
-      var box = document.getElementById('wbDocs');
-      if (box) box.hidden = true;
+      wbDocsHide();
       toast('بيفتح المذكرة…');
       fetch(d.file).then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
