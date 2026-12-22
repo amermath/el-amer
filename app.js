@@ -3150,27 +3150,23 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     app.innerHTML =
       '<div class="wbx" id="wbx">' +
         '<div class="wbx__bar" id="wbxBar">' +
-          '<button class="wbx__b" data-wbtool="select" title="تحديد وتحريك">↖</button>' +
+          WBPAL.map(function (c) { return '<button class="wbx__dot" data-wbcolor="' + c + '" style="background:' + c + '"></button>'; }).join('') +
           '<button class="wbx__b" data-wbtool="pen" title="قلم">✏️</button>' +
-          '<button class="wbx__b" data-wbtool="marker" title="تحديد">🖍️</button>' +
           '<button class="wbx__b" data-wbtool="eraser" title="ممحاة">🧽</button>' +
           '<button class="wbx__b" data-wbtool="text" title="كتابة بالكيبورد">أ</button>' +
-          '<span class="wbx__sep"></span>' +
-          WBPAL.map(function (c) { return '<button class="wbx__dot" data-wbcolor="' + c + '" style="background:' + c + '"></button>'; }).join('') +
-          '<span class="wbx__sep"></span>' +
-          '<button class="wbx__b" data-wbsize="2">•</button>' +
-          '<button class="wbx__b" data-wbsize="4">●●</button>' +
-          '<button class="wbx__b" data-wbsize="9">●●●</button>' +
-          '<span class="wbx__sep"></span>' +
           '<button class="wbx__b" id="wbUndo" title="تراجع">↶</button>' +
-          '<button class="wbx__b" id="wbRedo" title="إعادة">↷</button>' +
           '<button class="wbx__b" id="wbDel" title="مسح المحدد" hidden>🗑</button>' +
           '<button class="wbx__b" id="wbxMore" title="أدوات تانية">⋯</button>' +
           '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
         '</div>' +
         '<div class="wbx__scrim" id="wbScrim" hidden></div>' +
         '<div class="wbx__more" id="wbxMorePanel" hidden>' +
+          '<button class="wbx__b" data-wbtool="select">↖ تحديد</button>' +
+          '<button class="wbx__b" data-wbtool="marker">🖍️ تحديد قلم</button>' +
           '<button class="wbx__b" data-wbtool="pan">✋ تحريك</button>' +
+          '<button class="wbx__b" data-wbsize="2">• رفيع</button>' +
+          '<button class="wbx__b" data-wbsize="4">●● وسط</button>' +
+          '<button class="wbx__b" data-wbsize="9">●●● عريض</button>' +
           '<button class="wbx__b" data-wbtool="line">خط</button>' +
           '<button class="wbx__b" data-wbtool="circle">دايرة</button>' +
           '<button class="wbx__b" data-wbtool="tri">مثلث</button>' +
@@ -3248,9 +3244,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function wbResize() {
     WBCV = document.getElementById('wbCanvas');
     if (!WBCV) return;
+    var cw = WBCV.clientWidth, ch = WBCV.clientHeight;
+    if (!cw || !ch) { requestAnimationFrame(function () { wbResize(); wbPaint(); }); return; }
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    WBCV.width = Math.floor(WBCV.clientWidth * dpr);
-    WBCV.height = Math.floor(WBCV.clientHeight * dpr);
+    WBCV.width = Math.floor(cw * dpr);
+    WBCV.height = Math.floor(ch * dpr);
     WB.dpr = dpr;
     WBCTX = WBCV.getContext('2d');
   }
@@ -3812,6 +3810,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (saved) sel.value = saved;
     }
     window.addEventListener('resize', function () { if (document.getElementById('wbCanvas')) { wbResize(); wbPaint(); } });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () { if (document.getElementById('wbCanvas')) { wbResize(); wbPaint(); } });
+    }
+    requestAnimationFrame(function () { if (document.getElementById('wbCanvas')) { wbResize(); wbPaint(); } });
     document.addEventListener('gesturestart', function (e) { if (document.getElementById('wbCanvas')) e.preventDefault(); }, { passive: false });
   }
 
