@@ -3180,6 +3180,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbNext">▶</button>' +
           '<button class="wbx__b" id="wbNewPage">+ صفحة</button>' +
           '<button class="wbx__b" id="wbZoomReset">١٠٠٪</button>' +
+          '<button class="wbx__b" id="wbFit">ملاءمة</button>' +
           '<button class="wbx__b" id="wbLast">آخر مكان</button>' +
           '<button class="wbx__b" id="wbOffset">🖊 مؤشر</button>' +
           '<button class="wbx__b" id="wbOffUp">أعلى +</button>' +
@@ -3752,6 +3753,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (offUp) offUp.addEventListener('click', function () { wbOffStep(10); });
     var offDown = document.getElementById('wbOffDown');
     if (offDown) offDown.addEventListener('click', function () { wbOffStep(-10); });
+    var fitB = document.getElementById('wbFit');
+    if (fitB) fitB.addEventListener('click', wbFitPage);
     var lastB = document.getElementById('wbLast');
     if (lastB) lastB.addEventListener('click', wbLastPlace);
     var edOk = document.getElementById('wbEdOk');
@@ -3794,9 +3797,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var rd = document.getElementById('wbRedo');
     if (rd) rd.addEventListener('click', wbRedo);
     var pv = document.getElementById('wbPrev');
-    if (pv) pv.addEventListener('click', function () { if (WB.cur > 0) { WB.cur--; wbPersist(); renderWb(); } });
+    if (pv) pv.addEventListener('click', function () { if (WB.cur > 0) { WB.cur--; wbPersist(); renderWb(); setTimeout(wbFitPage, 60); } });
     var nx = document.getElementById('wbNext');
-    if (nx) nx.addEventListener('click', function () { if (WB.cur < WB.pages.length - 1) { WB.cur++; wbPersist(); renderWb(); } });
+    if (nx) nx.addEventListener('click', function () { if (WB.cur < WB.pages.length - 1) { WB.cur++; wbPersist(); renderWb(); setTimeout(wbFitPage, 60); } });
     var np = document.getElementById('wbNewPage');
     if (np) np.addEventListener('click', function () { WB.pages.push({ items: [] }); WB.cur = WB.pages.length - 1; WB.view = { s: 1, x: 0, y: 0 }; wbPersist(); renderWb(); });
     var zr = document.getElementById('wbZoomReset');
@@ -3910,6 +3913,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     return WBPDF.bgs[pg.pdf - 1] || null;
   }
 
+  function wbFitPage() {
+    var bg = wbPageBg();
+    if (!bg || !WBCV) return;
+    var s = Math.min(1.2, (WBCV.clientWidth * 0.98) / bg.w);
+    WB.view = { s: s, x: (WBCV.clientWidth - bg.w * s) / 2, y: 6 };
+    wbPaint();
+  }
+
   function wbPickPdf() {
     var inp = document.createElement('input');
     inp.type = 'file'; inp.accept = 'application/pdf';
@@ -3928,6 +3939,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
             wbPersist();
             wbRenderPdfPage(0, function () {
               renderWb();
+              wbFitPage();
               toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
             });
           }).catch(function () { toast('الملف مش مقروء كـPDF'); });
