@@ -3987,8 +3987,24 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     });
   }
 
+  function wbStorePdf(bytes, name) {
+    try {
+      if (!bytes || !bytes.byteLength) return;
+      if (bytes.byteLength > WBPDF_MAX) {
+        toast('الملف أكبر من ٥٠ ميجا — فتحته بس مش هيفضل محفوظ بعد ما تقفل الصفحة');
+        return;
+      }
+      var rec = { name: name || 'PDF', bytes: bytes, at: Date.now() };
+      wbIdbPut(rec).catch(function () {
+        WBIDB_P = null;
+        setTimeout(function () { wbIdbPut(rec).catch(function () { toast('مش قادر أحفظ الملف على الجهاز — هيشتغل في الجلسة دي بس'); }); }, 250);
+      });
+    } catch (e) {}
+  }
+
   function wbOpenPdfBytes(bytes, name, opts) {
     opts = opts || {};
+    if (!opts.keepPages) wbStorePdf(bytes, name);
     wbLoadPdfLib(function () {
       window.pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise.then(function (doc) {
         WBPDF.doc = doc; WBPDF.bgs = {}; WBPDF.name = name || 'PDF'; WBPDF.bytes = bytes.byteLength || 0;
@@ -4005,16 +4021,6 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           wbFitPage();
           toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
         });
-        if (bytes.byteLength <= WBPDF_MAX) {
-          wbIdbPut({ name: WBPDF.name, bytes: bytes, at: Date.now() }).catch(function () {
-            WBIDB_P = null;
-            setTimeout(function () {
-              wbIdbPut({ name: WBPDF.name, bytes: bytes, at: Date.now() }).catch(function () { toast('مش قادر أحفظ الملف على الجهاز — هيشتغل في الجلسة دي بس'); });
-            }, 300);
-          });
-        } else {
-          toast('الملف أكبر من ٥٠ ميجا — فتحته بس مش هيفضل محفوظ بعد ما تقفل الصفحة');
-        }
       }).catch(function () { toast('الملف مش مقروء كـPDF'); });
     });
   }
