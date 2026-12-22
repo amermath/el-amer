@@ -3230,7 +3230,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- نص السبورة: كسور وأسس مطبوعة + تحديد وتحريك ---------- */
   var WBMEAS = null;
-  function wbMCtx() { if (!WBMEAS) { var c = document.createElement('canvas'); WBMEAS = c.getContext('2d'); } return WBMEAS; }
+  function wbMCtx() { if (!WBMEAS) { var c = document.createElement('canvas'); WBMEAS = c.getContext('2d'); } WBMEAS.direction = 'ltr'; return WBMEAS; }
   function wbFont(size) { return '700 ' + size + 'px Cairo, Tahoma, sans-serif'; }
   function wbSymSrc(c) {
     var m = { '²': '^2', '³': '^3', '½': '1/2', '⅓': '1/3', '¼': '1/4', '·': '*', '×': '×' };
@@ -3269,6 +3269,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var total = 0; atoms.forEach(function (a) { total += a.w; });
     var cx = it.x - total / 2, base = it.y + size * 0.35;
     ctx.fillStyle = it.c; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    try { ctx.direction = 'ltr'; } catch (e) {}
     atoms.forEach(function (a) {
       if (a.k === 't') {
         ctx.font = wbFont(size); ctx.fillText(a.v, cx, base);
