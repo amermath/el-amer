@@ -3811,7 +3811,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   var WBK = 'elamer.wb.v2';
   var WBPAL = ['#14213d', '#B3261E', '#0B5394', '#1B5E20'];
   var WBSYM = ['×', '÷', '√', 'π', '²', '³', '°', '∠', '⊥', '∥', '≤', '≥', '≠', '≈', '±', '∞', '½', '⅓', '¼', '∑', 'Δ', 'θ'];
-  var WB = null, WBCTX = null, WBCV = null;
+  var WB = null, WBCTX = null, WBCV = null, WBSTROKE = null;
 
   function wbLoad() {
     var d = store.get(WBK, null);
@@ -4001,6 +4001,29 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!isFinite(WB.size) || WB.size <= 0) WB.size = 4;
     if (!isFinite(WB.cur) || WB.cur < 0 || WB.cur >= (WB.pages || []).length) WB.cur = 0;
   }
+  function wbPaintStroke() {
+    var s = WBSTROKE;
+    if (!s || !s.p || !s.p.length || !WBCTX) return;
+    var top = wbPageTop(s.page || 0);
+    WBCTX.save();
+    WBCTX.globalAlpha = s.a == null ? 1 : s.a;
+    WBCTX.strokeStyle = s.c; WBCTX.fillStyle = s.c;
+    WBCTX.lineCap = 'round'; WBCTX.lineJoin = 'round';
+    WBCTX.lineWidth = Math.max(0.8, s.s || 3);
+    if (s.p.length === 1) {
+      WBCTX.beginPath();
+      WBCTX.arc(s.p[0].x, s.p[0].y + top, Math.max(1.2, (s.s || 3) * 0.7), 0, Math.PI * 2);
+      WBCTX.fill();
+    } else {
+      WBCTX.beginPath();
+      for (var i = 0; i < s.p.length; i++) {
+        var pt = s.p[i];
+        if (i === 0) WBCTX.moveTo(pt.x, pt.y + top); else WBCTX.lineTo(pt.x, pt.y + top);
+      }
+      WBCTX.stroke();
+    }
+    WBCTX.restore();
+  }
   function wbPaint(extra) {
     if (!WBCTX || !WBCV) return;
     wbSanitizeView();
@@ -4053,6 +4076,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         WBCTX.restore();
       }
     }
+    wbPaintStroke();
     var pno = document.getElementById('wbPageNo');
     if (pno) pno.textContent = ar(WB.cur + 1);
     var cf = document.getElementById('wbClearPdf');
@@ -4371,11 +4395,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         catch (err) { try { console.error('[wb]', err); } catch (x) {} wbErr((err && err.message) ? err.message : String(err)); }
       };
     }
-    var wbPtrDownAt = 0, wbPtrMoves = 0, wbTouchSeq = 0;
+    var wbPtrDownAt = 0, wbPtrMoves = 0, wbTouchSeq = 0, wbPtrDown = false;
     function wbDown(e) {
       e.preventDefault();
       wbSanitizeView();
-      if (e.pointerType === 'touch' || e.pointerType === 'pen') { wbPtrDownAt = Date.now(); wbPtrMoves = 0; }
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') { wbPtrDownAt = Date.now(); wbPtrMoves = 0; wbPtrDown = true; }
       if (e.pointerType !== 'touch') { try { cv.setPointerCapture(e.pointerId); } catch (err) {} }
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       var ids = Object.keys(pointers);
@@ -4407,7 +4431,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         WBCTX.setTransform((WB.dpr || 1) * WB.view.s, 0, 0, (WB.dpr || 1) * WB.view.s, (WB.dpr || 1) * WB.view.x, (WB.dpr || 1) * WB.view.y);
         WBCTX.beginPath();
         WBCTX.fillStyle = WB.color;
-        WBCTX.arc(w.x, w.y + wbPageTop(WB.cur), Math.max(0.8, (WB.tool === 'marker' ? WB.size * 4 : WB.size) / 2), 0, Math.PI * 2);
+        WBCTX.arc(w.x, w.y + wbPageTop(WB.cur), Math.max(1.6, (WB.tool === 'marker' ? WB.size * 4 : WB.size) * 0.7), 0, Math.PI * 2);
         WBCTX.fill();
         WBCTX.restore();
         cur = {
@@ -4415,6 +4439,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           a: WB.tool === 'marker' ? 0.32 : 1, p: [{ x: w.x, y: w.y, w: w0 }], t: e.timeStamp || Date.now(), wv: w0,
           page: WB.cur, t0: e.timeStamp || Date.now()
         };
+        WBSTROKE = cur;
         return;
       }
       mode = 'shape';
@@ -4461,7 +4486,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           var w = { x: ww.x, y: ww.y - wbPageTop(cur.page || 0) };
           var last = cur.p[cur.p.length - 1];
           var dx = w.x - last.x, dy = w.y - last.y, dist = Math.hypot(dx, dy);
-          if (dist < 0.6) continue;
+          if (dist < (cur.p.length > 1 ? 0.6 : 0.05)) continue;
           var now = ev.timeStamp || Date.now(), dt = Math.max(1, now - (cur.t || now));
           cur.t = now;
           var v = dist / dt, target;
@@ -4492,6 +4517,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
 
     function endPointer(e) {
+      wbPtrDown = false;
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
       delete pointers[e.pointerId];
       if (!Object.keys(pointers).length) { var nb0 = document.getElementById('wbNib'); if (nb0) nb0.hidden = true; }
@@ -4505,6 +4531,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           cur = null; mode = null; wbPaint(); return;
         }
         if (cur.page != null) WB.cur = cur.page;
+        WBSTROKE = null;
         if (cur.p.length > 1) {
           wbSnap();
           var rec = wbTryShape(cur);
@@ -4532,6 +4559,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         startW = null;
       }
       mode = null;
+      WBSTROKE = null;
       wbPaint();
     }
     cv.addEventListener('pointerdown', wbSafe(wbDown), { passive: false });
@@ -4548,7 +4576,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       cv.addEventListener('touchstart', wbSafe(function (ev) {
         var pt = ev.touches && ev.touches[0];
         if (!pt) return;
-        if (Object.keys(pointers).length || (Date.now() - wbPtrDownAt) < 500) { wbTouchSeq = 2; return; }
+        if (wbPtrDown || Object.keys(pointers).length) { wbTouchSeq = 2; return; }
         shimId = 1;
         try { ev.preventDefault(); } catch (x) {}
         wbTouchSeq = 1;
@@ -4559,7 +4587,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         if (!pt) return;
         if (wbTouchSeq === 2) {
           var ids = Object.keys(pointers);
-          if (wbPtrMoves === 0 && ids.length && (Date.now() - wbPtrDownAt) > 60) { wbTouchSeq = 1; shimId = +ids[0]; }
+          if (wbPtrMoves === 0 && ids.length) { wbTouchSeq = 1; shimId = +ids[0]; }
           else return;
         }
         if (wbTouchSeq !== 1) return;
