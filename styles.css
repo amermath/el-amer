@@ -623,6 +623,9 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .wbx__dot{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #E7E2D4;flex:0 0 auto}
 .wbx__dot--on{box-shadow:0 0 0 3px #c9a227}
 .wbx__sep{width:1px;height:26px;background:#E7E2D4;margin:0 3px;flex:0 0 auto}
+.wbx__nib{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #0B5394;background:rgba(11,83,148,.10);pointer-events:none;z-index:9;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.wbx__nib[hidden]{display:none}
+.wbx__nib i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#0B5394;display:block}
 .wbx__cv{flex:1 1 auto;width:100%;display:block;touch-action:none;background:#fff}
 .wbx__more{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;background:#FBFAF5;border-bottom:1px solid #EDE8DA;align-items:center;max-height:52vh;overflow-y:auto}
 .wbx__more[hidden]{display:none}
