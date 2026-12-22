@@ -3161,7 +3161,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '</div>' +
         '<canvas class="wbx__cv" id="wbCanvas"></canvas>' +
         '<div class="wbx__ed" id="wbEditor" hidden>' +
-          '<canvas id="wbPrev" class="wbx__prev" width="700" height="110"></canvas>' +
+          '<canvas id="wbPreviewCv" class="wbx__prev" width="700" height="110"></canvas>' +
           '<input id="wbInput" class="wbx__in" type="text" placeholder="اكتب هنا: عربي أو أرقام أو معادلة…" autocomplete="off">' +
           '<div class="wbx__keys" id="wbKeys">' +
             '<button class="wbx__b" data-wbins="^2">أس ²</button>' +
@@ -3751,7 +3751,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (box) box.hidden = true;
   }
   function wbPreview() {
-    var cv = document.getElementById('wbPrev'), inp = document.getElementById('wbInput');
+    var cv = document.getElementById('wbPreviewCv'), inp = document.getElementById('wbInput');
     if (!cv || !inp) return;
     var x = cv.getContext('2d');
     x.setTransform(1, 0, 0, 1, 0, 0);
