@@ -986,7 +986,25 @@ Object.keys(LESSONS).forEach(g => {
   });
 });
 sm.push('</urlset>');
-fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sm.join('\n') + '\n', 'utf8');
+/* sitemap index: نقسّم الروابط على ملفات أصغر (~٢٠٠ لكل ملف) */
+const SM_HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
+const smUrls = sm.slice(2, sm.length - 1);
+const SM_CHUNK = 200;
+const smParts = [];
+for (let i = 0; i < smUrls.length; i += SM_CHUNK) smParts.push(smUrls.slice(i, i + SM_CHUNK));
+for (let i = 1; i <= smParts.length; i++) {
+  fs.writeFileSync(path.join(ROOT, `sitemap-${i}.xml`),
+    SM_HEAD + '\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + smParts[i - 1].join('\n') + '\n</urlset>\n', 'utf8');
+}
+for (let i = smParts.length + 1; i <= smParts.length + 6; i++) {
+  const f = path.join(ROOT, `sitemap-${i}.xml`);
+  if (fs.existsSync(f)) fs.unlinkSync(f);
+}
+const smIdx = [SM_HEAD, '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+smParts.forEach((part, i) => smIdx.push(`  <sitemap><loc>${BASE}/sitemap-${i + 1}.xml</loc><lastmod>${today}</lastmod></sitemap>`));
+smIdx.push('</sitemapindex>');
+fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), smIdx.join('\n') + '\n', 'utf8');
+console.log('sitemap children:', smParts.length, 'urls:', smUrls.length);
 
 fs.writeFileSync(path.join(ROOT, 'robots.txt'),
 `User-agent: *
