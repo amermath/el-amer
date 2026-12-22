@@ -3828,13 +3828,15 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     window.addEventListener('pointerup', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
     window.addEventListener('pointercancel', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
     (function () {
-      var shim = function (pt, ev) {
-        return { clientX: pt.clientX, clientY: pt.clientY, pointerId: 1, pointerType: 'touch', pressure: (pt.force || 0.5), timeStamp: ev.timeStamp, preventDefault: function () {}, getCoalescedEvents: null, __t: 1 };
+      var shimId = 1;
+      var shim = function (pt, ev, id) {
+        return { clientX: pt.clientX, clientY: pt.clientY, pointerId: (id || shimId), pointerType: 'touch', pressure: (pt.force || 0.5), timeStamp: ev.timeStamp, preventDefault: function () {}, getCoalescedEvents: null, __t: 1 };
       };
       cv.addEventListener('touchstart', wbSafe(function (ev) {
         var pt = ev.touches && ev.touches[0];
         if (!pt) return;
-        if (pointers[1] || (Date.now() - wbPtrDownAt) < 500) { wbTouchSeq = 2; return; }
+        if (Object.keys(pointers).length || (Date.now() - wbPtrDownAt) < 500) { wbTouchSeq = 2; return; }
+        shimId = 1;
         try { ev.preventDefault(); } catch (x) {}
         wbTouchSeq = 1;
         wbDown(shim(pt, ev));
@@ -3843,7 +3845,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         var pt = ev.touches && ev.touches[0];
         if (!pt) return;
         if (wbTouchSeq === 2) {
-          if (wbPtrMoves === 0 && pointers[1] && (Date.now() - wbPtrDownAt) > 60) { wbTouchSeq = 1; }
+          var ids = Object.keys(pointers);
+          if (wbPtrMoves === 0 && ids.length && (Date.now() - wbPtrDownAt) > 60) { wbTouchSeq = 1; shimId = +ids[0]; }
           else return;
         }
         if (wbTouchSeq !== 1) return;
