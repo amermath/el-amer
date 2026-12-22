@@ -3282,14 +3282,16 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       WBCTX.save();
       WBCTX.translate(0, ptop);
       if (bgp) {
-        if (!bgp._img) {
+        if (bgp._img) {
+          WBCTX.drawImage(bgp._img, 0, 0, bgp.w, bgp.h);
+        } else if (!bgp._loading && !bgp._err) {
+          bgp._loading = true;
           (function (b) {
             var bim = new Image();
-            bim.onload = function () { b._img = bim; wbPaint(); };
+            bim.onload = function () { b._img = bim; b._loading = false; wbPaint(); };
+            bim.onerror = function () { b._err = true; b._loading = false; };
             bim.src = b.src;
           })(bgp);
-        } else {
-          WBCTX.drawImage(bgp._img, 0, 0, bgp.w, bgp.h);
         }
         if (WBPDF.doc) {
           WBCTX.strokeStyle = 'rgba(20,33,61,.18)';
@@ -3297,10 +3299,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           WBCTX.strokeRect(0, 0, bgp.w, bgp.h);
         }
       }
-      if (WBPDF.doc && bgp === null && WB.pages[pi] && WB.pages[pi].pdf && !WBPDF.busy) {
-        WBPDF.busy = true;
-        wbRenderPdfPage(pi, function () { WBPDF.busy = false; wbPaint(); });
-      }
+      if (WBPDF.doc && bgp === null && WB.pages[pi] && WB.pages[pi].pdf) wbQueueRender(pi);
       var its = WB.pages[pi].items || [];
       if (extra && pi === WB.cur) its = its.concat([extra]);
       wbDrawItems(WBCTX, its, v.s);
@@ -3927,7 +3926,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var bb = wbItemBox(it);
     return !!bb && w.x >= bb.x - tol && w.x <= bb.x + bb.w + tol && w.y >= bb.y - tol && w.y <= bb.y + bb.h + tol;
   }
-  var WBPDF = { doc: null, bgs: {}, name: '', tried: false, bytes: 0 };
+  var WBPDF = { doc: null, bgs: {}, name: '', tried: false, bytes: 0, q: [], rendering: false };
   var WBIDB_NAME = 'elamer-wb', WBIDB_STORE = 'pdf', WBIDB_KEY = 'current', WBPDF_MAX = 50 * 1024 * 1024;
 
   var WBIDB_P = null;
@@ -4056,13 +4055,30 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     document.head.appendChild(sc);
   }
 
+  function wbQueueRender(k) {
+    if (!WBPDF.doc || WBPDF.bgs[k] || WBPDF.q.indexOf(k) >= 0) return;
+    WBPDF.q.push(k);
+    wbPumpQueue();
+  }
+  function wbPumpQueue() {
+    if (WBPDF.rendering || !WBPDF.q.length) return;
+    var k = WBPDF.q.shift();
+    WBPDF.rendering = true;
+    wbRenderPdfPage(k, function () {
+      WBPDF.rendering = false;
+      wbPaint();
+      setTimeout(wbPumpQueue, 80);
+    });
+  }
+
   function wbRenderPdfPage(i, cb) {
     var doc = WBPDF.doc;
     if (!doc) { if (cb) cb(); return; }
     if (WBPDF.bgs[i]) { if (cb) cb(); return; }
     doc.getPage(i + 1).then(function (page) {
       var base = page.getViewport({ scale: 1 });
-      var scale = Math.min(2, 1200 / Math.max(1, base.width));
+      var targetW = (window.innerWidth && window.innerWidth < 760) ? 900 : 1300;
+      var scale = Math.min(2, targetW / Math.max(1, base.width));
       var vp = page.getViewport({ scale: scale });
       var c = document.createElement('canvas');
       c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
