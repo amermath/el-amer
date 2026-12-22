@@ -1213,7 +1213,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<a class="home__card" href="#/progress"><span class="home__ico">📊</span><b>نتيجتي</b><small>تقدّمي وأخطائي</small></a>' +
       '</div>' +
       '<a class="home__more" href="#/more">المزيد ›</a>' +
-      '</div>' + footer();
+      '<p class="home__foot">سلسلة العامر · مستر عامر للرياضيات</p>' +
+      '</div>';
     app.innerHTML = html;
     document.title = 'مستر عامر · رياضيات · مذكرات وامتحانات من الرابع الابتدائي للثالث الثانوي';
     bindChrome();
