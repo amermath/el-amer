@@ -3241,8 +3241,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var q = { structuredQuery: {
         from: [{ collectionId: 'boards' }],
         where: { fieldFilter: { field: { fieldPath: 'x' }, op: 'EQUAL', value: { stringValue: examId } } },
-        orderBy: [{ field: { fieldPath: 'at' }, direction: 'ASCENDING' }],
-        limit: 12
+        limit: 20
       } };
       fetch(fbBase() + ':runQuery?key=' + FB.apiKey, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
@@ -3251,8 +3250,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         var out = [];
         (arr || []).forEach(function (row) {
           var f = row && row.document && row.document.fields;
-          if (f && f.i) out.push({ id: row.document.name.split('/').pop(), img: f.i.stringValue, at: +(f.at && f.at.integerValue || 0) });
+          if (f && f.i) out.push({ id: row.document.name.split('/').pop(), img: f.i.stringValue, at: +(f.at && f.at.integerValue || 0), p: +(f.p && f.p.integerValue || 1) });
         });
+        out.sort(function (a, b) { return a.at - b.at; });
         cb(out);
       }).catch(function () { cb([]); });
     });
