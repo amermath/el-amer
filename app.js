@@ -3227,9 +3227,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
             '<button class="wbx__b" data-wbins="±">±</button>' +
           '</div>' +
           '<div class="wbx__edrow">' +
-            '<button class="wbx__b" data-wbed="22">صغير</button>' +
-            '<button class="wbx__b wbx__b--on" data-wbed="30">وسط</button>' +
-            '<button class="wbx__b" data-wbed="42">كبير</button>' +
+            '<button class="wbx__b" data-wbed="24">صغير</button>' +
+            '<button class="wbx__b wbx__b--on" data-wbed="34">وسط</button>' +
+            '<button class="wbx__b" data-wbed="48">كبير</button>' +
             '<button class="wbx__b" id="wbEdCancel">إلغاء</button>' +
             '<button class="wbx__b wbx__b--on" id="wbEdOk">حط على اللوحة</button>' +
           '</div>' +
@@ -4263,7 +4263,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!box || !inp) return;
     var wasHidden = box.hidden;
     box.hidden = false;
-    WB.edSize = WB.edSize || 30;
+    WB.edSize = WB.edSize || 34;
     if (wasHidden) inp.value = '';
     wbPreview();
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
@@ -4289,7 +4289,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var at = WB.textAt || { x: (WBCV.clientWidth / 2 - WB.view.x) / WB.view.s, y: (WBCV.clientHeight / 2 - WB.view.y) / WB.view.s };
     var worldW = WBCV ? (WBCV.clientWidth / ((WB.view && WB.view.s) || 1)) : 800;
     wbSnap();
-    wbItems().push({ type: 'text', t: t, x: at.x, y: at.y, c: WB.color, s: WB.edSize || 30, mw: Math.round(worldW * 0.9) });
+    wbItems().push({ type: 'text', t: t, x: at.x, y: at.y, c: WB.color, s: WB.edSize || 34, mw: Math.round(worldW * 0.9) });
     WB.textAt = null;
     wbCloseEditor();
     wbPersist(); wbPaint();
