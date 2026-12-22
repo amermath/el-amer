@@ -2960,225 +2960,130 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- ٦) امتحان زي الوزارة ---------- */
   var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
-  /* ---------- السبورة ---------- */
-  var WBK = 'elamer.wb.v1';
-  var WBPAL = ['#14213d', '#B3261E', '#1B5E20', '#0B5394', '#7A5A00', '#6A1B9A'];
-  var WBSYM = ['×', '÷', '√', 'π', '²', '³', 'ⁿ', '°', '∠', '⊥', '∥', '≤', '≥', '≠', '≈', '±', '∞', '½', '⅓', '¼', '∑', 'Δ', 'θ', 'α', 'β'];
-  var WB = null;
+  /* ---------- السبورة (نسخة الشاشة الكاملة) ---------- */
+  var WBK = 'elamer.wb.v2';
+  var WBPAL = ['#14213d', '#B3261E', '#0B5394', '#1B5E20'];
+  var WBSYM = ['×', '÷', '√', 'π', '²', '³', '°', '∠', '⊥', '∥', '≤', '≥', '≠', '≈', '±', '∞', '½', '⅓', '¼', '∑', 'Δ', 'θ'];
+  var WB = null, WBCTX = null, WBCV = null;
+
   function wbLoad() {
     var d = store.get(WBK, null);
     if (!d || !d.pages || !d.pages.length) d = { pages: [{ items: [] }], cur: 0, at: 0 };
     return d;
   }
-  function wbSave() { if (!WB) return; WB.at = Date.now(); store.set(WBK, { pages: WB.pages, cur: WB.cur, at: WB.at }); }
+  function wbPersist() { if (!WB) return; WB.at = Date.now(); store.set(WBK, { pages: WB.pages, cur: WB.cur, at: WB.at }); }
   function wbItems() { return (WB.pages[WB.cur] || { items: [] }).items; }
+
   function renderWb() {
     digitHindi = false;
     WB = WB ? WB : wbLoad();
-    if (!WB.tool) WB.tool = 'pen';
-    if (!WB.color) WB.color = WBPAL[0];
-    if (!WB.size) WB.size = 5;
-    var html = subbar('السبورة', 'اشرح بيدك · اكتب · ارسم · احفظ على الدرس', '#/t');
-    html += '<div class="wb">' +
-      '<div class="wb__bar">' +
-        '<button class="wb__btn" data-wbtool="pen">✏️ قلم</button>' +
-        '<button class="wb__btn" data-wbtool="marker">🖍️ تحديد</button>' +
-        '<button class="wb__btn" data-wbtool="eraser">🧽 ممحاة</button>' +
-        '<button class="wb__btn" data-wbtool="line">➖ خط</button>' +
-        '<button class="wb__btn" data-wbtool="circle">⭕ دايرة</button>' +
-        '<button class="wb__btn" data-wbtool="tri">🔺 مثلث</button>' +
-        '<button class="wb__btn" data-wbtool="angle">📐 زاوية</button>' +
-        '<button class="wb__btn" data-wbtool="axes">✖️ محاور</button>' +
-        '<button class="wb__btn" data-wbtool="text">🅣 كتابة</button>' +
-        '<button class="wb__btn" data-wbtool="image">🖼️ صورة</button>' +
-      '</div>' +
-      '<div class="wb__bar">' +
-        WBPAL.map(function (c) { return '<span class="wb__dot" data-wbcolor="' + c + '" style="background:' + c + '"></span>'; }).join('') +
-        '<button class="wb__btn" data-wbsize="3">رفيع</button>' +
-        '<button class="wb__btn" data-wbsize="6">وسط</button>' +
-        '<button class="wb__btn" data-wbsize="12">عريض</button>' +
-        '<button class="wb__btn" id="wbUndo">↶ تراجع</button>' +
-        '<button class="wb__btn" id="wbRedo">↷ إعادة</button>' +
-        '<button class="wb__btn" id="wbClear">امسح الصفحة</button>' +
-      '</div>' +
-      '<div class="wb__bar">' +
-        '<button class="wb__btn" id="wbPrev">◀ صفحة</button>' +
-        '<span style="font-size:13px;font-weight:700">صفحة <b id="wbPageNo">' + ar(WB.cur + 1) + '</b></span>' +
-        '<button class="wb__btn" id="wbNext">صفحة ▶</button>' +
-        '<button class="wb__btn" id="wbNewPage">+ صفحة جديدة</button>' +
-        '<button class="wb__btn" id="wbPng">⬇️ صورة</button>' +
-        '<button class="wb__btn" id="wbPdf">📄 PDF</button>' +
-      '</div>' +
-      '<div class="wb__bar" id="wbSymBar">' + WBSYM.map(function (c) { return '<button class="wb__btn" data-wbsym="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
-      '<div class="wb__stage" id="wbStage"><canvas class="wb__canvas" id="wbCanvas" width="1200" height="1600"></canvas></div>' +
-      '<p class="wb__tip">اكتب بإيدك أو القلم. «كتابة» تفتح سطر تكتب فيه معادلة وتضغط عليه فين ما تحب. كل حاجة بتتحفظ لوحدها على الجهاز.</p>' +
-      '<div class="wb__bar">' +
-        '<label style="font-size:13px;font-weight:700">الدرس: <select id="wbExam" style="font:inherit;padding:6px;border-radius:8px;border:1.5px solid #DDD6C6"></select></label>' +
-        '<button class="wb__btn" id="wbSaveLesson" style="background:#c9a227;border-color:#c9a227;color:#fff">💾 احفظ الشرح على الدرس</button>' +
-      '</div>' +
-      '<div id="wbOut"></div>' +
-      '</div>' + footer();
-    app.innerHTML = html;
+    WB.tool = WB.tool || 'pen';
+    WB.color = WB.color || WBPAL[0];
+    WB.size = WB.size || 4;
+    WB.view = WB.view || { s: 1, x: 0, y: 0 };
+    document.body.classList.add('wb-open');
+    app.innerHTML =
+      '<div class="wbx" id="wbx">' +
+        '<div class="wbx__bar" id="wbxBar">' +
+          '<button class="wbx__b" data-wbtool="pen" title="قلم">✏️</button>' +
+          '<button class="wbx__b" data-wbtool="marker" title="تحديد">🖍️</button>' +
+          '<button class="wbx__b" data-wbtool="eraser" title="ممحاة">🧽</button>' +
+          '<button class="wbx__b" data-wbtool="pan" title="تحريك">✋</button>' +
+          '<span class="wbx__sep"></span>' +
+          WBPAL.map(function (c) { return '<button class="wbx__dot" data-wbcolor="' + c + '" style="background:' + c + '"></button>'; }).join('') +
+          '<span class="wbx__sep"></span>' +
+          '<button class="wbx__b" data-wbsize="2">•</button>' +
+          '<button class="wbx__b" data-wbsize="4">●●</button>' +
+          '<button class="wbx__b" data-wbsize="9">●●●</button>' +
+          '<span class="wbx__sep"></span>' +
+          '<button class="wbx__b" id="wbUndo" title="تراجع">↶</button>' +
+          '<button class="wbx__b" id="wbRedo" title="إعادة">↷</button>' +
+          '<button class="wbx__b" id="wbxMore" title="أدوات تانية">⋯</button>' +
+          '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
+        '</div>' +
+        '<div class="wbx__more" id="wbxMorePanel" hidden>' +
+          '<button class="wbx__b" data-wbtool="line">خط</button>' +
+          '<button class="wbx__b" data-wbtool="circle">دايرة</button>' +
+          '<button class="wbx__b" data-wbtool="tri">مثلث</button>' +
+          '<button class="wbx__b" data-wbtool="angle">زاوية</button>' +
+          '<button class="wbx__b" data-wbtool="axes">محاور</button>' +
+          '<button class="wbx__b" data-wbtool="text">كتابة</button>' +
+          '<button class="wbx__b" data-wbtool="image">صورة</button>' +
+          '<span class="wbx__sep"></span>' +
+          '<button class="wbx__b" id="wbPrev">◀</button>' +
+          '<span class="wbx__pg">صفحة <b id="wbPageNo">' + ar(WB.cur + 1) + '</b></span>' +
+          '<button class="wbx__b" id="wbNext">▶</button>' +
+          '<button class="wbx__b" id="wbNewPage">+ صفحة</button>' +
+          '<button class="wbx__b" id="wbZoomReset">١٠٠٪</button>' +
+          '<button class="wbx__b" id="wbPng">صورة</button>' +
+          '<button class="wbx__b" id="wbPdf">PDF</button>' +
+          '<button class="wbx__b" id="wbSaveLesson">💾 حفظ على الدرس</button>' +
+          '<select id="wbExam" class="wbx__sel"></select>' +
+          '<div class="wbx__syms">' + WBSYM.map(function (c) { return '<button class="wbx__b" data-wbsym="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+        '</div>' +
+        '<canvas class="wbx__cv" id="wbCanvas"></canvas>' +
+        '<div class="wbx__hint" id="wbxHint">اكتب بصبعك أو القلم · بإصبعين تكبّر وتحرّك</div>' +
+        '<div class="wbx__out" id="wbOut"></div>' +
+      '</div>';
     document.title = 'السبورة · مستر عامر';
     wbBind();
+    wbResize();
     wbPaint();
+    setTimeout(function () { var h = document.getElementById('wbxHint'); if (h) h.style.opacity = 0; }, 3500);
   }
-  function wbBind() {
-    var cv = document.getElementById('wbCanvas');
-    if (!cv) return;
-    var ctx = cv.getContext('2d');
-    var drawing = false, start = null, cur = null;
-    function pos(e) {
-      var r = cv.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
-    }
-    cv.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      cv.setPointerCapture(e.pointerId);
-      var p = pos(e);
-      if (WB.tool === 'pen' || WB.tool === 'marker' || WB.tool === 'eraser') {
-        if (WB.tool === 'eraser') {
-          var it = wbHit(p);
-          if (it >= 0) { WB.pages[WB.cur].items.splice(it, 1); wbSave(); wbPaint(); }
-          drawing = true; return;
-        }
-        drawing = true;
-        cur = { type: 'stroke', c: WB.color, s: WB.tool === 'marker' ? WB.size * 3 : WB.size, a: WB.tool === 'marker' ? 0.35 : 1, p: [p] };
-        return;
-      }
-      if (WB.tool === 'text') { wbAddText(p); return; }
-      if (WB.tool === 'image') { wbPickImage(p); return; }
-      drawing = true; start = p; cur = null;
-    });
-    cv.addEventListener('pointermove', function (e) {
-      if (!drawing) return;
-      var p = pos(e);
-      if (cur && cur.p) { cur.p.push(p); wbPaint(); return; }
-      if (start) { cur = p; wbPaintPreview(start, p); }
-    });
-    cv.addEventListener('pointerup', function (e) {
-      if (!drawing) return;
-      drawing = false;
-      if (cur && cur.p && cur.p.length > 1) { WB.pages[WB.cur].items.push(cur); wbSave(); }
-      else if (start && cur) {
-        WB.pages[WB.cur].items.push({ type: 'shape', sh: WB.tool, c: WB.color, s: WB.size, x1: start.x, y1: start.y, x2: cur.x, y2: cur.y });
-        wbSave();
-      }
-      cur = null; start = null; wbPaint();
-    });
-    cv.addEventListener('pointercancel', function () { drawing = false; cur = null; start = null; wbPaint(); });
 
-    var tools = app.querySelectorAll('[data-wbtool]');
-    for (var i = 0; i < tools.length; i++) tools[i].addEventListener('click', function () {
-      WB.tool = this.getAttribute('data-wbtool'); wbPaint();
-    });
-    var cols = app.querySelectorAll('[data-wbcolor]');
-    for (var j = 0; j < cols.length; j++) cols[j].addEventListener('click', function () {
-      WB.color = this.getAttribute('data-wbcolor'); wbPaint();
-    });
-    var szs = app.querySelectorAll('[data-wbsize]');
-    for (var k = 0; k < szs.length; k++) szs[k].addEventListener('click', function () {
-      WB.size = +this.getAttribute('data-wbsize'); wbPaint();
-    });
-    var syms = app.querySelectorAll('[data-wbsym]');
-    for (var m = 0; m < syms.length; m++) syms[m].addEventListener('click', function () {
-      WB.pending = (WB.pending || '') + this.getAttribute('data-wbsym');
-      toast('اتضاف للكتابة: ' + WB.pending);
-    });
-    var u = document.getElementById('wbUndo');
-    if (u) u.addEventListener('click', function () {
-      var it = wbItems(); if (!it.length) return;
-      WB.redo = WB.redo || []; WB.redo.push(it.pop()); wbSave(); wbPaint();
-    });
-    var r = document.getElementById('wbRedo');
-    if (r) r.addEventListener('click', function () {
-      if (!WB.redo || !WB.redo.length) return;
-      wbItems().push(WB.redo.pop()); wbSave(); wbPaint();
-    });
-    var cl = document.getElementById('wbClear');
-    if (cl) cl.addEventListener('click', function () {
-      WB.pages[WB.cur].items = []; WB.redo = []; wbSave(); wbPaint();
-    });
-    var pv = document.getElementById('wbPrev');
-    if (pv) pv.addEventListener('click', function () { if (WB.cur > 0) { WB.cur--; wbSave(); renderWb(); } });
-    var nx = document.getElementById('wbNext');
-    if (nx) nx.addEventListener('click', function () { if (WB.cur < WB.pages.length - 1) { WB.cur++; wbSave(); renderWb(); } });
-    var np = document.getElementById('wbNewPage');
-    if (np) np.addEventListener('click', function () { WB.pages.push({ items: [] }); WB.cur = WB.pages.length - 1; wbSave(); renderWb(); });
-    var png = document.getElementById('wbPng');
-    if (png) png.addEventListener('click', function () {
-      var cv2 = document.getElementById('wbCanvas');
-      var fl = document.createElement('canvas'); fl.width = cv2.width; fl.height = cv2.height;
-      var fx = fl.getContext('2d'); fx.fillStyle = '#ffffff'; fx.fillRect(0, 0, fl.width, fl.height); fx.drawImage(cv2, 0, 0);
-      var a = document.createElement('a');
-      a.href = fl.toDataURL('image/png'); a.download = 'el-amer-board-' + Date.now() + '.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      toast('اتنزلت الصورة');
-    });
-    var pdf = document.getElementById('wbPdf');
-    if (pdf) pdf.addEventListener('click', function () {
-      var imgs = WB.pages.map(function (pg) {
-        var c = document.createElement('canvas'); c.width = 1200; c.height = 1600;
-        var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
-        wbDrawItems(x, pg.items);
-        return c.toDataURL('image/jpeg', 0.85);
-      });
-      var box = document.getElementById('printSheet');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'printSheet';
-        box.className = 'print-sheet';
-        document.body.appendChild(box);
-      }
-      box.innerHTML = imgs.map(function (u) { return '<div class="psheet__page"><img src="' + u + '" alt=""></div>'; }).join('');
-      document.body.classList.add('printing');
-      var done = false;
-      function cleanup() {
-        if (done) return; done = true;
-        document.body.classList.remove('printing');
-        if (box.parentNode) box.parentNode.removeChild(box);
-        window.removeEventListener('afterprint', cleanup);
-      }
-      window.addEventListener('afterprint', cleanup);
-      setTimeout(function () { window.print(); }, 100);
-      setTimeout(cleanup, 120000);
-    });
-    var sel = document.getElementById('wbExam');
-    if (sel) {
-      EXAMS.loadIndex();
-      var gsel = toolGrade();
-      sel.innerHTML = (EXAMS.list || []).filter(function (x) { return x.grade === gsel; }).map(function (x) {
-        return '<option value="' + esc(x.id) + '">' + esc((x.title || '').replace(/^امتحان (درس|مفهوم): /, '')) + '</option>';
-      }).join('');
-      var saved = store.get('elamer.wb.exam', '');
-      if (saved) sel.value = saved;
-    }
-    var sl = document.getElementById('wbSaveLesson');
-    if (sl) sl.addEventListener('click', wbSaveToLesson);
+  function wbResize() {
+    WBCV = document.getElementById('wbCanvas');
+    if (!WBCV) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    WBCV.width = Math.floor(WBCV.clientWidth * dpr);
+    WBCV.height = Math.floor(WBCV.clientHeight * dpr);
+    WB.dpr = dpr;
+    WBCTX = WBCV.getContext('2d');
   }
+
   function wbPaint() {
-    var cv = document.getElementById('wbCanvas');
-    if (!cv) return;
-    var ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    wbDrawItems(ctx, wbItems());
-    var bars = app.querySelectorAll('[data-wbtool]');
-    for (var i = 0; i < bars.length; i++) {
-      bars[i].className = 'wb__btn' + (bars[i].getAttribute('data-wbtool') === WB.tool ? ' wb__btn--on' : '');
+    if (!WBCTX || !WBCV) return;
+    var v = WB.view, dpr = WB.dpr || 1;
+    WBCTX.setTransform(1, 0, 0, 1, 0, 0);
+    WBCTX.clearRect(0, 0, WBCV.width, WBCV.height);
+    WBCTX.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.x, dpr * v.y);
+    wbDrawItems(WBCTX, wbItems());
+    var tools = app.querySelectorAll('[data-wbtool]');
+    for (var i = 0; i < tools.length; i++) {
+      tools[i].classList.toggle('wbx__b--on', tools[i].getAttribute('data-wbtool') === WB.tool);
     }
     var dots = app.querySelectorAll('[data-wbcolor]');
-    for (var j = 0; j < dots.length; j++) {
-      dots[j].className = 'wb__dot' + (dots[j].getAttribute('data-wbcolor') === WB.color ? ' wb__dot--on' : '');
-    }
+    for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('wbx__dot--on', dots[j].getAttribute('data-wbcolor') === WB.color);
   }
+
+  function wbStrokePath(ctx, pts) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    if (pts.length < 3) {
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      ctx.stroke();
+      return;
+    }
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    var last = pts[pts.length - 1];
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+  }
+
   function wbDrawItems(ctx, items) {
     items.forEach(function (it) {
       if (it.type === 'stroke') {
-        ctx.save(); ctx.globalAlpha = it.a == null ? 1 : it.a;
+        ctx.save();
+        ctx.globalAlpha = it.a == null ? 1 : it.a;
         ctx.strokeStyle = it.c; ctx.lineWidth = it.s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath();
-        it.p.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
-        ctx.stroke(); ctx.restore();
+        wbStrokePath(ctx, it.p);
+        ctx.restore();
       } else if (it.type === 'shape') {
         ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = it.s; ctx.lineCap = 'round';
         var x1 = it.x1, y1 = it.y1, x2 = it.x2, y2 = it.y2;
@@ -3187,44 +3092,206 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         else if (it.sh === 'circle') { var r = Math.hypot(x2 - x1, y2 - y1); ctx.arc(x1, y1, r, 0, Math.PI * 2); }
         else if (it.sh === 'tri') { ctx.moveTo((x1 + x2) / 2, y1); ctx.lineTo(x2, y2); ctx.lineTo(x1, y2); ctx.closePath(); }
         else if (it.sh === 'angle') { ctx.moveTo(x1, y2); ctx.lineTo(x1, y1); ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); }
-        else if (it.sh === 'axes') {
-          ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); ctx.moveTo(x1, y2); ctx.lineTo(x1, y1);
-        }
+        else if (it.sh === 'axes') { ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); ctx.moveTo(x1, y2); ctx.lineTo(x1, y1); }
         ctx.stroke(); ctx.restore();
       } else if (it.type === 'text') {
-        ctx.save(); ctx.fillStyle = it.c; ctx.font = '700 ' + it.s + 'px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center';
+        ctx.save(); ctx.fillStyle = it.c; ctx.font = '700 ' + it.s + 'px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(it.t, it.x, it.y); ctx.restore();
       } else if (it.type === 'image' && it.src) {
-        if (it._img) { ctx.drawImage(it._img, it.x, it.y, it.w, it.h); }
+        if (it._img) ctx.drawImage(it._img, it.x, it.y, it.w, it.h);
         else { var im = new Image(); im.onload = function () { it._img = im; wbPaint(); }; im.src = it.src; }
       }
     });
   }
-  function wbPaintPreview(a, b) {
-    wbPaint();
+
+  function wbBind() {
     var cv = document.getElementById('wbCanvas');
-    wbDrawItems(cv.getContext('2d'), [{ type: 'shape', sh: WB.tool, c: WB.color, s: WB.size, x1: a.x, y1: a.y, x2: b.x, y2: b.y }]);
+    if (!cv) return;
+    var pointers = {}, mode = null, cur = null, startW = null, startV = null, pinch0 = null;
+
+    function toWorld(e) {
+      var r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left - WB.view.x) / WB.view.s, y: (e.clientY - r.top - WB.view.y) / WB.view.s };
+    }
+    function segDraw() {
+      if (!cur || cur.p.length < 2) return;
+      var ctx = WBCTX, v = WB.view, dpr = WB.dpr || 1;
+      ctx.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.x, dpr * v.y);
+      ctx.save();
+      ctx.globalAlpha = cur.a == null ? 1 : cur.a;
+      ctx.strokeStyle = cur.c; ctx.lineWidth = cur.s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      var n = cur.p.length;
+      if (n === 2) {
+        ctx.beginPath(); ctx.moveTo(cur.p[0].x, cur.p[0].y); ctx.lineTo(cur.p[1].x, cur.p[1].y); ctx.stroke();
+      } else {
+        var a = cur.p[n - 3], b = cur.p[n - 2], c2 = cur.p[n - 1];
+        ctx.beginPath();
+        ctx.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2);
+        ctx.quadraticCurveTo(b.x, b.y, (b.x + c2.x) / 2, (b.y + c2.y) / 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    cv.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      cv.setPointerCapture(e.pointerId);
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(pointers);
+      if (ids.length === 2) {
+        var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+        pinch0 = { d: Math.hypot(p2.x - p1.x, p2.y - p1.y), s: WB.view.s, cx: (p1.x + p2.x) / 2, cy: (p1.y + p2.y) / 2, vx: WB.view.x, vy: WB.view.y };
+        mode = 'pinch';
+        cur = null;
+        return;
+      }
+      if (ids.length > 2) return;
+      var w = toWorld(e);
+      if (WB.tool === 'pan') { mode = 'pan'; startW = { x: e.clientX, y: e.clientY, vx: WB.view.x, vy: WB.view.y }; return; }
+      if (WB.tool === 'eraser') { mode = 'erase'; wbEraseAt(w); return; }
+      if (WB.tool === 'text') { wbAddText(w); mode = null; return; }
+      if (WB.tool === 'image') { wbPickImage(w); mode = null; return; }
+      if (WB.tool === 'pen' || WB.tool === 'marker') {
+        mode = 'ink';
+        cur = { type: 'stroke', c: WB.color, s: WB.tool === 'marker' ? WB.size * 4 : WB.size, a: WB.tool === 'marker' ? 0.3 : 1, p: [w, w] };
+        return;
+      }
+      mode = 'shape';
+      startW = w; cur = null;
+    });
+
+    cv.addEventListener('pointermove', function (e) {
+      if (!pointers[e.pointerId]) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (mode === 'pinch' && pinch0) {
+        var ids = Object.keys(pointers);
+        if (ids.length < 2) return;
+        var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+        var d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        var cx = (p1.x + p2.x) / 2, cy = (p1.y + p2.y) / 2;
+        var ns = Math.max(0.4, Math.min(4, pinch0.s * (d / (pinch0.d || 1))));
+        WB.view.s = ns;
+        WB.view.x = cx - (pinch0.cx - pinch0.vx) * (ns / pinch0.s);
+        WB.view.y = cy - (pinch0.cy - pinch0.vy) * (ns / pinch0.s);
+        wbPaint();
+        return;
+      }
+      if (mode === 'pan' && startW) {
+        WB.view.x = startW.vx + (e.clientX - startW.x);
+        WB.view.y = startW.vy + (e.clientY - startW.y);
+        wbPaint();
+        return;
+      }
+      if (mode === 'erase') { wbEraseAt(toWorld(e)); return; }
+      if (mode === 'ink' && cur) {
+        var w = toWorld(e), last = cur.p[cur.p.length - 1];
+        if (Math.hypot(w.x - last.x, w.y - last.y) < 1.2) return;
+        cur.p.push(w); segDraw();
+        return;
+      }
+      if (mode === 'shape' && startW) {
+        var w2 = toWorld(e);
+        wbPaint();
+        var ctx = WBCTX, v = WB.view, dpr = WB.dpr || 1;
+        ctx.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.x, dpr * v.y);
+        wbDrawItems(ctx, [{ type: 'shape', sh: WB.tool, c: WB.color, s: WB.size, x1: startW.x, y1: startW.y, x2: w2.x, y2: w2.y }]);
+      }
+    });
+
+    function endPointer(e) {
+      delete pointers[e.pointerId];
+      if (mode === 'pinch') { if (!Object.keys(pointers).length) { mode = null; pinch0 = null; } return; }
+      if (mode === 'ink' && cur) {
+        if (cur.p.length > 1) { wbItems().push(cur); wbPersist(); }
+        cur = null;
+      } else if (mode === 'shape' && startW) {
+        var w = toWorld(e);
+        if (Math.hypot(w.x - startW.x, w.y - startW.y) > 4) {
+          wbItems().push({ type: 'shape', sh: WB.tool, c: WB.color, s: WB.size, x1: startW.x, y1: startW.y, x2: w.x, y2: w.y });
+          wbPersist();
+        }
+        startW = null;
+      }
+      mode = null;
+      wbPaint();
+    }
+    cv.addEventListener('pointerup', endPointer);
+    cv.addEventListener('pointercancel', endPointer);
+
+    var bar = document.getElementById('wbxMorePanel');
+    var more = document.getElementById('wbxMore');
+    if (more) more.addEventListener('click', function () { if (bar) bar.hidden = !bar.hidden; });
+    var close = document.getElementById('wbxClose');
+    if (close) close.addEventListener('click', function () { location.hash = '#/t'; });
+
+    var tools = app.querySelectorAll('[data-wbtool]');
+    for (var i = 0; i < tools.length; i++) tools[i].addEventListener('click', function () { WB.tool = this.getAttribute('data-wbtool'); wbPaint(); });
+    var cols = app.querySelectorAll('[data-wbcolor]');
+    for (var j = 0; j < cols.length; j++) cols[j].addEventListener('click', function () { WB.color = this.getAttribute('data-wbcolor'); wbPaint(); });
+    var szs = app.querySelectorAll('[data-wbsize]');
+    for (var k = 0; k < szs.length; k++) szs[k].addEventListener('click', function () { WB.size = +this.getAttribute('data-wbsize'); wbPaint(); });
+    var syms = app.querySelectorAll('[data-wbsym]');
+    for (var m = 0; m < syms.length; m++) syms[m].addEventListener('click', function () { WB.pending = (WB.pending || '') + this.getAttribute('data-wbsym'); toast('هيتكتب مع النص: ' + WB.pending); });
+    var u = document.getElementById('wbUndo');
+    if (u) u.addEventListener('click', function () { var it = wbItems(); if (!it.length) return; WB.redo = WB.redo || []; WB.redo.push(it.pop()); wbPersist(); wbPaint(); });
+    var rd = document.getElementById('wbRedo');
+    if (rd) rd.addEventListener('click', function () { if (!WB.redo || !WB.redo.length) return; wbItems().push(WB.redo.pop()); wbPersist(); wbPaint(); });
+    var pv = document.getElementById('wbPrev');
+    if (pv) pv.addEventListener('click', function () { if (WB.cur > 0) { WB.cur--; wbPersist(); renderWb(); } });
+    var nx = document.getElementById('wbNext');
+    if (nx) nx.addEventListener('click', function () { if (WB.cur < WB.pages.length - 1) { WB.cur++; wbPersist(); renderWb(); } });
+    var np = document.getElementById('wbNewPage');
+    if (np) np.addEventListener('click', function () { WB.pages.push({ items: [] }); WB.cur = WB.pages.length - 1; WB.view = { s: 1, x: 0, y: 0 }; wbPersist(); renderWb(); });
+    var zr = document.getElementById('wbZoomReset');
+    if (zr) zr.addEventListener('click', function () { WB.view = { s: 1, x: 0, y: 0 }; wbPaint(); });
+    var png = document.getElementById('wbPng');
+    if (png) png.addEventListener('click', function () {
+      var url = wbExportImage('png');
+      var a = document.createElement('a'); a.href = url; a.download = 'el-amer-board-' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove(); toast('اتنزلت الصورة');
+    });
+    var pdf = document.getElementById('wbPdf');
+    if (pdf) pdf.addEventListener('click', function () { wbExportPdf(); });
+    var sl = document.getElementById('wbSaveLesson');
+    if (sl) sl.addEventListener('click', wbSaveToLesson);
+    var sel = document.getElementById('wbExam');
+    if (sel) {
+      EXAMS.loadIndex();
+      var g = toolGrade();
+      sel.innerHTML = (EXAMS.list || []).filter(function (x) { return x.grade === g; }).map(function (x) {
+        return '<option value="' + esc(x.id) + '">' + esc((x.title || '').replace(/^امتحان (درس|مفهوم): /, '')) + '</option>';
+      }).join('');
+      var saved = store.get('elamer.wb.exam', '');
+      if (saved) sel.value = saved;
+    }
+    window.addEventListener('resize', function () { if (document.getElementById('wbCanvas')) { wbResize(); wbPaint(); } });
+    document.addEventListener('gesturestart', function (e) { if (document.getElementById('wbCanvas')) e.preventDefault(); }, { passive: false });
   }
-  function wbHit(p) {
+
+  function wbEraseAt(w) {
     var items = wbItems();
     for (var i = items.length - 1; i >= 0; i--) {
-      var it = items[i];
+      var it = items[i], hit = false;
       if (it.type === 'stroke') {
-        for (var j = 0; j < it.p.length; j++) if (Math.hypot(it.p[j].x - p.x, it.p[j].y - p.y) < 28) return i;
+        for (var j = 0; j < it.p.length; j++) if (Math.hypot(it.p[j].x - w.x, it.p[j].y - w.y) < 22) { hit = true; break; }
       } else if (it.type === 'text') {
-        if (Math.abs(it.x - p.x) < 80 && Math.abs(it.y - p.y) < 40) return i;
+        if (Math.abs(it.x - w.x) < 90 && Math.abs(it.y - w.y) < 45) hit = true;
+      } else if (it.type === 'image') {
+        if (w.x > it.x && w.x < it.x + it.w && w.y > it.y && w.y < it.y + it.h) hit = true;
       }
+      if (hit) { items.splice(i, 1); wbPersist(); wbPaint(); return; }
     }
-    return -1;
   }
-  function wbAddText(p) {
+
+  function wbAddText(w) {
     var t = prompt('اكتب النص أو المعادلة:', WB.pending || '');
     WB.pending = '';
     if (!t) return;
-    WB.pages[WB.cur].items.push({ type: 'text', t: t, x: p.x, y: p.y, c: WB.color, s: Math.max(28, WB.size * 6) });
-    wbSave(); wbPaint();
+    wbItems().push({ type: 'text', t: t, x: w.x, y: w.y, c: WB.color, s: Math.max(26, WB.size * 7) });
+    wbPersist(); wbPaint();
   }
-  function wbPickImage(p) {
+
+  function wbPickImage(w) {
     var inp = document.createElement('input');
     inp.type = 'file'; inp.accept = 'image/*';
     inp.onchange = function () {
@@ -3232,31 +3299,78 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (!f) return;
       var fr = new FileReader();
       fr.onload = function () {
-        WB.pages[WB.cur].items.push({ type: 'image', src: fr.result, x: p.x - 200, y: p.y - 150, w: 400, h: 300 });
-        wbSave(); wbPaint();
+        var im = new Image();
+        im.onload = function () {
+          var maxw = 420, ratio = im.width ? im.height / im.width : 0.75;
+          wbItems().push({ type: 'image', src: fr.result, x: w.x - maxw / 2, y: w.y - (maxw * ratio) / 2, w: maxw, h: maxw * ratio });
+          wbPersist(); wbPaint();
+        };
+        im.src = fr.result;
       };
       fr.readAsDataURL(f);
     };
     inp.click();
   }
+
+  function wbBounds(items) {
+    var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    items.forEach(function (it) {
+      if (it.type === 'stroke') it.p.forEach(function (p) { x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y); x2 = Math.max(x2, p.x); y2 = Math.max(y2, p.y); });
+      else if (it.type === 'shape') { x1 = Math.min(x1, it.x1, it.x2); y1 = Math.min(y1, it.y1, it.y2); x2 = Math.max(x2, it.x1, it.x2); y2 = Math.max(y2, it.y1, it.y2); }
+      else if (it.type === 'text') { x1 = Math.min(x1, it.x - 120); y1 = Math.min(y1, it.y - 40); x2 = Math.max(x2, it.x + 120); y2 = Math.max(y2, it.y + 40); }
+      else if (it.type === 'image') { x1 = Math.min(x1, it.x); y1 = Math.min(y1, it.y); x2 = Math.max(x2, it.x + it.w); y2 = Math.max(y2, it.y + it.h); }
+    });
+    if (!isFinite(x1)) { x1 = 0; y1 = 0; x2 = 900; y2 = 1200; }
+    var pad = 40;
+    return { x: x1 - pad, y: y1 - pad, w: Math.max(300, x2 - x1 + pad * 2), h: Math.max(300, y2 - y1 + pad * 2) };
+  }
+
+  function wbRenderPage(items, scale) {
+    var b = wbBounds(items);
+    var c = document.createElement('canvas');
+    c.width = Math.floor(b.w * scale); c.height = Math.floor(b.h * scale);
+    var x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    x.setTransform(scale, 0, 0, scale, -b.x * scale, -b.y * scale);
+    wbDrawItems(x, items);
+    return c;
+  }
+
+  function wbExportImage(kind) {
+    var c = wbRenderPage(wbItems(), 2);
+    return kind === 'png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85);
+  }
+
+  function wbExportPdf() {
+    var imgs = WB.pages.map(function (pg) { return wbRenderPage(pg.items, 1.6).toDataURL('image/jpeg', 0.85); });
+    var box = document.getElementById('printSheet');
+    if (!box) { box = document.createElement('div'); box.id = 'printSheet'; box.className = 'print-sheet'; document.body.appendChild(box); }
+    box.innerHTML = imgs.map(function (u) { return '<div class="psheet__page"><img src="' + u + '" alt=""></div>'; }).join('');
+    document.body.classList.add('printing');
+    var done = false;
+    function cleanup() {
+      if (done) return; done = true;
+      document.body.classList.remove('printing');
+      if (box.parentNode) box.parentNode.removeChild(box);
+      window.removeEventListener('afterprint', cleanup);
+    }
+    window.addEventListener('afterprint', cleanup);
+    setTimeout(function () { window.print(); }, 120);
+    setTimeout(cleanup, 120000);
+  }
+
   function wbSaveToLesson() {
     var sel = document.getElementById('wbExam');
     var out = document.getElementById('wbOut');
     var examId = sel ? sel.value : '';
     if (!examId) { toast('اختار الدرس الأول'); return; }
     store.set('elamer.wb.exam', examId);
-    var cv = document.getElementById('wbCanvas');
-    var flat = document.createElement('canvas');
-    flat.width = cv.width; flat.height = cv.height;
-    var fctx = flat.getContext('2d');
-    fctx.fillStyle = '#ffffff'; fctx.fillRect(0, 0, flat.width, flat.height);
-    fctx.drawImage(cv, 0, 0);
-    var img = flat.toDataURL('image/jpeg', 0.72);
-    if (img.length > 850000) img = flat.toDataURL('image/jpeg', 0.5);
+    var img = wbRenderPage(wbItems(), 1.6).toDataURL('image/jpeg', 0.72);
+    if (img.length > 850000) img = wbRenderPage(wbItems(), 1.1).toDataURL('image/jpeg', 0.6);
     var txt = JSON.stringify(wbItems().filter(function (i) { return i.type === 'text'; }));
-    if (out) out.innerHTML = '<div class="note">بيحفظ…</div>';
+    if (out) out.textContent = 'بيحفظ…';
     fbToken(function (tok) {
-      if (!tok) { if (out) out.innerHTML = '<div class="note">محتاج نت عشان الشرح يوصل للطلبة.</div>'; return; }
+      if (!tok) { if (out) out.textContent = 'محتاج نت عشان الشرح يوصل للطلبة.'; return; }
       var uid = (store.get(FB.tokKey, {}) || {}).uid || '';
       var body = { fields: {
         x: { stringValue: examId }, i: { stringValue: img }, t: { stringValue: txt },
@@ -3266,11 +3380,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
         body: JSON.stringify(body)
       }).then(function (r) { return r.json(); }).then(function (d) {
-        if (d && d.name) { if (out) out.innerHTML = '<div class="note" style="color:#1B5E20;font-weight:700">اتحفظ على الدرس ✓ الطالب هيلاقيه في صفحة الدرس.</div>'; }
-        else { if (out) out.innerHTML = '<div class="note" style="color:#8E1B14">مش قادر أحفظ دلوقتي — جرّب تاني.</div>'; }
-      }).catch(function () { if (out) out.innerHTML = '<div class="note" style="color:#8E1B14">مش قادر أحفظ دلوقتي — جرّب تاني.</div>'; });
+        if (out) out.textContent = d && d.name ? 'اتحفظ على الدرس ✓' : 'مش قادر أحفظ دلوقتي — جرّب تاني.';
+      }).catch(function () { if (out) out.textContent = 'مش قادر أحفظ دلوقتي — جرّب تاني.'; });
     });
   }
+
   function fetchBoards(examId, cb) {
     fbToken(function (tok) {
       if (!tok) { cb([]); return; }
@@ -3293,9 +3407,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }).catch(function () { cb([]); });
     });
   }
-  function renderBoardsBlock(ex) {
-    return '<div id="wbBoards"></div>';
-  }
+
+  function renderBoardsBlock(ex) { return '<div id="wbBoards"></div>'; }
+
   function wbFillBoards(ex) {
     var box = document.getElementById('wbBoards');
     if (!box) return;

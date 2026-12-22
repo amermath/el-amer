@@ -613,3 +613,21 @@ h1,h2,h3,p{margin:0}
 .boards img{width:100%;border-radius:12px;border:1px solid #E7E2D4;cursor:zoom-in}
 .psheet__page{page-break-after:always}
 .psheet__page img{width:100%;display:block}
+
+/* السبورة — شاشة كاملة */
+body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
+.wbx{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column}
+.wbx__bar{display:flex;align-items:center;gap:5px;padding:6px 8px;background:#fff;border-bottom:1px solid #EDE8DA;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wbx__b{min-width:44px;height:44px;padding:0 10px;border-radius:12px;border:1.5px solid #E7E2D4;background:#fff;font-size:17px;font-weight:700;color:#14213d;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.wbx__b--on{background:#14213d;color:#fff;border-color:#14213d}
+.wbx__dot{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #E7E2D4;flex:0 0 auto}
+.wbx__dot--on{box-shadow:0 0 0 3px #c9a227}
+.wbx__sep{width:1px;height:26px;background:#E7E2D4;margin:0 3px;flex:0 0 auto}
+.wbx__cv{flex:1 1 auto;width:100%;display:block;touch-action:none;background:#fff}
+.wbx__more{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;background:#FBFAF5;border-bottom:1px solid #EDE8DA;align-items:center}
+.wbx__more[hidden]{display:none}
+.wbx__syms{display:flex;gap:4px;flex-wrap:wrap}
+.wbx__sel{font:inherit;font-size:13px;padding:8px;border-radius:10px;border:1.5px solid #E7E2D4;max-width:220px}
+.wbx__pg{font-size:13px;font-weight:700;padding:0 4px}
+.wbx__hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(20,33,61,.82);color:#fff;padding:9px 16px;border-radius:22px;font-size:13px;transition:opacity .7s;pointer-events:none}
+.wbx__out{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#14213d;background:#FFF6DC;padding:7px 12px;border-radius:12px}
