@@ -3148,7 +3148,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" data-wbtool="pen" title="قلم">✏️</button>' +
           '<button class="wbx__b" data-wbtool="marker" title="تحديد">🖍️</button>' +
           '<button class="wbx__b" data-wbtool="eraser" title="ممحاة">🧽</button>' +
-          '<button class="wbx__b" data-wbtool="pan" title="تحريك">✋</button>' +
+          '<button class="wbx__b" data-wbtool="text" title="كتابة بالكيبورد">أ</button>' +
           '<span class="wbx__sep"></span>' +
           WBPAL.map(function (c) { return '<button class="wbx__dot" data-wbcolor="' + c + '" style="background:' + c + '"></button>'; }).join('') +
           '<span class="wbx__sep"></span>' +
@@ -3163,6 +3163,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
         '</div>' +
         '<div class="wbx__more" id="wbxMorePanel" hidden>' +
+          '<button class="wbx__b" data-wbtool="pan">✋ تحريك</button>' +
           '<button class="wbx__b" data-wbtool="line">خط</button>' +
           '<button class="wbx__b" data-wbtool="circle">دايرة</button>' +
           '<button class="wbx__b" data-wbtool="tri">مثلث</button>' +
@@ -3672,6 +3673,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       WB.tool = this.getAttribute('data-wbtool');
       if (WB.tool !== 'select') WB.sel = null;
       if (WB.tool === 'text') { WB.textAt = null; wbOpenEditor(); }
+      var mp = document.getElementById('wbxMorePanel');
+      if (mp) mp.hidden = true;
       wbPaint();
     });
     var lastB = document.getElementById('wbLast');
