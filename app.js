@@ -3930,15 +3930,31 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   var WBPDF = { doc: null, bgs: {}, name: '', tried: false, bytes: 0 };
   var WBIDB_NAME = 'elamer-wb', WBIDB_STORE = 'pdf', WBIDB_KEY = 'current', WBPDF_MAX = 50 * 1024 * 1024;
 
+  var WBIDB_P = null;
   function wbIdb() {
-    return new Promise(function (res, rej) {
+    if (WBIDB_P) return WBIDB_P;
+    WBIDB_P = new Promise(function (res, rej) {
       try {
         var rq = indexedDB.open(WBIDB_NAME, 1);
-        rq.onupgradeneeded = function () { try { rq.result.createObjectStore(WBIDB_STORE); } catch (e) {} };
-        rq.onsuccess = function () { res(rq.result); };
+        rq.onupgradeneeded = function () { try { if (!rq.result.objectStoreNames.contains(WBIDB_STORE)) rq.result.createObjectStore(WBIDB_STORE); } catch (e) {} };
+        rq.onsuccess = function () {
+          var db = rq.result;
+          try {
+            if (!db.objectStoreNames.contains(WBIDB_STORE)) {
+              db.close(); WBIDB_P = null;
+              var rq2 = indexedDB.open(WBIDB_NAME, 2);
+              rq2.onupgradeneeded = function () { try { rq2.result.createObjectStore(WBIDB_STORE); } catch (e) {} };
+              rq2.onsuccess = function () { res(rq2.result); };
+              rq2.onerror = function () { rej(rq2.error); };
+              return;
+            }
+          } catch (e) {}
+          res(db);
+        };
         rq.onerror = function () { rej(rq.error); };
       } catch (e) { rej(e); }
     });
+    return WBIDB_P;
   }
   function wbIdbPut(obj) {
     return wbIdb().then(function (db) {
@@ -3990,7 +4006,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
         });
         if (bytes.byteLength <= WBPDF_MAX) {
-          wbIdbPut({ name: WBPDF.name, bytes: bytes, at: Date.now() }).catch(function () {});
+          wbIdbPut({ name: WBPDF.name, bytes: bytes, at: Date.now() }).catch(function () {
+            WBIDB_P = null;
+            setTimeout(function () {
+              wbIdbPut({ name: WBPDF.name, bytes: bytes, at: Date.now() }).catch(function () { toast('مش قادر أحفظ الملف على الجهاز — هيشتغل في الجلسة دي بس'); });
+            }, 300);
+          });
         } else {
           toast('الملف أكبر من ٥٠ ميجا — فتحته بس مش هيفضل محفوظ بعد ما تقفل الصفحة');
         }
