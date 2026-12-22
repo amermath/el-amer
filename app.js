@@ -3208,6 +3208,73 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('wbx__dot--on', dots[j].getAttribute('data-wbcolor') === WB.color);
   }
 
+  function wbStrokeVar(ctx, it) {
+    var p = it.p, n = p.length, base = it.s;
+    if (!n) return;
+    if (n < 2) {
+      ctx.beginPath(); ctx.fillStyle = it.c;
+      ctx.arc(p[0].x, p[0].y, Math.max(0.8, base * (p[0].w || 1) / 2), 0, Math.PI * 2); ctx.fill(); return;
+    }
+    for (var i = 0; i < n - 1; i++) {
+      var w1 = base * (p[i].w || 1), w2 = base * (p[i + 1].w || 1);
+      ctx.beginPath();
+      ctx.lineWidth = Math.max(0.6, (w1 + w2) / 2);
+      ctx.moveTo(p[i].x, p[i].y);
+      if (i + 2 < n) {
+        var mx = (p[i + 1].x + p[i + 2].x) / 2, my = (p[i + 1].y + p[i + 2].y) / 2;
+        ctx.quadraticCurveTo(p[i + 1].x, p[i + 1].y, mx, my);
+      } else {
+        ctx.lineTo(p[i + 1].x, p[i + 1].y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function wbTryShape(it) {
+    var src = it.p, p = [];
+    for (var q = 0; q < src.length; q += 2) p.push(src[q]);
+    if (src.length % 2) p.push(src[src.length - 1]);
+    if (p.length < 6) return null;
+    var minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+    p.forEach(function (z) { minx = Math.min(minx, z.x); miny = Math.min(miny, z.y); maxx = Math.max(maxx, z.x); maxy = Math.max(maxy, z.y); });
+    var bw = maxx - minx, bh = maxy - miny, diag = Math.hypot(bw, bh);
+    if (diag < 60) return null;
+    var len = 0;
+    for (var i = 1; i < p.length; i++) len += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+    if (len < 110) return null;
+    var first = p[0], last = p[p.length - 1];
+    var closed = Math.hypot(last.x - first.x, last.y - first.y) < Math.max(26, diag * 0.3);
+    if (!closed && len < diag * 1.2) {
+      var ab = Math.hypot(last.x - first.x, last.y - first.y);
+      if (ab > diag * 0.8) {
+        var maxd = 0;
+        p.forEach(function (z) { var d = Math.abs((last.x - first.x) * (first.y - z.y) - (first.x - z.x) * (last.y - first.y)) / (ab || 1); if (d > maxd) maxd = d; });
+        if (maxd < Math.max(8, diag * 0.09)) return { type: 'shape', sh: 'line', c: it.c, s: it.s, x1: first.x, y1: first.y, x2: last.x, y2: last.y };
+      }
+      return null;
+    }
+    if (!closed) return null;
+    var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, meanR = 0;
+    p.forEach(function (z) { meanR += Math.hypot(z.x - cx, z.y - cy); });
+    meanR /= p.length;
+    var dev = 0;
+    p.forEach(function (z) { dev += Math.abs(Math.hypot(z.x - cx, z.y - cy) - meanR); });
+    dev /= p.length;
+    var aspect = bw / Math.max(1, bh);
+    if (meanR > 0 && dev / meanR < 0.14 && aspect > 0.72 && aspect < 1.38) {
+      return { type: 'shape', sh: 'circle', c: it.c, s: it.s, x1: cx, y1: cy, x2: cx + meanR, y2: cy };
+    }
+    var perim = 2 * (bw + bh);
+    if (Math.abs(len - perim) < perim * 0.2) {
+      return { type: 'shape', sh: 'rect', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
+    }
+    var tri = bw + bh + diag;
+    if (Math.abs(len - tri) < tri * 0.2) {
+      return { type: 'shape', sh: 'tri', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
+    }
+    return null;
+  }
+
   function wbStrokePath(ctx, pts) {
     if (!pts.length) return;
     ctx.beginPath();
@@ -3350,7 +3417,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         ctx.save();
         ctx.globalAlpha = it.a == null ? 1 : it.a;
         ctx.strokeStyle = it.c; ctx.lineWidth = it.s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        wbStrokePath(ctx, it.p);
+        wbStrokeVar(ctx, it);
         ctx.restore();
       } else if (it.type === 'shape') {
         ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = it.s; ctx.lineCap = 'round';
@@ -3361,6 +3428,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         else if (it.sh === 'tri') { ctx.moveTo((x1 + x2) / 2, y1); ctx.lineTo(x2, y2); ctx.lineTo(x1, y2); ctx.closePath(); }
         else if (it.sh === 'angle') { ctx.moveTo(x1, y2); ctx.lineTo(x1, y1); ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); }
         else if (it.sh === 'axes') { ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); ctx.moveTo(x1, y2); ctx.lineTo(x1, y1); }
+        else if (it.sh === 'rect') { ctx.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); }
         ctx.stroke(); ctx.restore();
       } else if (it.type === 'text') {
         ctx.save(); wbDrawText(ctx, it); ctx.restore();
@@ -3388,6 +3456,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       ctx.globalAlpha = cur.a == null ? 1 : cur.a;
       ctx.strokeStyle = cur.c; ctx.lineWidth = cur.s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       var n = cur.p.length;
+      var wa = cur.s * (cur.p[n - 2].w || 1), wb2 = cur.s * (cur.p[n - 1].w || 1);
+      ctx.lineWidth = Math.max(0.6, (wa + wb2) / 2);
       if (n === 2) {
         ctx.beginPath(); ctx.moveTo(cur.p[0].x, cur.p[0].y); ctx.lineTo(cur.p[1].x, cur.p[1].y); ctx.stroke();
       } else {
@@ -3427,7 +3497,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (WB.tool === 'image') { wbPickImage(w); mode = null; return; }
       if (WB.tool === 'pen' || WB.tool === 'marker') {
         mode = 'ink';
-        cur = { type: 'stroke', c: WB.color, s: WB.tool === 'marker' ? WB.size * 4 : WB.size, a: WB.tool === 'marker' ? 0.3 : 1, p: [w, w] };
+        var w0 = (e.pointerType === 'pen' && e.pressure > 0 && e.pressure < 1) ? (0.4 + e.pressure * 1.2) : 1.05;
+        cur = {
+          type: 'stroke', c: WB.color, s: WB.tool === 'marker' ? WB.size * 4 : WB.size,
+          a: WB.tool === 'marker' ? 0.32 : 1, p: [{ x: w.x, y: w.y, w: w0 }], t: e.timeStamp || Date.now(), wv: w0
+        };
         return;
       }
       mode = 'shape';
@@ -3464,8 +3538,16 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (mode === 'erase') { wbEraseAt(toWorld(e)); return; }
       if (mode === 'ink' && cur) {
         var w = toWorld(e), last = cur.p[cur.p.length - 1];
-        if (Math.hypot(w.x - last.x, w.y - last.y) < 1.2) return;
-        cur.p.push(w); segDraw();
+        var dx = w.x - last.x, dy = w.y - last.y, dist = Math.hypot(dx, dy);
+        if (dist < 1.1) return;
+        var now = e.timeStamp || Date.now(), dt = Math.max(1, now - (cur.t || now));
+        cur.t = now;
+        var v = dist / dt, target;
+        if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure < 1) target = 0.4 + e.pressure * 1.2;
+        else target = Math.max(0.45, Math.min(1.45, 1.5 - v * 0.85));
+        cur.wv = cur.wv == null ? target : cur.wv * 0.7 + target * 0.3;
+        cur.p.push({ x: last.x + dx * 0.8, y: last.y + dy * 0.8, w: cur.wv });
+        segDraw();
         return;
       }
       if (mode === 'shape' && startW) {
@@ -3481,7 +3563,16 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       delete pointers[e.pointerId];
       if (mode === 'pinch') { if (!Object.keys(pointers).length) { mode = null; pinch0 = null; } return; }
       if (mode === 'ink' && cur) {
-        if (cur.p.length > 1) { wbItems().push(cur); wbPersist(); }
+        if (cur.p.length > 1) {
+          var rec = wbTryShape(cur);
+          if (rec && WB.autoShape !== false) {
+            wbItems().push(rec);
+            if (WB.pages[WB.cur] && WB.pages[WB.cur].raw) delete WB.pages[WB.cur].raw;
+          } else {
+            wbItems().push(cur);
+          }
+          wbPersist();
+        }
         cur = null;
       } else if (mode === 'move') {
         if (WB.sel != null) wbPersist();
