@@ -3859,16 +3859,15 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!WB.cursor) {
       var curV = store.get('elamer.wb.curv', 0);
       var savedCur = store.get('elamer.wb.cursor', null);
-      if (curV < 2) {
-        /* v358: المؤشر مقفول والإزاحة صفر افتراضيًا — القلم تحت الصبع بالظبط */
-        WB.cursor = { on: false, y: 0 };
+      if (curV < 3) {
+        /* المؤشر شغال بإزاحة ٢٠ بكسل افتراضيًا، والحبر بيطلع تحت العلامة بالظبط */
+        WB.cursor = { on: true, y: 20 };
         store.set('elamer.wb.cursor', WB.cursor);
-        store.set('elamer.wb.curv', 2);
+        store.set('elamer.wb.curv', 3);
       } else {
-        WB.cursor = (savedCur && typeof savedCur === 'object') ? { on: !!savedCur.on, y: (+savedCur.y >= 0 ? +savedCur.y : 0) } : { on: false, y: 0 };
+        WB.cursor = (savedCur && typeof savedCur === 'object') ? { on: !!savedCur.on, y: (+savedCur.y >= 0 ? +savedCur.y : 20) } : { on: true, y: 20 };
       }
     }
-    if (WB.cursor && WB.cursor.on && !(WB.cursor.y > 0)) WB.cursor.on = false;
     document.body.classList.add('wb-open');
     app.innerHTML =
       '<div class="wbx" id="wbx">' +
@@ -5218,8 +5217,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!nib) return;
     if (!show || !WB.cursor || !WB.cursor.on) { nib.hidden = true; return; }
     nib.hidden = false;
-    nib.style.left = Math.round(e.clientX) + 'px';
-    nib.style.top = Math.round(e.clientY - (WB.cursor.y == null ? 20 : WB.cursor.y)) + 'px';
+    var nx = Math.round(e.clientX), ny = Math.round(e.clientY - (WB.cursor.y == null ? 20 : WB.cursor.y));
+    nib.style.transform = 'translate3d(' + nx + 'px,' + ny + 'px,0)';
   }
 
   function wbEraseAt(w) {
