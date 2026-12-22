@@ -4332,6 +4332,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var box = document.getElementById('wbDocs');
     if (!box) return;
     box.hidden = false;
+    box.style.pointerEvents = 'auto';
     var q = document.getElementById('wbDocsQ');
     if (q) { q.value = ''; }
     wbDocsList('');
