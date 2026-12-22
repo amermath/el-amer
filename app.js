@@ -3091,7 +3091,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<div class="wbx__syms">' + WBSYM.map(function (c) { return '<button class="wbx__b" data-wbsym="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
         '</div>' +
         '<canvas class="wbx__cv" id="wbCanvas"></canvas>' +
-        '<div class="wbx__hint" id="wbxHint">اكتب بصبعك أو القلم · بإصبعين تكبّر وتحرّك</div>' +
+        '<div class="wbx__hint" id="wbxHint">↖ تحرّك أي عنصر · بإصبعين تكبّر وتحرّك اللوحة</div>' +
         '<div class="wbx__out" id="wbOut" hidden></div>' +
       '</div>';
     document.title = 'السبورة · مستر عامر';

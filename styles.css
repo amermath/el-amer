@@ -632,6 +632,14 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .wbx__hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(20,33,61,.82);color:#fff;padding:9px 16px;border-radius:22px;font-size:13px;transition:opacity .7s;pointer-events:none}
 .wbx__out{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#14213d;background:#FFF6DC;padding:7px 12px;border-radius:12px}
 .wbx__out:empty{display:none}
+@media (max-width:560px){
+  .wbx__bar{gap:4px;padding:5px 6px;flex-wrap:wrap;overflow-x:visible}
+  .wbx__b{min-width:38px;height:38px;padding:0 7px;font-size:15px;border-radius:10px}
+  .wbx__dot{width:28px;height:28px}
+  .wbx__sep{display:none}
+  .wbx__more{gap:4px;padding:5px 6px}
+  .wbx__more .wbx__b{font-size:13px}
+}
 
 /* الرئيسية النضيفة */
 .home{padding:6px 0 20px}
