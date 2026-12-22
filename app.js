@@ -3140,6 +3140,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WB.size = WB.size || 4;
     WB.view = WB.view || { s: 1, x: 0, y: 0 };
     WB.sel = null;
+    if (WB.precise == null) { var pv0 = store.get('elamer.wb.precise', null); WB.precise = pv0 === true; }
     if (!WB.cursor) {
       var savedCur = store.get('elamer.wb.cursor', null);
       var coarse = false;
@@ -3200,6 +3201,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbFit">ملاءمة العرض</button>' +
           '<button class="wbx__b" id="wbFitFull">ملاءمة الصفحة</button>' +
           '<button class="wbx__b" id="wbLast">آخر مكان</button>' +
+          '<button class="wbx__b" id="wbPrecise">🎯 خط دقيق</button>' +
           '<button class="wbx__b" id="wbOffset">🖊 مؤشر</button>' +
           '<button class="wbx__b" id="wbOffUp">أعلى +</button>' +
           '<button class="wbx__b" id="wbOffDown">أقل −</button>' +
@@ -3347,16 +3349,19 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       ctx.beginPath(); ctx.fillStyle = it.c;
       ctx.arc(p[0].x, p[0].y, Math.max(0.8, base * (p[0].w || 1) / 2), 0, Math.PI * 2); ctx.fill(); return;
     }
+    var precise = WB.precise === true;
     for (var i = 0; i < n - 1; i++) {
       var w1 = base * (p[i].w || 1), w2 = base * (p[i + 1].w || 1);
       ctx.beginPath();
       ctx.lineWidth = Math.max(0.6, (w1 + w2) / 2);
       ctx.moveTo(p[i].x, p[i].y);
-      if (i + 2 < n) {
-        var mx = (p[i + 1].x + p[i + 2].x) / 2, my = (p[i + 1].y + p[i + 2].y) / 2;
-        ctx.quadraticCurveTo(p[i + 1].x, p[i + 1].y, mx, my);
-      } else {
+      if (precise || n < 3) {
         ctx.lineTo(p[i + 1].x, p[i + 1].y);
+      } else {
+        var p0 = p[i - 1] || p[i], p3 = p[i + 2] || p[i + 1];
+        var c1x = p[i].x + (p[i + 1].x - p0.x) / 6, c1y = p[i].y + (p[i + 1].y - p0.y) / 6;
+        var c2x = p[i + 1].x - (p3.x - p[i].x) / 6, c2y = p[i + 1].y - (p3.y - p[i].y) / 6;
+        ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p[i + 1].x, p[i + 1].y);
       }
       ctx.stroke();
     }
@@ -3614,13 +3619,15 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var n = cur.p.length;
       var wa = cur.s * (cur.p[n - 2].w || 1), wb2 = cur.s * (cur.p[n - 1].w || 1);
       ctx.lineWidth = Math.max(0.6, (wa + wb2) / 2);
-      if (n === 2) {
-        ctx.beginPath(); ctx.moveTo(cur.p[0].x, cur.p[0].y); ctx.lineTo(cur.p[1].x, cur.p[1].y); ctx.stroke();
+      if (n === 2 || WB.precise === true) {
+        ctx.beginPath(); ctx.moveTo(cur.p[n - 2].x, cur.p[n - 2].y); ctx.lineTo(cur.p[n - 1].x, cur.p[n - 1].y); ctx.stroke();
       } else {
-        var a = cur.p[n - 3], b = cur.p[n - 2], c2 = cur.p[n - 1];
+        var p0 = cur.p[n - 3] || cur.p[n - 2], p1 = cur.p[n - 2], p2 = cur.p[n - 1];
+        var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+        var c2x = p2.x - (p2.x - p1.x) / 6, c2y = p2.y - (p2.y - p1.y) / 6;
         ctx.beginPath();
-        ctx.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2);
-        ctx.quadraticCurveTo(b.x, b.y, (b.x + c2.x) / 2, (b.y + c2.y) / 2);
+        ctx.moveTo(p1.x, p1.y);
+        ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2.x, p2.y);
         ctx.stroke();
       }
       ctx.restore();
@@ -3655,6 +3662,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (WB.tool === 'pen' || WB.tool === 'marker') {
         mode = 'ink';
         var w0 = (e.pointerType === 'pen' && e.pressure > 0 && e.pressure < 1) ? (0.4 + e.pressure * 1.2) : 1.05;
+        WBCTX.save();
+        WBCTX.setTransform((WB.dpr || 1) * WB.view.s, 0, 0, (WB.dpr || 1) * WB.view.s, (WB.dpr || 1) * WB.view.x, (WB.dpr || 1) * WB.view.y);
+        WBCTX.beginPath();
+        WBCTX.fillStyle = WB.color;
+        WBCTX.arc(w.x, w.y + wbPageTop(WB.cur), Math.max(0.8, (WB.tool === 'marker' ? WB.size * 4 : WB.size) / 2), 0, Math.PI * 2);
+        WBCTX.fill();
+        WBCTX.restore();
         cur = {
           type: 'stroke', c: WB.color, s: WB.tool === 'marker' ? WB.size * 4 : WB.size,
           a: WB.tool === 'marker' ? 0.32 : 1, p: [{ x: w.x, y: w.y, w: w0 }], t: e.timeStamp || Date.now(), wv: w0,
@@ -3697,17 +3711,25 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       if (mode === 'erase') { wbEraseAt(wbLocalPt(wbDrawPoint(e, toWorld(e)))); return; }
       if (mode === 'ink' && cur) {
-        var ww = wbDrawPoint(e, toWorld(e));
-        var w = { x: ww.x, y: ww.y - wbPageTop(cur.page || 0) }, last = cur.p[cur.p.length - 1];
-        var dx = w.x - last.x, dy = w.y - last.y, dist = Math.hypot(dx, dy);
-        if (dist < 1.1) return;
-        var now = e.timeStamp || Date.now(), dt = Math.max(1, now - (cur.t || now));
-        cur.t = now;
-        var v = dist / dt, target;
-        if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure < 1) target = 0.4 + e.pressure * 1.2;
-        else target = Math.max(0.45, Math.min(1.45, 1.5 - v * 0.85));
-        cur.wv = cur.wv == null ? target : cur.wv * 0.7 + target * 0.3;
-        cur.p.push({ x: last.x + dx * 0.8, y: last.y + dy * 0.8, w: cur.wv });
+        var evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+        var moved = false;
+        for (var ei = 0; ei < evs.length; ei++) {
+          var ev = evs[ei];
+          var ww = wbDrawPoint(ev, toWorld(ev));
+          var w = { x: ww.x, y: ww.y - wbPageTop(cur.page || 0) };
+          var last = cur.p[cur.p.length - 1];
+          var dx = w.x - last.x, dy = w.y - last.y, dist = Math.hypot(dx, dy);
+          if (dist < 0.6) continue;
+          var now = ev.timeStamp || Date.now(), dt = Math.max(1, now - (cur.t || now));
+          cur.t = now;
+          var v = dist / dt, target;
+          if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure < 1) target = 0.4 + ev.pressure * 1.2;
+          else target = Math.max(0.45, Math.min(1.45, 1.5 - v * 0.85));
+          cur.wv = cur.wv == null ? target : cur.wv * 0.7 + target * 0.3;
+          cur.p.push({ x: w.x, y: w.y, w: cur.wv });
+          moved = true;
+        }
+        if (!moved) return;
         var scr = e.clientY - cv.getBoundingClientRect().top;
         if (scr > cv.clientHeight * 0.82) {
           WB.view.y -= (scr - cv.clientHeight * 0.82);
@@ -3837,6 +3859,17 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       try { cv.style.touchAction = 'none'; cv.style.pointerEvents = 'auto'; } catch (e) {}
       wbPaint();
     });
+    var prB = document.getElementById('wbPrecise');
+    if (prB) {
+      prB.classList.toggle('wbx__b--on', WB.precise === true);
+      prB.addEventListener('click', function () {
+        WB.precise = !(WB.precise === true);
+        store.set('elamer.wb.precise', WB.precise);
+        prB.classList.toggle('wbx__b--on', WB.precise);
+        toast(WB.precise ? 'خط دقيق — تنعيم أقل' : 'تنعيم عادي');
+        wbPaint();
+      });
+    }
     var offB = document.getElementById('wbOffset');
     if (offB) {
       offB.classList.toggle('wbx__b--on', !!(WB.cursor && WB.cursor.on));
