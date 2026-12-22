@@ -3740,9 +3740,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var box = document.getElementById('wbEditor');
     var inp = document.getElementById('wbInput');
     if (!box || !inp) return;
+    var wasHidden = box.hidden;
     box.hidden = false;
     WB.edSize = WB.edSize || 30;
-    inp.value = '';
+    if (wasHidden) inp.value = '';
     wbPreview();
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
   }
