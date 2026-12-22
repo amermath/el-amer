@@ -755,3 +755,30 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .c2__hi{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#FBF9F2;border:1px solid #E7E2D4;border-radius:10px;padding:8px 12px;font-family:inherit;font-size:14px;color:#3A4A66;cursor:pointer;text-align:left}
 .c2__hx{display:flex;align-items:center;gap:2px}
 .c2__hv{color:#14213d;font-weight:800;white-space:nowrap}
+
+/* ---- امتحن نفسك في دقيقة ---- */
+.wbhb--quiz{background:linear-gradient(135deg,#8A6A12,#C9A227);margin:10px 0 6px}
+.wbhb--quiz .wbhb__txt small{color:#FFF3C4}
+.minqr{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #E7E2D4;border-radius:16px;padding:12px;margin:12px 0}
+.minqr__code{flex:0 0 auto;width:120px;height:120px;background:#fff}
+.minqr__code svg{width:120px;height:120px;display:block}
+.minqr__txt{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-width:0}
+.minqr__txt strong{font-size:15px}
+.minqr__txt small{font-size:12px;color:#7A7566}
+.minqr__link{font-size:10.5px;color:#1B3B8B;word-break:break-all;background:#F5F2E7;border-radius:8px;padding:5px 7px;direction:ltr;text-align:left}
+.btn--sm{padding:8px 12px;font-size:13px;align-self:flex-start}
+.minhead{margin:10px 0 8px}
+.minbar{height:10px;border-radius:8px;background:#EFE9D8;overflow:hidden}
+.minbar__fill{display:block;height:100%;background:linear-gradient(90deg,#2E7D32,#7CB342);transition:width .25s linear}
+.minbar--low{background:linear-gradient(90deg,#C62828,#EF6C00)!important}
+.minhead__row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;font-weight:800;color:#3A4A66}
+.minhead__t b{font-size:16px;color:#8C2A1E}
+.minres{text-align:center}
+.minres__score{font-size:44px;font-weight:800;color:#14213d;line-height:1.1;margin:6px 0}
+.minres__score small{font-size:18px;color:#7A7566}
+.minres__msg{font-size:15px;color:#3A4A66;margin:4px 0 12px}
+.minres__lbl{display:block;font-size:12.5px;color:#7A7566;margin-bottom:4px}
+.minres__in{width:100%;box-sizing:border-box;border:1.5px solid #DCD6C4;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:15px;margin-bottom:10px;text-align:center}
+.minres__cert{width:100%;max-width:420px;border-radius:12px;border:1px solid #E7E2D4;margin:4px auto 12px;display:block}
+.minres__acts{display:flex;flex-direction:column;gap:8px}
+.minres__pub{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#5A5A5A;margin-top:12px;text-align:right;line-height:1.5}

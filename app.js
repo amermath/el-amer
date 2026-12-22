@@ -1226,6 +1226,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += examSoonBanner();
     html += lastExamCard();
     html += resumeCard();
+    html += '<a class="wbhb wbhb--quiz" href="#/minute"><span class="wbhb__ico">⏱️</span><span class="wbhb__txt"><b>امتحن نفسك في دقيقة</b><small>١٠ أسئلة · دقيقة واحدة · شهادة على طول</small></span><span class="chev">' + ICONS.chev + '</span></a>';
     html += '<div class="face2">' +
       '<a class="wbhb" href="#/wb"><span class="wbhb__ico">🖍️</span><span class="wbhb__txt"><b>السبورة</b><small>اكتب واشرح</small></span></a>' +
       '<a class="wbhb wbhb--calc" href="#/calc"><span class="wbhb__ico">🧮</span><span class="wbhb__txt"><b>آلة حاسبة</b><small>علمية</small></span></a>' +
@@ -3407,54 +3408,119 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   /* ---------- ١) اختبر نفسك في دقيقة ---------- */
-  var MIN = { ex: null, qs: [], i: 0, picks: [], revealed: false, grade: '' };
+  var MIN = { items: [], i: 0, picks: [], revealed: false, grade: '', left: 60, timer: null, running: false, done: false, score: 0 };
+
+  function minLink() {
+    return location.origin + location.pathname + '#/minute';
+  }
+  function minQr(el, size) {
+    if (!el) return;
+    try {
+      if (!window.qrcode) { el.textContent = minLink(); return; }
+      var q = window.qrcode(0, 'M');
+      q.addData(minLink());
+      q.make();
+      el.innerHTML = q.createSvgTag({ cellSize: size || 4, margin: 4, scalable: true });
+    } catch (e) { el.textContent = minLink(); }
+  }
 
   function renderMinute() {
     digitHindi = false;
     EXAMS.loadIndex();
-    var g = toolGrade(), today = dayString(new Date());
-    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
-    app.innerHTML = subbar('اختبر نفسك في دقيقة', '٥ أسئلة من درس · نتيجة على طول', '#/') +
+    if (MIN.timer) { clearInterval(MIN.timer); MIN.timer = null; MIN.running = false; }
+    var g = toolGrade();
+    app.innerHTML = subbar('امتحن نفسك في دقيقة', '١٠ أسئلة · دقيقة واحدة · نتيجتك وشهادتك على طول', '#/') +
       '<div class="study-panel">' +
-      '<p>كل يوم ٥ أسئلة من درس واحد في صفّك. جاوبهم في دقيقة وشوف نتيجتك على طول.</p>' +
+      '<p>١٠ أسئلة من صفّك، دقيقة واحدة، وتصحيح على طول. في الآخر تطلعلك شهادة باسمك تقدر تنزّلها أو تبعتها على واتساب.</p>' +
       '<div class="study-fields">' + toolGradeSelect('minGrade') + '</div>' +
-      '<button class="btn btn--gold btn--block" id="minStart" type="button">ابدأ الـ٥ أسئلة</button>' +
-      '<div class="note">الأسئلة بتتغير كل يوم لوحدها، ومفيش تكرار لنفس الدرس قبل أسبوع.</div>' +
-      '</div><div id="minOut"></div>' + footer();
-    document.title = 'اختبر نفسك في دقيقة · مستر عامر';
+      '<button class="btn btn--gold btn--block" id="minStart" type="button">ابدأ — ١٠ أسئلة في دقيقة</button>' +
+      '<div class="note">مفيش رفع لأي بيانات: النتيجة والشهادة على جهازك. النشر اختياري بكود بس.</div>' +
+      '</div>' +
+      '<div class="minqr"><div class="minqr__code" id="minQr"></div>' +
+      '<div class="minqr__txt"><strong>كود الصفحة</strong><small>امسحه من المذكرة أو كارت الفصل</small>' +
+      '<code class="minqr__link" id="minLinkTxt">' + esc(minLink()) + '</code>' +
+      '<button class="btn btn--sm" id="minCopyLink" type="button">انسخ اللينك</button></div></div>' +
+      '<div id="minOut"></div>' + footer();
+    document.title = 'امتحن نفسك في دقيقة · مستر عامر';
+    minQr(document.getElementById('minQr'), 4);
     var sel = document.getElementById('minGrade');
     if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderMinute(); });
     var b = document.getElementById('minStart');
     if (b) b.addEventListener('click', function () { startMinute(); });
-    if (MIN.ex && MIN.grade === g && MIN.qs.length) paintMinute();
+    var cp = document.getElementById('minCopyLink');
+    if (cp) cp.addEventListener('click', function () {
+      var l = minLink();
+      if (navigator.clipboard) navigator.clipboard.writeText(l).then(function () { toast('اتنسخ اللينك'); }, function () { toast(l); });
+      else toast(l);
+    });
     bindChrome();
+  }
+
+  function minLoadQuestions(g, cb) {
+    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    if (!list.length) { cb([]); return; }
+    var r = rngOf(seedNum(dayString(new Date()) + '|' + g));
+    var pool = list.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var chosen = pool.slice(0, Math.min(3, pool.length));
+    var items = [], pending = chosen.length;
+    chosen.forEach(function (ex) {
+      fetchExam(ex.id).then(function (full) {
+        (full.questions || []).forEach(function (q, qi) {
+          if (!q || !q.options || !q.options.length || typeof q.answer !== 'number') return;
+          items.push({ ex: full, qi: qi });
+        });
+      }).catch(function () {}).then(function () {
+        pending -= 1;
+        if (pending === 0) cb(items);
+      });
+    });
   }
 
   function startMinute() {
     var g = toolGrade();
-    var list = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
-    if (!list.length) { toast('مفيش امتحانات للصف ده لسه.'); return; }
-    var r = rngOf(seedNum(dayString(new Date()) + '|' + g));
-    var pick = list[Math.floor(r() * list.length) % list.length];
     var out = document.getElementById('minOut');
     if (out) out.innerHTML = '<div class="empty" style="margin-top:12px"><strong>بيجهّز الأسئلة…</strong></div>';
-    fetchExam(pick.id).then(function (ex) {
-      var idxs = ex.questions.map(function (_, i) { return i; });
-      var rr = rngOf(seedNum(dayString(new Date()) + '|' + g + '|q'));
-      for (var i = idxs.length - 1; i > 0; i--) { var j = Math.floor(rr() * (i + 1)); var t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t; }
-      MIN = { ex: ex, qs: idxs.slice(0, Math.min(5, idxs.length)), i: 0, picks: [], revealed: false, grade: g };
+    minLoadQuestions(g, function (items) {
+      if (!items.length) {
+        if (out) out.innerHTML = '<div class="empty"><strong>مفيش أسئلة للصف ده لسه</strong><p>جرّب صف تاني.</p></div>';
+        return;
+      }
+      var r = rngOf(seedNum(dayString(new Date()) + '|' + g + '|m1'));
+      for (var i = items.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = items[i]; items[i] = items[j]; items[j] = t; }
+      MIN = { items: items.slice(0, Math.min(10, items.length)), i: 0, picks: [], revealed: false, grade: g, left: 60, timer: null, running: true, done: false, score: 0 };
       paintMinute();
-    }).catch(function () { if (out) out.innerHTML = '<div class="empty"><strong>مش قادر يفتح الأسئلة دلوقتي</strong><p>اتأكد من النت وجرّب تاني.</p></div>'; });
+      minTick(true);
+      if (MIN.timer) clearInterval(MIN.timer);
+      MIN.timer = setInterval(minTick, 250);
+    });
+  }
+
+  function minTick(first) {
+    if (!MIN.running) return;
+    var bar = document.getElementById('minBar');
+    var sec = document.getElementById('minSec');
+    if (!first) {
+      MIN.left -= 0.25;
+      if (MIN.left <= 0) { MIN.left = 0; }
+    }
+    var pct = Math.max(0, Math.min(100, MIN.left / 60 * 100));
+    if (bar) { bar.style.width = pct + '%'; bar.classList.toggle('minbar--low', MIN.left <= 10); }
+    if (sec) sec.textContent = ar(Math.ceil(MIN.left));
+    if (MIN.left <= 0) { minFinish(true); }
   }
 
   function paintMinute() {
-    var ex = MIN.ex, out = document.getElementById('minOut');
-    if (!out || !ex) return;
+    var out = document.getElementById('minOut');
+    if (!out) return;
+    var it = MIN.items[MIN.i];
+    if (!it) return;
+    var ex = it.ex, q = ex.questions[it.qi], pick = MIN.picks[MIN.i], answered = MIN.revealed;
     digitHindi = hindiDigitsFor(ex);
-    var qi = MIN.qs[MIN.i], q = ex.questions[qi], pick = MIN.picks[qi], answered = MIN.revealed;
-    var n = MIN.qs.length;
-    var sbM = q.explain ? stepsBlock(ex, q, 'm' + qi) : '';
-    var html = '<div class="grouphead">سؤال ' + ar(MIN.i + 1) + ' من ' + ar(n) + ' · ' + esc(ex.title.replace(/^امتحان (درس|مفهوم): /, '')) + '</div>';
+    var n = MIN.items.length;
+    var html = '<div class="minhead"><div class="minbar"><span id="minBar" class="minbar__fill" style="width:' + Math.max(0, MIN.left / 60 * 100) + '%"></span></div>' +
+      '<div class="minhead__row"><span class="minhead__n">سؤال ' + ar(MIN.i + 1) + ' من ' + ar(n) + '</span>' +
+      '<span class="minhead__t">⏱ <b id="minSec">' + ar(Math.ceil(MIN.left)) + '</b> ث</span></div></div>';
     html += '<div class="qcard"><p class="qtext">' + examMath(ex, q.q) + '</p>' + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '<div class="opts">';
     q.options.forEach(function (op, idx) {
       var cls = 'opt';
@@ -3465,45 +3531,130 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += '</div>';
     if (answered) {
       var ok = pick === q.answer;
-      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'إجابة صح ✓' : 'إجابة غلط') + '</strong>' +
-        (ok ? '' : '<span>الإجابة الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') +
-        (sbM || (q.explain ? '<p>' + examMath(ex, q.explain) + '</p>' : '')) + '</div>' +
-        '<button class="btn btn--gold btn--block" id="minNext" type="button">' + (MIN.i === n - 1 ? 'شوف نتيجتك' : 'السؤال اللي بعده') + '</button>';
-    } else {
-      html += '<p class="exam__hint">اختار إجابة عشان تعرف الصح على طول</p>';
+      html += '<div class="qfeed ' + (ok ? 'qfeed--ok' : 'qfeed--bad') + '"><strong>' + (ok ? 'صح ✓' : 'غلط') + '</strong>' +
+        (ok ? '' : '<span>الصح: ' + examMath(ex, q.options[q.answer]) + '</span>') + '</div>';
     }
     html += '</div>';
     out.innerHTML = html;
     var btns = out.querySelectorAll('[data-mopt]');
     for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
-      if (MIN.revealed) return;
+      if (MIN.revealed || !MIN.running) return;
       var p = +this.getAttribute('data-mopt');
-      MIN.picks[qi] = p; MIN.revealed = true;
-      recordAnswer(ex, qi, p);
+      MIN.picks[MIN.i] = p; MIN.revealed = true;
+      try { recordAnswer(ex, it.qi, p); } catch (e) {}
       paintMinute();
-    });
-    wireSteps(out);
-    var nx = document.getElementById('minNext');
-    if (nx) nx.addEventListener('click', function () {
-      if (MIN.i === n - 1) { paintMinuteResult(); return; }
-      MIN.i += 1; MIN.revealed = false; paintMinute(); window.scrollTo(0, 0);
+      setTimeout(function () {
+        if (!MIN.running) return;
+        if (MIN.i >= MIN.items.length - 1) { minFinish(false); return; }
+        MIN.i += 1; MIN.revealed = false; paintMinute(); window.scrollTo(0, 0);
+      }, 550);
     });
   }
 
-  function paintMinuteResult() {
-    var ex = MIN.ex, out = document.getElementById('minOut');
+  function minFinish(byTime) {
+    if (MIN.done) return;
+    MIN.done = true; MIN.running = false;
+    if (MIN.timer) { clearInterval(MIN.timer); MIN.timer = null; }
     var ok = 0;
-    MIN.qs.forEach(function (qi) { if (MIN.picks[qi] === ex.questions[qi].answer) ok += 1; });
-    var n = MIN.qs.length, pct = Math.round(ok / n * 100);
-    var msg = pct === 100 ? 'كامل! كده تمام.' : pct >= 60 ? 'كويس، بس فيه نقط تتظبط.' : 'محتاج تراجع الدرس ده تاني.';
-    digitHindi = hindiDigitsFor(ex);
-    out.innerHTML = '<div class="qcard" style="text-align:center"><div class="grouphead">نتيجتك النهاردة</div>' +
-      '<p class="qtext" style="font-size:34px;font-weight:800">' + ar(ok) + ' من ' + ar(n) + '</p>' +
-      '<p>' + esc(msg) + '</p>' +
-      '<a class="btn btn--gold btn--block" href="#/x/' + esc(ex.id) + '">حل الامتحان كامل</a>' +
-      '<a class="btn btn--block" href="#/mistakes">افتح دفتر أخطائي</a>' +
-      '<a class="btn btn--block" href="#/minute">جرّب تاني</a></div>';
-    MIN.qs = []; MIN.ex = null;
+    MIN.items.forEach(function (it, k) {
+      if (MIN.picks[k] === it.ex.questions[it.qi].answer) ok += 1;
+    });
+    MIN.score = ok;
+    paintMinuteResult(byTime);
+  }
+
+  function minCertCanvas(name, score, total, grade) {
+    var W = 1000, H = 700;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    x.fillStyle = '#F7F3E9'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#C9A227'; x.lineWidth = 10; x.strokeRect(24, 24, W - 48, H - 48);
+    x.strokeStyle = '#14213d'; x.lineWidth = 3; x.strokeRect(44, 44, W - 88, H - 88);
+    x.direction = 'rtl'; x.textAlign = 'center';
+    x.fillStyle = '#14213d';
+    x.font = 'bold 46px Cairo, Arial, sans-serif';
+    x.fillText('شهادة إنجاز', W / 2, 150);
+    x.font = '26px Cairo, Arial, sans-serif';
+    x.fillStyle = '#5A5A5A';
+    x.fillText('امتحن نفسك في دقيقة — مستر عامر للرياضيات', W / 2, 200);
+    x.fillStyle = '#14213d';
+    x.font = 'bold 40px Cairo, Arial, sans-serif';
+    x.fillText(name || 'طالب', W / 2, 320);
+    x.font = '30px Cairo, Arial, sans-serif';
+    x.fillStyle = '#2F4A2A';
+    x.fillText('جاوب ' + score + ' من ' + total + ' في دقيقة', W / 2, 400);
+    x.font = '24px Cairo, Arial, sans-serif';
+    x.fillStyle = '#5A5A5A';
+    var pct = Math.round(score / total * 100);
+    x.fillText(pct >= 90 ? 'ممتاز جدًا' : pct >= 70 ? 'جيد جدًا' : pct >= 50 ? 'جيد' : 'محتاج مراجعة', W / 2, 450);
+    x.font = '22px Cairo, Arial, sans-serif';
+    x.fillText((grade || '') + ' · ' + dayString(new Date()), W / 2, 520);
+    x.fillStyle = '#C9A227';
+    x.font = 'bold 24px Cairo, Arial, sans-serif';
+    x.fillText('سلسلة العامر', W / 2, 610);
+    return c;
+  }
+
+  function paintMinuteResult(byTime) {
+    var out = document.getElementById('minOut');
+    if (!out) return;
+    var n = MIN.items.length, ok = MIN.score, pct = Math.round(ok / n * 100);
+    var msg = pct === 100 ? 'كامل! ما شاء الله.' : pct >= 70 ? 'كويس جدًا، قرّب من الكامل.' : pct >= 50 ? 'تمام، بس محتاج مراجعة.' : 'محتاج تراجع الدرس تاني.';
+    var gname = (gradeById[MIN.grade] || {}).name || '';
+    var savedName = store.get('elamer.student.name', '') || '';
+    digitHindi = false;
+    out.innerHTML = '<div class="qcard minres">' +
+      '<div class="grouphead">نتيجتك' + (byTime ? ' · خلص الوقت' : '') + '</div>' +
+      '<div class="minres__score">' + ar(ok) + ' <small>من ' + ar(n) + '</small></div>' +
+      '<p class="minres__msg">' + esc(msg) + '</p>' +
+      '<label class="minres__lbl">اسمك على الشهادة (اختياري)</label>' +
+      '<input class="minres__in" id="minName" type="text" placeholder="اكتب اسمك أو سيبها فاضية" value="' + esc(savedName) + '">' +
+      '<img class="minres__cert" id="minCert" alt="الشهادة">' +
+      '<div class="minres__acts">' +
+      '<button class="btn btn--gold btn--block" id="minDl" type="button">نزّل الشهادة</button>' +
+      '<button class="btn btn--block" id="minWa" type="button">ابعت على واتساب</button>' +
+      '<button class="btn btn--block" id="minAgain" type="button">جرّب تاني</button>' +
+      '</div>' +
+      '<label class="minres__pub"><input type="checkbox" id="minPub"> انشر نتيجتك في لوحة الشرف (اختياري — بكود بس، من غير اسم)</label>' +
+      '</div>';
+    var img = document.getElementById('minCert');
+    function draw() {
+      var nm = (document.getElementById('minName').value || '').trim();
+      store.set('elamer.student.name', nm);
+      var c = minCertCanvas(nm, ok, n, gname);
+      img.src = c.toDataURL('image/png');
+      img.dataset.name = nm;
+    }
+    draw();
+    document.getElementById('minName').addEventListener('input', draw);
+    document.getElementById('minDl').addEventListener('click', function () {
+      var nm = (document.getElementById('minName').value || '').trim();
+      var c = minCertCanvas(nm, ok, n, gname);
+      c.toBlob(function (b) {
+        var u = URL.createObjectURL(b);
+        var a = document.createElement('a');
+        a.href = u; a.download = 'el-amer-shahada.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
+        toast('اتنزلت الشهادة');
+      }, 'image/png');
+    });
+    document.getElementById('minWa').addEventListener('click', function () {
+      var nm = (document.getElementById('minName').value || '').trim();
+      var txt = (nm ? nm + ' — ' : '') + 'جاوبت ' + ok + ' من ' + n + ' في «امتحن نفسك في دقيقة» على تطبيق مستر عامر.' + '\n' + minLink();
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    });
+    document.getElementById('minAgain').addEventListener('click', function () { startMinute(); });
+    document.getElementById('minPub').addEventListener('change', function () {
+      if (!this.checked) return;
+      var code = 'AM-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      var self = this;
+      fbAdd('min1', { code: code, score: ok, total: n, grade: MIN.grade, at: dayString(new Date()) }, function (r) {
+        toast(r ? 'اتنشرت نتيجتك بكود ' + code : 'مش قادر ينشر دلوقتي');
+        if (!r) self.checked = false;
+      });
+    });
     window.scrollTo(0, 0);
   }
 
