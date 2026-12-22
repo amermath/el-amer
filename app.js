@@ -3658,9 +3658,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         catch (err) { try { console.error('[wb]', err); } catch (x) {} wbErr((err && err.message) ? err.message : String(err)); }
       };
     }
+    var wbPtrDownAt = 0, wbPtrMoves = 0, wbTouchSeq = 0;
     function wbDown(e) {
       e.preventDefault();
       wbSanitizeView();
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') { wbPtrDownAt = Date.now(); wbPtrMoves = 0; }
       if (e.pointerType !== 'touch') { try { cv.setPointerCapture(e.pointerId); } catch (err) {} }
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       var ids = Object.keys(pointers);
@@ -3708,6 +3710,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
     function wbMove(e) {
       if (!pointers[e.pointerId]) return;
+      wbPtrMoves++;
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       if (WB.cursor && WB.cursor.on && mode && mode !== 'pan' && mode !== 'pinch') wbNib(e, true);
       if (mode === 'pinch' && pinch0) {
@@ -3824,6 +3827,39 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     cv.addEventListener('pointercancel', wbSafe(endPointer));
     window.addEventListener('pointerup', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
     window.addEventListener('pointercancel', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
+    (function () {
+      var shim = function (pt, ev) {
+        return { clientX: pt.clientX, clientY: pt.clientY, pointerId: 1, pointerType: 'touch', pressure: (pt.force || 0.5), timeStamp: ev.timeStamp, preventDefault: function () {}, getCoalescedEvents: null, __t: 1 };
+      };
+      cv.addEventListener('touchstart', wbSafe(function (ev) {
+        var pt = ev.touches && ev.touches[0];
+        if (!pt) return;
+        if (pointers[1] || (Date.now() - wbPtrDownAt) < 500) { wbTouchSeq = 2; return; }
+        try { ev.preventDefault(); } catch (x) {}
+        wbTouchSeq = 1;
+        wbDown(shim(pt, ev));
+      }), { passive: false });
+      cv.addEventListener('touchmove', wbSafe(function (ev) {
+        var pt = ev.touches && ev.touches[0];
+        if (!pt) return;
+        if (wbTouchSeq === 2) {
+          if (wbPtrMoves === 0 && pointers[1] && (Date.now() - wbPtrDownAt) > 60) { wbTouchSeq = 1; }
+          else return;
+        }
+        if (wbTouchSeq !== 1) return;
+        try { ev.preventDefault(); } catch (x) {}
+        wbMove(shim(pt, ev));
+      }), { passive: false });
+      var tEnd = wbSafe(function (ev) {
+        if (wbTouchSeq !== 1) { wbTouchSeq = 0; return; }
+        var pt = (ev.changedTouches && ev.changedTouches[0]) || (ev.touches && ev.touches[0]);
+        if (pt) endPointer(shim(pt, ev));
+        else endPointer(shim({ clientX: 0, clientY: 0 }, ev));
+        wbTouchSeq = 0;
+      });
+      cv.addEventListener('touchend', tEnd, { passive: false });
+      cv.addEventListener('touchcancel', tEnd, { passive: false });
+    })();
     if (!window.PointerEvent) {
       var wbTS = function (fn, isEnd) {
         return function (ev) {
