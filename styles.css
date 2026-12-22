@@ -661,6 +661,9 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
   .wbx__b{min-width:34px;height:34px;padding:0 7px;font-size:15px;border-radius:10px;flex:0 0 auto}
   .wbx__dot{width:26px;height:26px;box-shadow:0 0 0 2px #E7E2D4;flex:0 0 auto}
   .wbx__sep{display:none}
+  .wbx__mode{min-width:86px;font-size:13px;font-weight:800}
+  .wbx__pgb{min-width:44px;font-size:16px;font-weight:800}
+  .wbx__pg--big{font-size:14px;font-weight:800;padding:0 2px}
   .wbx__more{gap:6px;padding:10px}
   .wbx__more .wbx__b{font-size:13.5px;min-width:38px;height:38px}
 }

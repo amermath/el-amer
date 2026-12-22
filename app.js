@@ -3150,8 +3150,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     app.innerHTML =
       '<div class="wbx" id="wbx">' +
         '<div class="wbx__bar" id="wbxBar">' +
+          '<button class="wbx__b wbx__mode" id="wbMode" title="تبديل التصفح/الكتابة">✏️ كتابة</button>' +
           WBPAL.map(function (c) { return '<button class="wbx__dot" data-wbcolor="' + c + '" style="background:' + c + '"></button>'; }).join('') +
-          '<button class="wbx__b" data-wbtool="pen" title="قلم">✏️</button>' +
           '<button class="wbx__b" data-wbtool="eraser" title="ممحاة">🧽</button>' +
           '<button class="wbx__b" data-wbtool="text" title="كتابة بالكيبورد">أ</button>' +
           '<button class="wbx__b" id="wbUndo" title="تراجع">↶</button>' +
@@ -3160,15 +3160,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
         '</div>' +
         '<div class="wbx__bar wbx__bar2" id="wbxBar2">' +
+          '<button class="wbx__b wbx__pgb" id="wbPrevPage" title="الصفحة السابقة">◀</button>' +
+          '<span class="wbx__pg wbx__pg--big">صفحة <b id="wbPageNo">' + ar(WB.cur + 1) + '</b></span>' +
+          '<button class="wbx__b wbx__pgb" id="wbNextPage" title="الصفحة التالية">▶</button>' +
+          '<button class="wbx__b" id="wbGoPage" title="روح لصفحة">#</button>' +
+          '<span class="wbx__sep"></span>' +
           '<button class="wbx__b" data-wbsize="2" title="رفيع">•</button>' +
           '<button class="wbx__b" data-wbsize="4" title="وسط">●●</button>' +
           '<button class="wbx__b" data-wbsize="9" title="عريض">●●●</button>' +
-          '<span class="wbx__sep"></span>' +
-          '<button class="wbx__b" data-wbtool="line" title="خط">خط</button>' +
-          '<button class="wbx__b" data-wbtool="circle" title="دايرة">دايرة</button>' +
-          '<button class="wbx__b" data-wbtool="tri" title="مثلث">مثلث</button>' +
-          '<button class="wbx__b" data-wbtool="angle" title="زاوية">زاوية</button>' +
-          '<button class="wbx__b" data-wbtool="pan" title="تحريك">✋</button>' +
         '</div>' +
         '<div class="wbx__docs" id="wbDocs" hidden>' +
           '<div class="wbx__docsbar">' +
@@ -3659,7 +3658,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         cur = {
           type: 'stroke', c: WB.color, s: WB.tool === 'marker' ? WB.size * 4 : WB.size,
           a: WB.tool === 'marker' ? 0.32 : 1, p: [{ x: w.x, y: w.y, w: w0 }], t: e.timeStamp || Date.now(), wv: w0,
-          page: WB.cur
+          page: WB.cur, t0: e.timeStamp || Date.now()
         };
         return;
       }
@@ -3734,6 +3733,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (!Object.keys(pointers).length) { var nb0 = document.getElementById('wbNib'); if (nb0) nb0.hidden = true; }
       if (mode === 'pinch') { if (!Object.keys(pointers).length) { mode = null; pinch0 = null; } return; }
       if (mode === 'ink' && cur) {
+        var dur = (e.timeStamp || Date.now()) - (cur.t0 || 0);
+        var dy = Math.abs((cur.p[cur.p.length - 1] || {}).y - (cur.p[0] || {}).y);
+        var dx = Math.abs((cur.p[cur.p.length - 1] || {}).x - (cur.p[0] || {}).x);
+        if (cur.p.length <= 3 && dur < 320 && dy > 60 && dy > dx * 1.6) {
+          toast('فعّل وضع التصفح ✋ للنزول بين الصفحات');
+          cur = null; mode = null; wbPaint(); return;
+        }
         if (cur.page != null) WB.cur = cur.page;
         if (cur.p.length > 1) {
           wbSnap();
@@ -3819,7 +3825,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     for (var i = 0; i < tools.length; i++) tools[i].addEventListener('click', function () {
       WB.tool = this.getAttribute('data-wbtool');
       if (WB.tool !== 'select') WB.sel = null;
+      if (WB.tool !== 'pan') WB.lastDrawTool = WB.tool;
       if (WB.tool === 'text') { WB.textAt = null; wbOpenEditor(); }
+      var mb = document.getElementById('wbMode');
+      if (mb) { mb.textContent = WB.tool === 'pan' ? '✋ تصفح' : '✏️ كتابة'; mb.classList.toggle('wbx__b--on', WB.tool === 'pan'); }
       var mp = document.getElementById('wbxMorePanel');
       if (mp) { mp.hidden = true; mp.style.pointerEvents = 'none'; }
       var sc2 = document.getElementById('wbScrim');
@@ -3849,6 +3858,32 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (offUp) offUp.addEventListener('click', function () { wbOffStep(10); });
     var offDown = document.getElementById('wbOffDown');
     if (offDown) offDown.addEventListener('click', function () { wbOffStep(-10); });
+    var modeB = document.getElementById('wbMode');
+    function wbSyncMode() {
+      if (!modeB) return;
+      var browsing = WB.tool === 'pan';
+      modeB.textContent = browsing ? '✋ تصفح' : '✏️ كتابة';
+      modeB.classList.toggle('wbx__b--on', browsing);
+    }
+    if (modeB) modeB.addEventListener('click', function () {
+      if (WB.tool === 'pan') { WB.tool = WB.lastDrawTool || 'pen'; toast('وضع الكتابة — اسحب ترسم'); }
+      else { WB.lastDrawTool = WB.tool; WB.tool = 'pan'; toast('وضع التصفح — اسحب تنزل بين الصفحات'); }
+      wbSyncMode();
+      wbPaint();
+    });
+    var prevP = document.getElementById('wbPrevPage');
+    if (prevP) prevP.addEventListener('click', function () { if (WB.cur > 0) { WB.cur--; wbPersist(); wbScrollTo(WB.cur); } });
+    var nextP = document.getElementById('wbNextPage');
+    if (nextP) nextP.addEventListener('click', function () { if (WB.cur < WB.pages.length - 1) { WB.cur++; wbPersist(); wbScrollTo(WB.cur); } });
+    var goP = document.getElementById('wbGoPage');
+    if (goP) goP.addEventListener('click', function () {
+      var v = prompt('روح لصفحة رقم (١-' + WB.pages.length + '):', String(WB.cur + 1));
+      if (!v) return;
+      var n = parseInt(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10);
+      if (!n || n < 1 || n > WB.pages.length) { toast('رقم صفحة مش موجود'); return; }
+      WB.cur = n - 1; wbPersist(); wbScrollTo(WB.cur);
+    });
+    wbSyncMode();
     var fitB = document.getElementById('wbFit');
     if (fitB) fitB.addEventListener('click', wbFitPage);
     var fitF = document.getElementById('wbFitFull');
