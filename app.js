@@ -1226,7 +1226,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     html += examSoonBanner();
     html += lastExamCard();
     html += resumeCard();
-    html += '<a class="wbhb" href="#/wb"><span class="wbhb__ico">🖍️</span><span class="wbhb__txt"><b>السبورة</b><small>اكتب واشرح على لوحة كبيرة</small></span><span class="chev">' + ICONS.chev + '</span></a>';
+    html += '<div class="face2">' +
+      '<a class="wbhb" href="#/wb"><span class="wbhb__ico">🖍️</span><span class="wbhb__txt"><b>السبورة</b><small>اكتب واشرح</small></span></a>' +
+      '<a class="wbhb wbhb--calc" href="#/calc"><span class="wbhb__ico">🧮</span><span class="wbhb__txt"><b>آلة حاسبة</b><small>علمية</small></span></a>' +
+      '</div>';
     html += '<a class="toolsbar" href="#/tools"><span class="toolsbar__ico">🧰</span><span class="toolsbar__txt"><b>أدوات</b><small>كل الامتحانات والتدريبات والأدوات</small></span><span class="chev">' + ICONS.chev + '</span></a>';
     html += '<div id="dropBox"></div>';
 
@@ -1351,6 +1354,236 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     bindChrome();
   }
 
+
+  /* ---------------- آلة حاسبة علمية ---------------- */
+  var CALC = { expr: '', res: 0, mem: 0, deg: true, hist: [] };
+
+  function calcDigitsHindi() {
+    var v = store.get('elamer.calc.digits', null);
+    if (v === true || v === false) return v;
+    return isHiGradeId(store.get('elamer.grade', ''));
+  }
+  function calcShow(t) { return calcDigitsHindi() ? toHindi(t) : String(t); }
+  function calcFmt(v) {
+    if (!isFinite(v)) return 'مش معرّف';
+    var a = Math.abs(v), r;
+    if (a !== 0 && (a >= 1e12 || a < 1e-6)) {
+      r = v.toExponential(6).replace('e+', '×10^').replace('e-', '×10^-');
+      return r;
+    }
+    r = String(Math.round(v * 1e10) / 1e10);
+    return r;
+  }
+  function calcFact(n) {
+    if (n < 0 || n > 170 || Math.round(n) !== n) return NaN;
+    var r = 1;
+    for (var i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+  function calcEval(src, deg) {
+    var s = String(src)
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+      .replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/²/g, '^2').replace(/³/g, '^3');
+    var i = 0, D2R = Math.PI / 180, R2D = 180 / Math.PI;
+    function ws() { while (i < s.length && /\s/.test(s[i])) i++; }
+    function peek() { ws(); return s[i]; }
+    function eat(ch) { ws(); if (s[i] === ch) { i++; return true; } return false; }
+    function call(name, x) {
+      switch (name) {
+        case 'sin': return Math.sin(deg ? x * D2R : x);
+        case 'cos': return Math.cos(deg ? x * D2R : x);
+        case 'tan': return Math.tan(deg ? x * D2R : x);
+        case 'asin': return deg ? Math.asin(x) * R2D : Math.asin(x);
+        case 'acos': return deg ? Math.acos(x) * R2D : Math.acos(x);
+        case 'atan': return deg ? Math.atan(x) * R2D : Math.atan(x);
+        case 'ln': return Math.log(x);
+        case 'log': return Math.log(x) / Math.LN10;
+        case 'sqrt': return Math.sqrt(x);
+        case 'cbrt': return Math.cbrt(x);
+        case 'abs': return Math.abs(x);
+        case 'exp': return Math.exp(x);
+      }
+      throw new Error('دالة مش معروفة');
+    }
+    function num() {
+      ws();
+      var st = i;
+      while (i < s.length && /[0-9.]/.test(s[i])) i++;
+      if (st === i) return null;
+      var v = parseFloat(s.slice(st, i));
+      if (!isFinite(v)) throw new Error('رقم غلط');
+      return v;
+    }
+    function postfix(v) {
+      for (;;) {
+        ws();
+        if (s[i] === '!') { i++; v = calcFact(v); continue; }
+        if (s[i] === '%') { i++; v = v / 100; continue; }
+        return v;
+      }
+    }
+    function primary() {
+      ws();
+      var v = num();
+      if (v !== null) return postfix(v);
+      if (eat('(')) { var e = expr(); if (!eat(')')) throw new Error('قوس ناقص'); return postfix(e); }
+      var m = /^(pi|sqrt|cbrt|abs|exp|sin|cos|tan|asin|acos|atan|ln|log|e)/.exec(s.slice(i));
+      if (m) {
+        i += m[0].length;
+        if (m[0] === 'pi') return postfix(Math.PI);
+        if (m[0] === 'e') return postfix(Math.E);
+        if (peek() === '(') { i++; var a = expr(); if (!eat(')')) throw new Error('قوس ناقص'); return postfix(call(m[0], a)); }
+        return postfix(call(m[0], unary()));
+      }
+      throw new Error('تعبير غلط');
+    }
+    function unary() {
+      ws();
+      if (s[i] === '-') { i++; return -unary(); }
+      if (s[i] === '+') { i++; return unary(); }
+      return power();
+    }
+    function power() {
+      var b = primary();
+      ws();
+      if (s[i] === '^') { i++; return Math.pow(b, unary()); }
+      return b;
+    }
+    function term() {
+      var v = unary();
+      for (;;) {
+        ws();
+        if (s[i] === '*' || s[i] === '/') { var op = s[i]; i++; var f = unary(); v = op === '*' ? v * f : v / f; continue; }
+        if (/[0-9.(a-zπ√]/.test(s[i] || '')) { v *= unary(); continue; }
+        return v;
+      }
+    }
+    function expr() {
+      var v = term();
+      for (;;) {
+        ws();
+        if (s[i] === '+') { i++; v += term(); continue; }
+        if (s[i] === '-') { i++; v -= term(); continue; }
+        return v;
+      }
+    }
+    var out = expr();
+    ws();
+    if (i < s.length) throw new Error('تعبير غلط');
+    return out;
+  }
+  function calcRun(src) {
+    try {
+      var v = calcEval(src, CALC.deg);
+      if (typeof v !== 'number' || !isFinite(v)) return { ok: false, msg: 'الناتج مش معرّف' };
+      return { ok: true, v: v };
+    } catch (e) { return { ok: false, msg: (e && e.message) || 'تعبير غلط' }; }
+  }
+  function calcRefresh() {
+    var e = document.getElementById('calcExp'), r = document.getElementById('calcRes');
+    if (e) e.textContent = calcShow(CALC.expr || '');
+    if (r) r.textContent = calcShow(calcFmt(CALC.res));
+    var m = document.getElementById('calcMem');
+    if (m) m.textContent = calcShow(calcFmt(CALC.mem));
+    var mo = document.getElementById('calcMode');
+    if (mo) mo.textContent = CALC.deg ? 'DEG' : 'RAD';
+    var dg = document.getElementById('calcDig');
+    if (dg) dg.textContent = calcDigitsHindi() ? '١٢٣' : '123';
+  }
+  function calcHistRender() {
+    var box = document.getElementById('calcHist');
+    if (!box) return;
+    var h = CALC.hist || [];
+    if (!h.length) { box.innerHTML = '<div class="calc__empty">لسه مفيش عمليات</div>'; return; }
+    box.innerHTML = h.map(function (it, k) {
+      return '<button class="calc__hi" data-chist="' + k + '"><span dir="ltr">' + esc(calcShow(it.e)) + '</span> = <b dir="ltr">' + esc(calcShow(it.r)) + '</b></button>';
+    }).join('');
+  }
+  function calcKey(k) {
+    if (k === 'C') { CALC.expr = ''; CALC.res = 0; calcRefresh(); return; }
+    if (k === 'B') { CALC.expr = CALC.expr.slice(0, -1); calcRefresh(); return; }
+    if (k === '=') {
+      if (!CALC.expr.trim()) return;
+      var out = calcRun(CALC.expr);
+      if (!out.ok) { toast(out.msg); return; }
+      CALC.res = out.v;
+      var line = { e: CALC.expr, r: calcFmt(out.v) };
+      CALC.hist = ([line].concat(CALC.hist || [])).slice(0, 20);
+      store.set('elamer.calc.hist', CALC.hist);
+      calcHistRender();
+      calcRefresh();
+      return;
+    }
+    if (k === 'M+') { CALC.mem = CALC.mem + (Number(calcFmt(CALC.res)) || 0); store.set('elamer.calc.mem', CALC.mem); calcRefresh(); toast('اتضاف للذاكرة'); return; }
+    if (k === 'M-') { CALC.mem = CALC.mem - (Number(calcFmt(CALC.res)) || 0); store.set('elamer.calc.mem', CALC.mem); calcRefresh(); toast('اتشال من الذاكرة'); return; }
+    if (k === 'MR') { CALC.expr += calcFmt(CALC.mem); calcRefresh(); return; }
+    if (k === 'MC') { CALC.mem = 0; store.set('elamer.calc.mem', 0); calcRefresh(); toast('الذاكرة اتفضّت'); return; }
+    if (k === 'DEG') { CALC.deg = !CALC.deg; store.set('elamer.calc.deg', CALC.deg); calcRefresh(); return; }
+    if (k === 'DIG') { var nv = !calcDigitsHindi(); store.set('elamer.calc.digits', nv); digitHindi = nv; renderCalc(); return; }
+    if (k === 'COPY') {
+      var txt = calcFmt(CALC.res);
+      try {
+        navigator.clipboard.writeText(txt).then(function () { toast('اتنسخ: ' + txt); }, function () { toast('مش قادر أنسخ'); });
+      } catch (e) { toast('مش قادر أنسخ'); }
+      return;
+    }
+    if (k === 'INV') { CALC.expr += '1/('; calcRefresh(); return; }
+    CALC.expr += k;
+    calcRefresh();
+  }
+  function renderCalc() {
+    digitHindi = calcDigitsHindi();
+    CALC.mem = store.get('elamer.calc.mem', 0) || 0;
+    var dv = store.get('elamer.calc.deg', null);
+    if (dv === true || dv === false) CALC.deg = dv;
+    CALC.hist = store.get('elamer.calc.hist', []) || [];
+    var sci = [['sin', 'sin'], ['cos', 'cos'], ['tan', 'tan'], ['ln', 'ln'], ['log', 'log'],
+      ['asin', 'sin⁻¹'], ['acos', 'cos⁻¹'], ['atan', 'tan⁻¹'], ['sqrt(', '√'], ['^', 'xʸ'],
+      ['π', 'π'], ['e', 'e'], ['^2', 'x²'], ['INV', '1/x'], ['%', '%'],
+      ['(', '('], [')', ')'], ['!', 'n!'], ['C', 'C'], ['B', '⌫']];
+    var pad = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
+    var html = hubHead('آلة حاسبة', 'علمية — جذر، أس، لوغاريتم، مثلثات، ذاكرة', '#/');
+    html += '<div class="calc">' +
+      '<div class="calc__disp"><div class="calc__exp" id="calcExp" dir="ltr"></div>' +
+      '<div class="calc__res" id="calcRes" dir="ltr">0</div>' +
+      '<div class="calc__meta">M: <b id="calcMem">0</b> · <span id="calcMode">DEG</span></div></div>' +
+      '<div class="calc__sci">' + sci.map(function (k) {
+        return '<button class="calc__k calc__k--sci" data-ck="' + esc(k[0]) + '">' + esc(k[1]) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="calc__pad">' + pad.map(function (k) {
+        return '<button class="calc__k' + (k === '=' ? ' calc__k--eq' : '') + '" data-ck="' + esc(k) + '">' + esc(k) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="calc__row">' +
+        '<button class="calc__k calc__k--sm" data-ck="M+">M+</button>' +
+        '<button class="calc__k calc__k--sm" data-ck="M-">M−</button>' +
+        '<button class="calc__k calc__k--sm" data-ck="MR">MR</button>' +
+        '<button class="calc__k calc__k--sm" data-ck="MC">MC</button>' +
+        '<button class="calc__k calc__k--sm" data-ck="DEG" id="calcModeBtn">DEG/RAD</button>' +
+        '<button class="calc__k calc__k--sm" data-ck="DIG" id="calcDig">123</button>' +
+        '<button class="calc__k calc__k--sm" data-ck="COPY">نسخ</button>' +
+      '</div>' +
+      '<div class="grouphead">آخر العمليات</div><div class="calc__hist" id="calcHist"></div>' +
+      '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'آلة حاسبة · مستر عامر';
+    calcHistRender();
+    calcRefresh();
+    app.querySelectorAll('[data-ck]').forEach(function (b) {
+      b.addEventListener('click', function () { calcKey(b.getAttribute('data-ck')); });
+    });
+    var hb = document.getElementById('calcHist');
+    if (hb) hb.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-chist]') : null;
+      if (!t) return;
+      var it = CALC.hist[+t.getAttribute('data-chist')];
+      if (!it) return;
+      CALC.expr += it.r;
+      calcRefresh();
+    });
+    bindChrome();
+  }
+
   function renderTools() {
     digitHindi = false;
     function group(title, items) {
@@ -1359,6 +1592,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '</div>';
     }
     var html = hubHead('أدوات', 'كل الامتحانات والتدريبات والأدوات', '#/');
+    html += group('أدوات سريعة', [
+      ['آلة حاسبة علمية', '#/calc'],
+      ['السبورة', '#/wb']
+    ]);
     html += group('تدريب ومراجعة', [
       ['امتحان ٥ دقايق', '#/five'],
       ['راجع اللي نسيت', '#/review'],
@@ -6041,6 +6278,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h.indexOf('/paper/') === 0) { renderPaper(h.slice(7)); window.scrollTo(0, 0); return; }
     if (h === '/classan') { renderClassAnalysis(); window.scrollTo(0, 0); return; }
     if (h === '/wb') { renderWb(); window.scrollTo(0, 0); return; }
+    if (h === '/calc') { renderCalc(); window.scrollTo(0, 0); return; }
     if (h === '/lessons') { renderLessons(); window.scrollTo(0, 0); return; }
     if (h === '/docs') { renderDocs(); window.scrollTo(0, 0); return; }
     if (h === '/exams') { renderExamsHub(); window.scrollTo(0, 0); return; }
