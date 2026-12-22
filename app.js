@@ -3159,6 +3159,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbxMore" title="أدوات تانية">⋯</button>' +
           '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
         '</div>' +
+        '<div class="wbx__docs" id="wbDocs" hidden>' +
+          '<div class="wbx__docsbar">' +
+            '<input id="wbDocsQ" class="wbx__in" type="search" placeholder="دوّر على مذكرة…" autocomplete="off">' +
+            '<button class="wbx__b" id="wbDocsClose">✕</button>' +
+          '</div>' +
+          '<div class="wbx__docslist" id="wbDocsList"></div>' +
+        '</div>' +
         '<div class="wbx__scrim" id="wbScrim" hidden></div>' +
         '<div class="wbx__more" id="wbxMorePanel" hidden>' +
           '<button class="wbx__b" data-wbtool="select">↖ تحديد</button>' +
@@ -3187,6 +3194,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbOffUp">أعلى +</button>' +
           '<button class="wbx__b" id="wbOffDown">أقل −</button>' +
           '<button class="wbx__b" id="wbPdfOpen">📄 افتح PDF</button>' +
+          '<button class="wbx__b" id="wbPdfApp">📚 من التطبيق</button>' +
           '<button class="wbx__b" id="wbPdfClear">🗑 امسح الملف</button>' +
           '<button class="wbx__b" id="wbPng">صورة</button>' +
           '<button class="wbx__b" id="wbPdf">PDF</button>' +
@@ -3844,6 +3852,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (zr) zr.addEventListener('click', function () { WB.view = { s: 1, x: 0, y: 8 - wbPageTop(WB.cur) }; wbPaint(); });
     var pdfOpen = document.getElementById('wbPdfOpen');
     if (pdfOpen) pdfOpen.addEventListener('click', wbPickPdf);
+    var pdfApp = document.getElementById('wbPdfApp');
+    if (pdfApp) pdfApp.addEventListener('click', function () { var mp2 = document.getElementById('wbxMorePanel'); if (mp2) mp2.hidden = true; var sc3 = document.getElementById('wbScrim'); if (sc3) sc3.hidden = true; wbOpenDocs(); });
+    var docsClose = document.getElementById('wbDocsClose');
+    if (docsClose) docsClose.addEventListener('click', function () { var b = document.getElementById('wbDocs'); if (b) b.hidden = true; });
+    var docsQ = document.getElementById('wbDocsQ');
+    if (docsQ) docsQ.addEventListener('input', function () { wbDocsList(this.value); });
     var pdfClear = document.getElementById('wbPdfClear');
     if (pdfClear) pdfClear.addEventListener('click', wbClearPdf);
     var png = document.getElementById('wbPng');
@@ -4084,6 +4098,48 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var s = Math.min(1.2, (WBCV.clientWidth * 0.98) / bg.w);
     WB.view = { s: s, x: (WBCV.clientWidth - bg.w * s) / 2, y: 8 - wbPageTop(WB.cur) * s };
     wbPaint();
+  }
+
+  function wbDocsList(q) {
+    var list = document.getElementById('wbDocsList');
+    if (!list) return;
+    q = (q || '').trim();
+    var docs = (D.docs || []).filter(function (d) { return d && d.file; });
+    if (q) docs = docs.filter(function (d) { return (d.title || '').indexOf(q) >= 0 || (gradeById[d.grade] && gradeById[d.grade].name.indexOf(q) >= 0); });
+    if (!docs.length) { list.innerHTML = '<div class="wbx__docempty">مفيش مذكرة بالاسم ده</div>'; return; }
+    var html = '';
+    D.grades.forEach(function (g) {
+      var mine = docs.filter(function (d) { return d.grade === g.id; });
+      if (!mine.length) return;
+      html += '<div class="wbx__docgrade">' + esc(g.name) + '</div>';
+      mine.forEach(function (d) {
+        html += '<button class="wbx__doc" data-docid="' + esc(d.id) + '">' +
+          '<span class="wbx__docname">' + esc(d.title || d.file) + '</span>' +
+          '<span class="wbx__docmeta">' + (d.pages ? ar(d.pages) + ' صفحة' : 'PDF') + '</span></button>';
+      });
+    });
+    list.innerHTML = html;
+    var rows = list.querySelectorAll('[data-docid]');
+    for (var i = 0; i < rows.length; i++) rows[i].addEventListener('click', function () {
+      var id = this.getAttribute('data-docid');
+      var d = docById[id];
+      if (!d || !d.file) return;
+      var box = document.getElementById('wbDocs');
+      if (box) box.hidden = true;
+      toast('بيفتح المذكرة…');
+      fetch(d.file).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+        wbOpenPdfBytes(buf, d.title || d.file);
+      }).catch(function () { toast('مش قادر أفتح الملف — اتأكد من النت'); });
+    });
+  }
+
+  function wbOpenDocs() {
+    var box = document.getElementById('wbDocs');
+    if (!box) return;
+    box.hidden = false;
+    var q = document.getElementById('wbDocsQ');
+    if (q) { q.value = ''; }
+    wbDocsList('');
   }
 
   function wbPickPdf() {
