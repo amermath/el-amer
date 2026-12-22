@@ -3159,6 +3159,17 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbxMore" title="أدوات تانية">⋯</button>' +
           '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
         '</div>' +
+        '<div class="wbx__bar wbx__bar2" id="wbxBar2">' +
+          '<button class="wbx__b" data-wbsize="2" title="رفيع">•</button>' +
+          '<button class="wbx__b" data-wbsize="4" title="وسط">●●</button>' +
+          '<button class="wbx__b" data-wbsize="9" title="عريض">●●●</button>' +
+          '<span class="wbx__sep"></span>' +
+          '<button class="wbx__b" data-wbtool="line" title="خط">خط</button>' +
+          '<button class="wbx__b" data-wbtool="circle" title="دايرة">دايرة</button>' +
+          '<button class="wbx__b" data-wbtool="tri" title="مثلث">مثلث</button>' +
+          '<button class="wbx__b" data-wbtool="angle" title="زاوية">زاوية</button>' +
+          '<button class="wbx__b" data-wbtool="pan" title="تحريك">✋</button>' +
+        '</div>' +
         '<div class="wbx__docs" id="wbDocs" hidden>' +
           '<div class="wbx__docsbar">' +
             '<input id="wbDocsQ" class="wbx__in" type="search" placeholder="دوّر على مذكرة…" autocomplete="off">' +

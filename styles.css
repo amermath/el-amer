@@ -656,8 +656,9 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .wbx__edrow{display:flex;gap:6px;flex-wrap:wrap}
 .wbx__out:empty{display:none}
 @media (max-width:560px){
-  .wbx__bar{gap:4px;padding:4px 6px;flex-wrap:nowrap;overflow-x:auto;box-shadow:0 2px 8px rgba(14,30,58,.06);position:relative;z-index:7;height:52px;box-sizing:border-box;align-items:center}
-  .wbx__b{min-width:34px;height:34px;padding:0 6px;font-size:15px;border-radius:10px;flex:0 0 auto}
+  .wbx__bar{gap:4px;padding:3px 6px;flex-wrap:nowrap;overflow-x:auto;box-shadow:0 2px 8px rgba(14,30,58,.06);position:relative;z-index:7;height:46px;box-sizing:border-box;align-items:center;flex:0 0 auto}
+  .wbx__bar2{border-top:1px solid #F1ECE0;background:#FCFBF6}
+  .wbx__b{min-width:34px;height:34px;padding:0 7px;font-size:15px;border-radius:10px;flex:0 0 auto}
   .wbx__dot{width:26px;height:26px;box-shadow:0 0 0 2px #E7E2D4;flex:0 0 auto}
   .wbx__sep{display:none}
   .wbx__more{gap:6px;padding:10px}
