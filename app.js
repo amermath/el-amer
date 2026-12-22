@@ -3047,10 +3047,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WB.color = WB.color || WBPAL[0];
     WB.size = WB.size || 4;
     WB.view = WB.view || { s: 1, x: 0, y: 0 };
+    WB.sel = null;
     document.body.classList.add('wb-open');
     app.innerHTML =
       '<div class="wbx" id="wbx">' +
         '<div class="wbx__bar" id="wbxBar">' +
+          '<button class="wbx__b" data-wbtool="select" title="تحديد وتحريك">↖</button>' +
           '<button class="wbx__b" data-wbtool="pen" title="قلم">✏️</button>' +
           '<button class="wbx__b" data-wbtool="marker" title="تحديد">🖍️</button>' +
           '<button class="wbx__b" data-wbtool="eraser" title="ممحاة">🧽</button>' +
@@ -3064,6 +3066,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<span class="wbx__sep"></span>' +
           '<button class="wbx__b" id="wbUndo" title="تراجع">↶</button>' +
           '<button class="wbx__b" id="wbRedo" title="إعادة">↷</button>' +
+          '<button class="wbx__b" id="wbDel" title="مسح المحدد" hidden>🗑</button>' +
           '<button class="wbx__b" id="wbxMore" title="أدوات تانية">⋯</button>' +
           '<button class="wbx__b" id="wbxClose" title="قفل">✕</button>' +
         '</div>' +
@@ -3115,6 +3118,20 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WBCTX.clearRect(0, 0, WBCV.width, WBCV.height);
     WBCTX.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.x, dpr * v.y);
     wbDrawItems(WBCTX, wbItems());
+    var selIt = WB.sel == null ? null : wbItems()[WB.sel];
+    if (selIt) {
+      var sb = wbItemBox(selIt);
+      if (sb) {
+        var pad = 10;
+        WBCTX.save();
+        WBCTX.strokeStyle = '#0B5394'; WBCTX.lineWidth = 1.6 / v.s;
+        WBCTX.setLineDash([7 / v.s, 5 / v.s]);
+        WBCTX.strokeRect(sb.x - pad, sb.y - pad, sb.w + pad * 2, sb.h + pad * 2);
+        WBCTX.restore();
+      }
+    }
+    var delBtn = document.getElementById('wbDel');
+    if (delBtn) delBtn.hidden = !selIt;
     var tools = app.querySelectorAll('[data-wbtool]');
     for (var i = 0; i < tools.length; i++) {
       tools[i].classList.toggle('wbx__b--on', tools[i].getAttribute('data-wbtool') === WB.tool);
@@ -3142,6 +3159,97 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     ctx.stroke();
   }
 
+
+  /* ---------- نص السبورة: كسور وأسس مطبوعة + تحديد وتحريك ---------- */
+  var WBMEAS = null;
+  function wbMCtx() { if (!WBMEAS) { var c = document.createElement('canvas'); WBMEAS = c.getContext('2d'); } return WBMEAS; }
+  function wbFont(size) { return '700 ' + size + 'px Cairo, Tahoma, sans-serif'; }
+  function wbSymSrc(c) {
+    var m = { '²': '^2', '³': '^3', '½': '1/2', '⅓': '1/3', '¼': '1/4', '·': '*', '×': '×' };
+    return m[c] || c;
+  }
+  function wbAtoms(t, size) {
+    var out = [], i = 0, plain = '', small = size * 0.62;
+    function flush() { if (plain) { out.push({ k: 't', v: plain }); plain = ''; } }
+    while (i < t.length) {
+      var ch = t[i];
+      if (ch === '^' || ch === '_') {
+        var j = i + 1, v = '';
+        if (t[j] === '{') { var e = t.indexOf('}', j); if (e > j) { v = t.slice(j + 1, e); i = e + 1; } else { v = t.slice(j); i = t.length; } }
+        else { v = t.slice(j, j + 1); i = j + 1; }
+        if (v) { flush(); out.push({ k: ch === '^' ? 'sup' : 'sub', v: v }); }
+        continue;
+      }
+      var m = /^([0-9\u0660-\u0669]+)\/([0-9\u0660-\u0669]+)/.exec(t.slice(i));
+      if (m) { flush(); out.push({ k: 'frac', n: m[1], d: m[2] }); i += m[0].length; continue; }
+      plain += ch; i += 1;
+    }
+    flush();
+    var x = wbMCtx();
+    out.forEach(function (a) {
+      if (a.k === 't') { x.font = wbFont(size); a.w = x.measureText(a.v).width; }
+      else if (a.k === 'sup' || a.k === 'sub') { x.font = wbFont(small); a.w = x.measureText(a.v).width + 1; }
+      else { x.font = wbFont(small); a.w = Math.max(x.measureText(a.n).width, x.measureText(a.d).width) + 6; }
+    });
+    return out;
+  }
+  function wbTextWidth(it) {
+    var w = 0; wbAtoms(it.t || '', it.s).forEach(function (a) { w += a.w; }); return w;
+  }
+  function wbDrawText(ctx, it) {
+    var size = it.s || 26, small = size * 0.62, atoms = wbAtoms(it.t || '', size);
+    var total = 0; atoms.forEach(function (a) { total += a.w; });
+    var cx = it.x - total / 2, base = it.y + size * 0.35;
+    ctx.fillStyle = it.c; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    atoms.forEach(function (a) {
+      if (a.k === 't') {
+        ctx.font = wbFont(size); ctx.fillText(a.v, cx, base);
+      } else if (a.k === 'sup') {
+        ctx.font = wbFont(small); ctx.fillText(a.v, cx, base - size * 0.42);
+      } else if (a.k === 'sub') {
+        ctx.font = wbFont(small); ctx.fillText(a.v, cx, base + size * 0.22);
+      } else {
+        ctx.font = wbFont(small);
+        var mid = cx + a.w / 2;
+        ctx.fillText(a.n, mid - ctx.measureText(a.n).width / 2, base - size * 0.12);
+        ctx.fillText(a.d, mid - ctx.measureText(a.d).width / 2, base + size * 0.46);
+        ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = Math.max(1.4, size * 0.05);
+        ctx.beginPath(); ctx.moveTo(cx + 1, base + size * 0.12); ctx.lineTo(cx + a.w - 1, base + size * 0.12); ctx.stroke(); ctx.restore();
+      }
+      cx += a.w;
+    });
+  }
+  function wbItemBox(it) {
+    if (!it) return null;
+    if (it.type === 'stroke') {
+      var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+      it.p.forEach(function (p) { x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y); x2 = Math.max(x2, p.x); y2 = Math.max(y2, p.y); });
+      return { x: x1, y: y1, w: Math.max(1, x2 - x1), h: Math.max(1, y2 - y1) };
+    }
+    if (it.type === 'shape') {
+      var ax = Math.min(it.x1, it.x2), ay = Math.min(it.y1, it.y2), bx = Math.max(it.x1, it.x2), by = Math.max(it.y1, it.y2);
+      if (it.sh === 'circle') { var r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1); ax = it.x1 - r; ay = it.y1 - r; bx = it.x1 + r; by = it.y1 + r; }
+      return { x: ax, y: ay, w: Math.max(1, bx - ax), h: Math.max(1, by - ay) };
+    }
+    if (it.type === 'text') { var tw = wbTextWidth(it); return { x: it.x - tw / 2, y: it.y - it.s * 0.62, w: tw, h: it.s * 1.3 }; }
+    if (it.type === 'image') return { x: it.x, y: it.y, w: it.w, h: it.h };
+    return null;
+  }
+  function wbHitTest(w) {
+    var items = wbItems(), tol = 16 / ((WB.view && WB.view.s) || 1);
+    for (var i = items.length - 1; i >= 0; i--) {
+      var b = wbItemBox(items[i]);
+      if (!b) continue;
+      if (w.x >= b.x - tol && w.x <= b.x + b.w + tol && w.y >= b.y - tol && w.y <= b.y + b.h + tol) return i;
+    }
+    return -1;
+  }
+  function wbShiftItem(it, dx, dy) {
+    if (it.type === 'stroke') it.p.forEach(function (p) { p.x += dx; p.y += dy; });
+    else if (it.type === 'shape') { it.x1 += dx; it.y1 += dy; it.x2 += dx; it.y2 += dy; }
+    else { it.x += dx; it.y += dy; }
+  }
+
   function wbDrawItems(ctx, items) {
     items.forEach(function (it) {
       if (it.type === 'stroke') {
@@ -3161,8 +3269,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         else if (it.sh === 'axes') { ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); ctx.moveTo(x1, y2); ctx.lineTo(x1, y1); }
         ctx.stroke(); ctx.restore();
       } else if (it.type === 'text') {
-        ctx.save(); ctx.fillStyle = it.c; ctx.font = '700 ' + it.s + 'px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(it.t, it.x, it.y); ctx.restore();
+        ctx.save(); wbDrawText(ctx, it); ctx.restore();
       } else if (it.type === 'image' && it.src) {
         if (it._img) ctx.drawImage(it._img, it.x, it.y, it.w, it.h);
         else { var im = new Image(); im.onload = function () { it._img = im; wbPaint(); }; im.src = it.src; }
@@ -3213,6 +3320,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       if (ids.length > 2) return;
       var w = toWorld(e);
+      if (WB.tool === 'select') {
+        var hit = wbHitTest(w);
+        WB.sel = hit >= 0 ? hit : null;
+        if (hit >= 0) { mode = 'move'; startW = w; }
+        wbPaint();
+        return;
+      }
       if (WB.tool === 'pan') { mode = 'pan'; startW = { x: e.clientX, y: e.clientY, vx: WB.view.x, vy: WB.view.y }; return; }
       if (WB.tool === 'eraser') { mode = 'erase'; wbEraseAt(w); return; }
       if (WB.tool === 'text') { wbAddText(w); mode = null; return; }
@@ -3248,6 +3362,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         wbPaint();
         return;
       }
+      if (mode === 'move' && startW && WB.sel != null) {
+        var wmv = toWorld(e), itmv = wbItems()[WB.sel];
+        if (itmv) { wbShiftItem(itmv, wmv.x - startW.x, wmv.y - startW.y); startW = wmv; wbPaint(); }
+        return;
+      }
       if (mode === 'erase') { wbEraseAt(toWorld(e)); return; }
       if (mode === 'ink' && cur) {
         var w = toWorld(e), last = cur.p[cur.p.length - 1];
@@ -3270,6 +3389,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (mode === 'ink' && cur) {
         if (cur.p.length > 1) { wbItems().push(cur); wbPersist(); }
         cur = null;
+      } else if (mode === 'move') {
+        if (WB.sel != null) wbPersist();
+        startW = null;
       } else if (mode === 'shape' && startW) {
         var w = toWorld(e);
         if (Math.hypot(w.x - startW.x, w.y - startW.y) > 4) {
@@ -3291,13 +3413,23 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (close) close.addEventListener('click', function () { location.hash = '#/t'; });
 
     var tools = app.querySelectorAll('[data-wbtool]');
-    for (var i = 0; i < tools.length; i++) tools[i].addEventListener('click', function () { WB.tool = this.getAttribute('data-wbtool'); wbPaint(); });
+    for (var i = 0; i < tools.length; i++) tools[i].addEventListener('click', function () {
+      WB.tool = this.getAttribute('data-wbtool');
+      if (WB.tool !== 'select') WB.sel = null;
+      wbPaint();
+    });
+    var delB = document.getElementById('wbDel');
+    if (delB) delB.addEventListener('click', function () {
+      if (WB.sel == null) return;
+      var arr = wbItems();
+      if (arr[WB.sel]) { WB.redo = WB.redo || []; WB.redo.push(arr[WB.sel]); arr.splice(WB.sel, 1); WB.sel = null; wbPersist(); wbPaint(); }
+    });
     var cols = app.querySelectorAll('[data-wbcolor]');
     for (var j = 0; j < cols.length; j++) cols[j].addEventListener('click', function () { WB.color = this.getAttribute('data-wbcolor'); wbPaint(); });
     var szs = app.querySelectorAll('[data-wbsize]');
     for (var k = 0; k < szs.length; k++) szs[k].addEventListener('click', function () { WB.size = +this.getAttribute('data-wbsize'); wbPaint(); });
     var syms = app.querySelectorAll('[data-wbsym]');
-    for (var m = 0; m < syms.length; m++) syms[m].addEventListener('click', function () { WB.pending = (WB.pending || '') + this.getAttribute('data-wbsym'); toast('هيتكتب مع النص: ' + WB.pending); });
+    for (var m = 0; m < syms.length; m++) syms[m].addEventListener('click', function () { WB.pending = (WB.pending || '') + wbSymSrc(this.getAttribute('data-wbsym')); toast('هيتكتب مع النص: ' + WB.pending); });
     var u = document.getElementById('wbUndo');
     if (u) u.addEventListener('click', function () { var it = wbItems(); if (!it.length) return; WB.redo = WB.redo || []; WB.redo.push(it.pop()); wbPersist(); wbPaint(); });
     var rd = document.getElementById('wbRedo');
@@ -3350,7 +3482,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   }
 
   function wbAddText(w) {
-    var t = prompt('اكتب النص أو المعادلة:', WB.pending || '');
+    var t = prompt('اكتب النص أو المعادلة (مثال: x^2 أو 3/4):', WB.pending || '');
     WB.pending = '';
     if (!t) return;
     wbItems().push({ type: 'text', t: t, x: w.x, y: w.y, c: WB.color, s: Math.max(26, WB.size * 7) });
