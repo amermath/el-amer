@@ -708,10 +708,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<button class="btn btn--gold btn--block" id="xStart" type="button">ابدأ الامتحان</button>' +
         (function(){ var r = resumeInfo(); return (r && r.id === ex.id && r.qi > 0 && r.qi < ex.questions.length) ? '<button class="btn btn--block" id="xResume" type="button">كمّل من سؤال ' + ar(r.qi + 1) + '</button>' : ''; })() +
         '<button class="btn btn--block" id="xPrint" type="button">اطبع الامتحان ورقة</button>' +
+        renderBoardsBlock(ex) +
       '<a class="btn btn--block" target="_blank" rel="noopener" href="' + esc(ytUrl((ex.title || '').replace(/^امتحان (درس|مفهوم): /, ''))) + '">شوف شرح الدرس على يوتيوب</a>' +
       '</div>' +
       '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
     document.title = ex.title + ' · مستر عامر';
+    wbFillBoards(ex);
     var b = document.getElementById('xStart');
     if (b) b.addEventListener('click', function () { X.i = 0; X.picks = []; X.revealed = false; X.qs = null; renderQuestion(); });
     var rs = document.getElementById('xResume');
@@ -2168,7 +2170,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '</select>' +
       '<div id="tUnits" class="tch__lessons"></div>' +
       '<div class="tch__acts"><button class="btn btn--gold btn--block" id="tMake" type="button">اعمل الفصل وطلّع الكود</button></div>' +
-      '<div class="study-shortcuts"><a class="btn" href="#/vs">تحدي فصل ضد فصل</a><a class="btn" href="#/gov">امتحان تدريب بالوقت</a><a class="btn" href="#/classan">تحليل الفصل</a></div>' +
+      '<div class="study-shortcuts"><a class="btn" href="#/vs">تحدي فصل ضد فصل</a><a class="btn" href="#/gov">امتحان تدريب بالوقت</a><a class="btn" href="#/classan">تحليل الفصل</a><a class="btn" href="#/wb">السبورة</a></div>' +
       '<p class="tch__hint">طالب عندك؟ <a href="#/j">افتح صفحة «عندي كود فصل»</a> · <a href="/el-amer/teachers/" target="_blank" rel="noopener">شرح الوضع للمدرسين</a></p>' +
       '<div id="tOut"></div>' +
       '<div id="tMine"></div>' +
@@ -2958,6 +2960,319 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   /* ---------- ٦) امتحان زي الوزارة ---------- */
   var WZ = { paper: null, i: 0, picks: {}, left: 0, timer: null, started: 0, grade: '' };
+  /* ---------- السبورة ---------- */
+  var WBK = 'elamer.wb.v1';
+  var WBPAL = ['#14213d', '#B3261E', '#1B5E20', '#0B5394', '#7A5A00', '#6A1B9A'];
+  var WBSYM = ['×', '÷', '√', 'π', '²', '³', 'ⁿ', '°', '∠', '⊥', '∥', '≤', '≥', '≠', '≈', '±', '∞', '½', '⅓', '¼', '∑', 'Δ', 'θ', 'α', 'β'];
+  var WB = null;
+  function wbLoad() {
+    var d = store.get(WBK, null);
+    if (!d || !d.pages || !d.pages.length) d = { pages: [{ items: [] }], cur: 0, at: 0 };
+    return d;
+  }
+  function wbSave() { if (!WB) return; WB.at = Date.now(); store.set(WBK, { pages: WB.pages, cur: WB.cur, at: WB.at }); }
+  function wbItems() { return (WB.pages[WB.cur] || { items: [] }).items; }
+  function renderWb() {
+    digitHindi = false;
+    WB = WB ? WB : wbLoad();
+    if (!WB.tool) WB.tool = 'pen';
+    if (!WB.color) WB.color = WBPAL[0];
+    if (!WB.size) WB.size = 5;
+    var html = subbar('السبورة', 'اشرح بيدك · اكتب · ارسم · احفظ على الدرس', '#/t');
+    html += '<div class="wb">' +
+      '<div class="wb__bar">' +
+        '<button class="wb__btn" data-wbtool="pen">✏️ قلم</button>' +
+        '<button class="wb__btn" data-wbtool="marker">🖍️ تحديد</button>' +
+        '<button class="wb__btn" data-wbtool="eraser">🧽 ممحاة</button>' +
+        '<button class="wb__btn" data-wbtool="line">➖ خط</button>' +
+        '<button class="wb__btn" data-wbtool="circle">⭕ دايرة</button>' +
+        '<button class="wb__btn" data-wbtool="tri">🔺 مثلث</button>' +
+        '<button class="wb__btn" data-wbtool="angle">📐 زاوية</button>' +
+        '<button class="wb__btn" data-wbtool="axes">✖️ محاور</button>' +
+        '<button class="wb__btn" data-wbtool="text">🅣 كتابة</button>' +
+        '<button class="wb__btn" data-wbtool="image">🖼️ صورة</button>' +
+      '</div>' +
+      '<div class="wb__bar">' +
+        WBPAL.map(function (c) { return '<span class="wb__dot" data-wbcolor="' + c + '" style="background:' + c + '"></span>'; }).join('') +
+        '<button class="wb__btn" data-wbsize="3">رفيع</button>' +
+        '<button class="wb__btn" data-wbsize="6">وسط</button>' +
+        '<button class="wb__btn" data-wbsize="12">عريض</button>' +
+        '<button class="wb__btn" id="wbUndo">↶ تراجع</button>' +
+        '<button class="wb__btn" id="wbRedo">↷ إعادة</button>' +
+        '<button class="wb__btn" id="wbClear">امسح الصفحة</button>' +
+      '</div>' +
+      '<div class="wb__bar">' +
+        '<button class="wb__btn" id="wbPrev">◀ صفحة</button>' +
+        '<span style="font-size:13px;font-weight:700">صفحة <b id="wbPageNo">' + ar(WB.cur + 1) + '</b></span>' +
+        '<button class="wb__btn" id="wbNext">صفحة ▶</button>' +
+        '<button class="wb__btn" id="wbNewPage">+ صفحة جديدة</button>' +
+        '<button class="wb__btn" id="wbPng">⬇️ صورة</button>' +
+      '</div>' +
+      '<div class="wb__bar" id="wbSymBar">' + WBSYM.map(function (c) { return '<button class="wb__btn" data-wbsym="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+      '<div class="wb__stage" id="wbStage"><canvas class="wb__canvas" id="wbCanvas" width="1200" height="1600"></canvas></div>' +
+      '<p class="wb__tip">اكتب بإيدك أو القلم. «كتابة» تفتح سطر تكتب فيه معادلة وتضغط عليه فين ما تحب. كل حاجة بتتحفظ لوحدها على الجهاز.</p>' +
+      '<div class="wb__bar">' +
+        '<label style="font-size:13px;font-weight:700">الدرس: <select id="wbExam" style="font:inherit;padding:6px;border-radius:8px;border:1.5px solid #DDD6C6"></select></label>' +
+        '<button class="wb__btn" id="wbSaveLesson" style="background:#c9a227;border-color:#c9a227;color:#fff">💾 احفظ الشرح على الدرس</button>' +
+      '</div>' +
+      '<div id="wbOut"></div>' +
+      '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'السبورة · مستر عامر';
+    wbBind();
+    wbPaint();
+  }
+  function wbBind() {
+    var cv = document.getElementById('wbCanvas');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var drawing = false, start = null, cur = null;
+    function pos(e) {
+      var r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
+    }
+    cv.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      cv.setPointerCapture(e.pointerId);
+      var p = pos(e);
+      if (WB.tool === 'pen' || WB.tool === 'marker' || WB.tool === 'eraser') {
+        if (WB.tool === 'eraser') {
+          var it = wbHit(p);
+          if (it >= 0) { WB.pages[WB.cur].items.splice(it, 1); wbSave(); wbPaint(); }
+          drawing = true; return;
+        }
+        drawing = true;
+        cur = { type: 'stroke', c: WB.color, s: WB.tool === 'marker' ? WB.size * 3 : WB.size, a: WB.tool === 'marker' ? 0.35 : 1, p: [p] };
+        return;
+      }
+      if (WB.tool === 'text') { wbAddText(p); return; }
+      if (WB.tool === 'image') { wbPickImage(p); return; }
+      drawing = true; start = p; cur = null;
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!drawing) return;
+      var p = pos(e);
+      if (cur && cur.p) { cur.p.push(p); wbPaint(); return; }
+      if (start) { cur = p; wbPaintPreview(start, p); }
+    });
+    cv.addEventListener('pointerup', function (e) {
+      if (!drawing) return;
+      drawing = false;
+      if (cur && cur.p && cur.p.length > 1) { WB.pages[WB.cur].items.push(cur); wbSave(); }
+      else if (start && cur) {
+        WB.pages[WB.cur].items.push({ type: 'shape', sh: WB.tool, c: WB.color, s: WB.size, x1: start.x, y1: start.y, x2: cur.x, y2: cur.y });
+        wbSave();
+      }
+      cur = null; start = null; wbPaint();
+    });
+    cv.addEventListener('pointercancel', function () { drawing = false; cur = null; start = null; wbPaint(); });
+
+    var tools = app.querySelectorAll('[data-wbtool]');
+    for (var i = 0; i < tools.length; i++) tools[i].addEventListener('click', function () {
+      WB.tool = this.getAttribute('data-wbtool'); wbPaint();
+    });
+    var cols = app.querySelectorAll('[data-wbcolor]');
+    for (var j = 0; j < cols.length; j++) cols[j].addEventListener('click', function () {
+      WB.color = this.getAttribute('data-wbcolor'); wbPaint();
+    });
+    var szs = app.querySelectorAll('[data-wbsize]');
+    for (var k = 0; k < szs.length; k++) szs[k].addEventListener('click', function () {
+      WB.size = +this.getAttribute('data-wbsize'); wbPaint();
+    });
+    var syms = app.querySelectorAll('[data-wbsym]');
+    for (var m = 0; m < syms.length; m++) syms[m].addEventListener('click', function () {
+      WB.pending = (WB.pending || '') + this.getAttribute('data-wbsym');
+      toast('اتضاف للكتابة: ' + WB.pending);
+    });
+    var u = document.getElementById('wbUndo');
+    if (u) u.addEventListener('click', function () {
+      var it = wbItems(); if (!it.length) return;
+      WB.redo = WB.redo || []; WB.redo.push(it.pop()); wbSave(); wbPaint();
+    });
+    var r = document.getElementById('wbRedo');
+    if (r) r.addEventListener('click', function () {
+      if (!WB.redo || !WB.redo.length) return;
+      wbItems().push(WB.redo.pop()); wbSave(); wbPaint();
+    });
+    var cl = document.getElementById('wbClear');
+    if (cl) cl.addEventListener('click', function () {
+      WB.pages[WB.cur].items = []; WB.redo = []; wbSave(); wbPaint();
+    });
+    var pv = document.getElementById('wbPrev');
+    if (pv) pv.addEventListener('click', function () { if (WB.cur > 0) { WB.cur--; wbSave(); renderWb(); } });
+    var nx = document.getElementById('wbNext');
+    if (nx) nx.addEventListener('click', function () { if (WB.cur < WB.pages.length - 1) { WB.cur++; wbSave(); renderWb(); } });
+    var np = document.getElementById('wbNewPage');
+    if (np) np.addEventListener('click', function () { WB.pages.push({ items: [] }); WB.cur = WB.pages.length - 1; wbSave(); renderWb(); });
+    var png = document.getElementById('wbPng');
+    if (png) png.addEventListener('click', function () {
+      var cv2 = document.getElementById('wbCanvas');
+      var a = document.createElement('a');
+      a.href = cv2.toDataURL('image/png'); a.download = 'el-amer-board-' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('اتنزلت الصورة');
+    });
+    var sel = document.getElementById('wbExam');
+    if (sel) {
+      EXAMS.loadIndex();
+      var gsel = toolGrade();
+      sel.innerHTML = (EXAMS.list || []).filter(function (x) { return x.grade === gsel; }).map(function (x) {
+        return '<option value="' + esc(x.id) + '">' + esc((x.title || '').replace(/^امتحان (درس|مفهوم): /, '')) + '</option>';
+      }).join('');
+      var saved = store.get('elamer.wb.exam', '');
+      if (saved) sel.value = saved;
+    }
+    var sl = document.getElementById('wbSaveLesson');
+    if (sl) sl.addEventListener('click', wbSaveToLesson);
+  }
+  function wbPaint() {
+    var cv = document.getElementById('wbCanvas');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    wbDrawItems(ctx, wbItems());
+    var bars = app.querySelectorAll('[data-wbtool]');
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].className = 'wb__btn' + (bars[i].getAttribute('data-wbtool') === WB.tool ? ' wb__btn--on' : '');
+    }
+    var dots = app.querySelectorAll('[data-wbcolor]');
+    for (var j = 0; j < dots.length; j++) {
+      dots[j].className = 'wb__dot' + (dots[j].getAttribute('data-wbcolor') === WB.color ? ' wb__dot--on' : '');
+    }
+  }
+  function wbDrawItems(ctx, items) {
+    items.forEach(function (it) {
+      if (it.type === 'stroke') {
+        ctx.save(); ctx.globalAlpha = it.a == null ? 1 : it.a;
+        ctx.strokeStyle = it.c; ctx.lineWidth = it.s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        it.p.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+        ctx.stroke(); ctx.restore();
+      } else if (it.type === 'shape') {
+        ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = it.s; ctx.lineCap = 'round';
+        var x1 = it.x1, y1 = it.y1, x2 = it.x2, y2 = it.y2;
+        ctx.beginPath();
+        if (it.sh === 'line') { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
+        else if (it.sh === 'circle') { var r = Math.hypot(x2 - x1, y2 - y1); ctx.arc(x1, y1, r, 0, Math.PI * 2); }
+        else if (it.sh === 'tri') { ctx.moveTo((x1 + x2) / 2, y1); ctx.lineTo(x2, y2); ctx.lineTo(x1, y2); ctx.closePath(); }
+        else if (it.sh === 'angle') { ctx.moveTo(x1, y2); ctx.lineTo(x1, y1); ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); }
+        else if (it.sh === 'axes') {
+          ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); ctx.moveTo(x1, y2); ctx.lineTo(x1, y1);
+        }
+        ctx.stroke(); ctx.restore();
+      } else if (it.type === 'text') {
+        ctx.save(); ctx.fillStyle = it.c; ctx.font = '700 ' + it.s + 'px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(it.t, it.x, it.y); ctx.restore();
+      } else if (it.type === 'image' && it.src) {
+        if (it._img) { ctx.drawImage(it._img, it.x, it.y, it.w, it.h); }
+        else { var im = new Image(); im.onload = function () { it._img = im; wbPaint(); }; im.src = it.src; }
+      }
+    });
+  }
+  function wbPaintPreview(a, b) {
+    wbPaint();
+    var cv = document.getElementById('wbCanvas');
+    wbDrawItems(cv.getContext('2d'), [{ type: 'shape', sh: WB.tool, c: WB.color, s: WB.size, x1: a.x, y1: a.y, x2: b.x, y2: b.y }]);
+  }
+  function wbHit(p) {
+    var items = wbItems();
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      if (it.type === 'stroke') {
+        for (var j = 0; j < it.p.length; j++) if (Math.hypot(it.p[j].x - p.x, it.p[j].y - p.y) < 28) return i;
+      } else if (it.type === 'text') {
+        if (Math.abs(it.x - p.x) < 80 && Math.abs(it.y - p.y) < 40) return i;
+      }
+    }
+    return -1;
+  }
+  function wbAddText(p) {
+    var t = prompt('اكتب النص أو المعادلة:', WB.pending || '');
+    WB.pending = '';
+    if (!t) return;
+    WB.pages[WB.cur].items.push({ type: 'text', t: t, x: p.x, y: p.y, c: WB.color, s: Math.max(28, WB.size * 6) });
+    wbSave(); wbPaint();
+  }
+  function wbPickImage(p) {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        WB.pages[WB.cur].items.push({ type: 'image', src: fr.result, x: p.x - 200, y: p.y - 150, w: 400, h: 300 });
+        wbSave(); wbPaint();
+      };
+      fr.readAsDataURL(f);
+    };
+    inp.click();
+  }
+  function wbSaveToLesson() {
+    var sel = document.getElementById('wbExam');
+    var out = document.getElementById('wbOut');
+    var examId = sel ? sel.value : '';
+    if (!examId) { toast('اختار الدرس الأول'); return; }
+    store.set('elamer.wb.exam', examId);
+    var cv = document.getElementById('wbCanvas');
+    var img = cv.toDataURL('image/jpeg', 0.72);
+    if (img.length > 850000) img = cv.toDataURL('image/jpeg', 0.5);
+    var txt = JSON.stringify(wbItems().filter(function (i) { return i.type === 'text'; }));
+    if (out) out.innerHTML = '<div class="note">بيحفظ…</div>';
+    fbToken(function (tok) {
+      if (!tok) { if (out) out.innerHTML = '<div class="note">محتاج نت عشان الشرح يوصل للطلبة.</div>'; return; }
+      var uid = (store.get(FB.tokKey, {}) || {}).uid || '';
+      var body = { fields: {
+        x: { stringValue: examId }, i: { stringValue: img }, t: { stringValue: txt },
+        p: { integerValue: String(WB.cur + 1) }, at: { integerValue: String(Date.now()) }, uid: { stringValue: uid }
+      } };
+      fetch(fbBase() + '/boards?key=' + FB.apiKey, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify(body)
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.name) { if (out) out.innerHTML = '<div class="note" style="color:#1B5E20;font-weight:700">اتحفظ على الدرس ✓ الطالب هيلاقيه في صفحة الدرس.</div>'; }
+        else { if (out) out.innerHTML = '<div class="note" style="color:#8E1B14">مش قادر أحفظ دلوقتي — جرّب تاني.</div>'; }
+      }).catch(function () { if (out) out.innerHTML = '<div class="note" style="color:#8E1B14">مش قادر أحفظ دلوقتي — جرّب تاني.</div>'; });
+    });
+  }
+  function fetchBoards(examId, cb) {
+    fbToken(function (tok) {
+      if (!tok) { cb([]); return; }
+      var q = { structuredQuery: {
+        from: [{ collectionId: 'boards' }],
+        where: { fieldFilter: { field: { fieldPath: 'x' }, op: 'EQUAL', value: { stringValue: examId } } },
+        orderBy: [{ field: { fieldPath: 'at' }, direction: 'ASCENDING' }],
+        limit: 12
+      } };
+      fetch(fbBase() + ':runQuery?key=' + FB.apiKey, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify(q)
+      }).then(function (r) { return r.json(); }).then(function (arr) {
+        var out = [];
+        (arr || []).forEach(function (row) {
+          var f = row && row.document && row.document.fields;
+          if (f && f.i) out.push({ id: row.document.name.split('/').pop(), img: f.i.stringValue, at: +(f.at && f.at.integerValue || 0) });
+        });
+        cb(out);
+      }).catch(function () { cb([]); });
+    });
+  }
+  function renderBoardsBlock(ex) {
+    return '<div id="wbBoards"></div>';
+  }
+  function wbFillBoards(ex) {
+    var box = document.getElementById('wbBoards');
+    if (!box) return;
+    fetchBoards(ex.id, function (list) {
+      if (!list.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="grouphead">شرح المستر على السبورة</div><div class="boards">' +
+        list.map(function (b, i) {
+          return '<div><div style="font-size:12.5px;color:#5a6272;margin-bottom:4px">صفحة ' + (i + 1) + '</div>' +
+            '<img src="' + b.img + '" alt="شرح السبورة" loading="lazy"></div>';
+        }).join('') + '</div>';
+    });
+  }
+
   /* ---------- امتحان ورقي عشوائي + QR تصحيح ---------- */
   function qrSvgFor(text, size) {
     try {
@@ -4317,6 +4632,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h.indexOf('/paper/p/') === 0) { renderPaper('p/' + h.slice(9)); window.scrollTo(0, 0); return; }
     if (h.indexOf('/paper/') === 0) { renderPaper(h.slice(7)); window.scrollTo(0, 0); return; }
     if (h === '/classan') { renderClassAnalysis(); window.scrollTo(0, 0); return; }
+    if (h === '/wb') { renderWb(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }

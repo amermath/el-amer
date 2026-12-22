@@ -596,3 +596,18 @@ h1,h2,h3,p{margin:0}
 .mapcell--mid{background:#FFF6DC;color:#7A5A00;border-color:#E9CF7A}
 .mapcell--bad{background:#FDE7E5;color:#8E1B14;border-color:#E9A8A2}
 .mapcell--none{background:#F1EEE6;color:#5a6272;border-color:#DDD6C6}
+
+/* السبورة */
+.wb{display:flex;flex-direction:column;gap:8px}
+.wb__bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border-radius:12px;padding:8px;box-shadow:0 3px 10px rgba(14,30,58,.06)}
+.wb__btn{border:1.5px solid #DDD6C6;background:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;font-weight:700;color:#14213d;cursor:pointer}
+.wb__btn--on{background:#14213d;color:#fff;border-color:#14213d}
+.wb__dot{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #DDD6C6;cursor:pointer}
+.wb__dot--on{box-shadow:0 0 0 3px #c9a227}
+.wb__stage{position:relative;background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(14,30,58,.08);overflow:hidden;touch-action:none}
+.wb__stage--grid{background-image:linear-gradient(#E7E2D4 1px,transparent 1px),linear-gradient(90deg,#E7E2D4 1px,transparent 1px);background-size:40px 40px}
+.wb__canvas{display:block;width:100%;height:auto;touch-action:none}
+.wb__txt{position:absolute;transform:translate(-50%,-50%);font-weight:700;color:#14213d;pointer-events:none;white-space:nowrap}
+.wb__tip{font-size:12.5px;color:#5a6272;margin:0}
+.boards{display:flex;flex-direction:column;gap:8px}
+.boards img{width:100%;border-radius:12px;border:1px solid #E7E2D4;cursor:zoom-in}
