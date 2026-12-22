@@ -3023,7 +3023,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '</div>' +
         '<canvas class="wbx__cv" id="wbCanvas"></canvas>' +
         '<div class="wbx__hint" id="wbxHint">اكتب بصبعك أو القلم · بإصبعين تكبّر وتحرّك</div>' +
-        '<div class="wbx__out" id="wbOut"></div>' +
+        '<div class="wbx__out" id="wbOut" hidden></div>' +
       '</div>';
     document.title = 'السبورة · مستر عامر';
     wbBind();
@@ -3368,7 +3368,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var img = wbRenderPage(wbItems(), 1.6).toDataURL('image/jpeg', 0.72);
     if (img.length > 850000) img = wbRenderPage(wbItems(), 1.1).toDataURL('image/jpeg', 0.6);
     var txt = JSON.stringify(wbItems().filter(function (i) { return i.type === 'text'; }));
-    if (out) out.textContent = 'بيحفظ…';
+    if (out) { out.hidden = false; out.textContent = 'بيحفظ…'; }
     fbToken(function (tok) {
       if (!tok) { if (out) out.textContent = 'محتاج نت عشان الشرح يوصل للطلبة.'; return; }
       var uid = (store.get(FB.tokKey, {}) || {}).uid || '';
