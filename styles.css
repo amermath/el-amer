@@ -647,6 +647,12 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
   .wbx__more .wbx__b{font-size:13px}
 }
 
+.wbhb{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#14213d,#243b6b);color:#fff;border-radius:18px;padding:16px;margin:14px 0 6px;text-decoration:none;box-shadow:0 8px 20px rgba(14,30,58,.18)}
+.wbhb__ico{font-size:26px;line-height:1}
+.wbhb__txt{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.wbhb__txt b{font-size:18px;font-weight:800;color:#fff}
+.wbhb__txt small{font-size:12.5px;color:#E8D9A8}
+.wbhb .chev{color:#E8D9A8}
 .toolsbar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F0EBDE;border-radius:18px;padding:14px 16px;margin:16px 0 8px;text-decoration:none;color:#14213d;box-shadow:0 4px 14px rgba(14,30,58,.06)}
 .toolsbar__ico{font-size:24px;line-height:1}
 .toolsbar__txt{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
