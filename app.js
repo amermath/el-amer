@@ -1202,43 +1202,40 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   function renderHome() {
     digitHindi = false;
-    var totalDocs = D.docs.filter(Boolean).length;
-    var localDocs = D.docs.filter(function (d) { return !!d.file && d.section === 'sharh'; }).length;
-    var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
-
     var html = topbar();
-    html += '<div class="hero">' +
-      '<h1>مكتبة الرياضيات كاملة</h1>' +
-      '<p>شرح مستر عامر، كتب الوزارة، وكتب التقييمات، كلها في مكان واحد.</p>' +
-      '<div class="stats">' +
-        '<div class="stat"><b>' + ar(D.grades.length) + '</b><span>صفوف</span></div>' +
-        '<div class="stat"><b>' + ar(totalDocs) + '</b><span>ملف</span></div>' +
-        '<div class="stat"><b>' + ar(localDocs) + '</b><span>شرح</span></div>' +
+    html += '<div class="home">' +
+      '<h1 class="home__h">مستر عامر · رياضيات</h1>' +
+      '<p class="home__p">من الرابع الابتدائي للثالث الثانوي</p>' +
+      '<div class="home__grid">' +
+        '<a class="home__card" href="#/lessons"><span class="home__ico">📚</span><b>الدروس</b><small>شرح كل درس</small></a>' +
+        '<a class="home__card" href="#/exams"><span class="home__ico">📝</span><b>الامتحانات</b><small>احل واعرف درجتك</small></a>' +
+        '<a class="home__card" href="#/docs"><span class="home__ico">📄</span><b>المذكرات</b><small>ملفات ومراجعات</small></a>' +
+        '<a class="home__card" href="#/progress"><span class="home__ico">📊</span><b>نتيجتي</b><small>تقدّمي وأخطائي</small></a>' +
       '</div>' +
-    '</div>';
+      '<a class="home__more" href="#/more">المزيد ›</a>' +
+      '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'مستر عامر · رياضيات · مذكرات وامتحانات من الرابع الابتدائي للثالث الثانوي';
+    bindChrome();
+  }
 
+  function hubHead(title, sub, back) {
+    return subbar(title, sub, back || '#/');
+  }
+
+  function renderLessons() {
+    digitHindi = false;
+    var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
+    var html = hubHead('الدروس', 'اختار صفك وابدأ من أي درس', '#/');
     html += '<div class="searchwrap"><div class="search">' + ICONS.search +
       '<input id="q" type="search" placeholder="دوّر على شرح أو كتاب…" autocomplete="off" enterkeyhint="search">' +
       '<button class="search__clear" id="qClear" type="button" hidden>✕</button></div></div>';
-
-    html += todayBanner();
     html += '<div id="searchResults"></div>';
-    html += examSoonBanner();
-    html += lastExamCard();
-    html += resumeCard();
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/minute">اختبر نفسك في دقيقة</a><a class="btn" href="#/review">راجع اللي نسيت</a><a class="btn" href="#/mistakes">دفتر أخطائي</a><a class="btn" href="#/path">مساري الشخصي</a><a class="btn" href="#/board">لوحة الشرف</a><a class="btn" href="#/contest">مسابقة الشهر</a><a class="btn" href="#/invite">كود دعوة صديق</a></div>';
-    html += '<div class="study-shortcuts"><a class="btn btn--gold" href="#/gov">امتحان تدريب بالوقت</a><a class="btn" href="#/parent">تقرير ولي الأمر</a><a class="btn" href="#/map">خريطة المنهج</a><a class="btn" href="#/azhar">بنك أسئلة الأزهر</a><a class="btn" href="#/five">امتحان في ٥ دقايق</a><a class="btn" href="#/paper">امتحان ورقي بالـQR</a><a class="btn btn--gold" href="#/wazari">امتحان زي الوزارة</a><a class="btn btn--gold" href="#/night">مراجعة ليلة الامتحان</a><a class="btn" href="#/cards">بطاقات القوانين</a><a class="btn" href="#/study">خطة المذاكرة</a><a class="btn" href="#/week">تحدي الأسبوع</a><a class="btn" href="#/progress">تقدّمي</a><a class="btn" href="#/t">وضع المدرس</a></div>';
-    html += '<div id="dropBox"></div>';
-
     if (recents.length) {
       html += '<div class="grouphead" id="recentHead">آخر اللي فتحته</div><div class="list" id="recentList">';
-      recents.forEach(function (r) {
-        var d = docById[r.id];
-        html += docRow(d, r.page ? 'كمّل من صفحة ' + ar(r.page) : '');
-      });
+      recents.forEach(function (r) { html += docRow(docById[r.id], r.page ? 'كمّل من صفحة ' + ar(r.page) : ''); });
       html += '</div>';
     }
-
     STAGES.forEach(function (st) {
       var grades = D.grades.filter(function (g) { return g.stage === st.id; });
       if (!grades.length) return;
@@ -1254,14 +1251,82 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       });
       html += '</div>';
     });
-
     html += footer();
     app.innerHTML = html;
-    document.title = 'مستر عامر · رياضيات · مذكرات وامتحانات من الرابع الابتدائي للثالث الثانوي';
+    document.title = 'الدروس · مستر عامر';
     wireHome();
-    DROP.paint();
-    DROP.refresh(!DROP.booted);   /* أول فتح للتطبيق بيجيب القايمة على طول */
-    DROP.booted = true;
+    bindChrome();
+  }
+
+  function renderDocs() {
+    digitHindi = false;
+    var html = hubHead('المذكرات', 'ملفات الشرح والمراجعات وكتب الوزارة', '#/');
+    html += '<div class="grouphead">اختار الصف</div><div class="list">';
+    D.grades.forEach(function (g) {
+      var n = docsIn(g.id).length;
+      html += '<a class="grade" href="#/g/' + g.id + '">' +
+        '<span class="grade__badge">' + ar(D.grades.indexOf(g) + 1) + '</span>' +
+        '<span class="grade__text"><strong>' + esc(g.name) + '</strong><small>' + (n ? ar(n) + ' ملف' : 'لسه فاضي') + '</small></span>' +
+        '<span class="chev">' + ICONS.chev + '</span></a>';
+    });
+    html += '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'المذكرات · مستر عامر';
+    bindChrome();
+  }
+
+  function renderExamsHub() {
+    digitHindi = false;
+    EXAMS.loadIndex();
+    var g = toolGrade();
+    var exs = (EXAMS.list || []).filter(function (x) { return x.grade === g; });
+    var html = hubHead('الامتحانات', 'امتحانات الدروس والتدريب', '#/');
+    html += '<div class="study-fields">' + toolGradeSelect('exGrade') + '</div>';
+    html += '<a class="btn btn--gold btn--block" href="#/g/' + esc(g) + '/exams">امتحانات ' + ar(exs.length) + ' على دروس الصف</a>';
+    html += '<div class="grouphead">تدريب ومراجعة</div><div class="study-shortcuts">' +
+      '<a class="btn" href="#/minute">اختبر نفسك في دقيقة</a>' +
+      '<a class="btn" href="#/review">راجع اللي نسيت</a>' +
+      '<a class="btn" href="#/mistakes">دفتر أخطائي</a>' +
+      '<a class="btn" href="#/map">خريطة المنهج</a>' +
+      '<a class="btn" href="#/five">امتحان في ٥ دقايق</a>' +
+      '<a class="btn" href="#/gov">امتحان تدريب بالوقت</a>' +
+      '<a class="btn" href="#/wazari">امتحان زي الوزارة</a>' +
+      '<a class="btn" href="#/night">مراجعة ليلة الامتحان</a>' +
+      '<a class="btn" href="#/paper">امتحان ورقي بالـQR</a>' +
+      '<a class="btn" href="#/vs">تحدي فصل ضد فصل</a>' +
+      '<a class="btn" href="#/week">تحدي الأسبوع</a>' +
+      '<a class="btn" href="#/contest">مسابقة الشهر</a>' +
+      '<a class="btn" href="#/cards">بطاقات القوانين</a>' +
+      '<a class="btn" href="#/board">لوحة الشرف</a>' +
+      '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'الامتحانات · مستر عامر';
+    var sel = document.getElementById('exGrade');
+    if (sel) sel.addEventListener('change', function () { store.set(TOOL.grade, this.value); renderExamsHub(); });
+    bindChrome();
+  }
+
+  function renderMore() {
+    digitHindi = false;
+    var html = hubHead('المزيد', 'باقي الأدوات', '#/');
+    html += '<div class="study-shortcuts">' +
+      '<a class="btn" href="#/parent">تقرير ولي الأمر</a>' +
+      '<a class="btn" href="#/study">خطة المذاكرة</a>' +
+      '<a class="btn" href="#/azhar">بنك أسئلة الأزهر</a>' +
+      '<a class="btn" href="#/progress">تقدّمي</a>' +
+      '<a class="btn" href="#/invite">كود دعوة صديق</a>' +
+      '<a class="btn" href="#/qr">كروت QR للطبع</a>' +
+      '<a class="btn" href="/el-amer/about/">عن المستر</a>' +
+      '</div>' +
+      '<div class="grouphead">للمدرس</div>' +
+      '<div class="study-shortcuts">' +
+      '<a class="btn btn--gold" href="#/t">وضع المدرس</a>' +
+      '<a class="btn" href="#/wb">السبورة</a>' +
+      '<a class="btn" href="#/classan">تحليل الفصل</a>' +
+      '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'المزيد · مستر عامر';
+    bindChrome();
   }
 
   function sectionsFor(g) {
@@ -4783,6 +4848,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h.indexOf('/paper/') === 0) { renderPaper(h.slice(7)); window.scrollTo(0, 0); return; }
     if (h === '/classan') { renderClassAnalysis(); window.scrollTo(0, 0); return; }
     if (h === '/wb') { renderWb(); window.scrollTo(0, 0); return; }
+    if (h === '/lessons') { renderLessons(); window.scrollTo(0, 0); return; }
+    if (h === '/docs') { renderDocs(); window.scrollTo(0, 0); return; }
+    if (h === '/exams') { renderExamsHub(); window.scrollTo(0, 0); return; }
+    if (h === '/more') { renderMore(); window.scrollTo(0, 0); return; }
     if (h === '/night') { renderNight(); window.scrollTo(0, 0); return; }
     if (h === '/cert') { renderCert(); window.scrollTo(0, 0); return; }
     if ((m = h.match(/^\/duel\/([\w-]+)\/(\d+)\/(\d+)$/))) { renderDuel(m[1], m[2], m[3]); window.scrollTo(0, 0); return; }
