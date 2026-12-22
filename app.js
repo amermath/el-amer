@@ -3857,11 +3857,18 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WB.sel = null;
     if (WB.precise == null) { var pv0 = store.get('elamer.wb.precise', null); WB.precise = pv0 === true; }
     if (!WB.cursor) {
+      var curV = store.get('elamer.wb.curv', 0);
       var savedCur = store.get('elamer.wb.cursor', null);
-      var coarse = false;
-      try { coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 760; } catch (e) { coarse = true; }
-      WB.cursor = (savedCur && typeof savedCur === 'object') ? { on: !!savedCur.on, y: (+savedCur.y >= 0 ? +savedCur.y : 20) } : { on: coarse, y: 20 };
+      if (curV < 2) {
+        /* v358: المؤشر مقفول والإزاحة صفر افتراضيًا — القلم تحت الصبع بالظبط */
+        WB.cursor = { on: false, y: 0 };
+        store.set('elamer.wb.cursor', WB.cursor);
+        store.set('elamer.wb.curv', 2);
+      } else {
+        WB.cursor = (savedCur && typeof savedCur === 'object') ? { on: !!savedCur.on, y: (+savedCur.y >= 0 ? +savedCur.y : 0) } : { on: false, y: 0 };
+      }
     }
+    if (WB.cursor && WB.cursor.on && !(WB.cursor.y > 0)) WB.cursor.on = false;
     document.body.classList.add('wb-open');
     app.innerHTML =
       '<div class="wbx" id="wbx">' +
@@ -4482,6 +4489,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (mode === 'erase') { wbEraseAt(wbLocalPt(wbDrawPoint(e, toWorld(e)))); return; }
       if (mode === 'ink' && cur) {
         var evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+        if (evs.length > 8) evs = evs.slice(evs.length - 8);
         var moved = false;
         for (var ei = 0; ei < evs.length; ei++) {
           var ev = evs[ei];
@@ -4491,6 +4499,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           var dx = w.x - last.x, dy = w.y - last.y, dist = Math.hypot(dx, dy);
           if (dist < (cur.p.length > 1 ? 0.6 : 0.05)) continue;
           var now = ev.timeStamp || Date.now(), dt = Math.max(1, now - (cur.t || now));
+          /* throttle خفيف: نتجاهل النقط الزايدة اللي بتيجي في أقل من ٤ مللي وبمسافة أقل من ٢ بكسل */
+          if (cur.p.length > 2 && (now - (cur.t || 0)) < 4 && dist < 2) continue;
           cur.t = now;
           var v = dist / dt, target;
           if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure < 1) target = 0.4 + ev.pressure * 1.2;
@@ -4708,8 +4718,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (offB) {
       offB.classList.toggle('wbx__b--on', !!(WB.cursor && WB.cursor.on));
       offB.addEventListener('click', function () {
-        WB.cursor = WB.cursor || { on: false, y: 20 };
+        WB.cursor = WB.cursor || { on: false, y: 0 };
         WB.cursor.on = !WB.cursor.on;
+        if (WB.cursor.on && !(WB.cursor.y > 0)) WB.cursor.y = 20;
         store.set('elamer.wb.cursor', WB.cursor);
         offB.classList.toggle('wbx__b--on', WB.cursor.on);
         toast(WB.cursor.on ? 'المؤشر شغال — الكتابة فوق صبعك' : 'المؤشر اتقفل — الكتابة عند صبعك');
