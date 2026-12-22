@@ -3144,7 +3144,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var savedCur = store.get('elamer.wb.cursor', null);
       var coarse = false;
       try { coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 760; } catch (e) { coarse = true; }
-      WB.cursor = (savedCur && typeof savedCur === 'object') ? { on: !!savedCur.on, y: +savedCur.y || 50 } : { on: coarse, y: 50 };
+      WB.cursor = (savedCur && typeof savedCur === 'object') ? { on: !!savedCur.on, y: (+savedCur.y >= 0 ? +savedCur.y : 20) } : { on: coarse, y: 20 };
     }
     document.body.classList.add('wb-open');
     app.innerHTML =
@@ -3821,7 +3821,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (offB) {
       offB.classList.toggle('wbx__b--on', !!(WB.cursor && WB.cursor.on));
       offB.addEventListener('click', function () {
-        WB.cursor = WB.cursor || { on: false, y: 50 };
+        WB.cursor = WB.cursor || { on: false, y: 20 };
         WB.cursor.on = !WB.cursor.on;
         store.set('elamer.wb.cursor', WB.cursor);
         offB.classList.toggle('wbx__b--on', WB.cursor.on);
@@ -3829,8 +3829,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       });
     }
     function wbOffStep(d) {
-      WB.cursor = WB.cursor || { on: true, y: 50 };
-      WB.cursor.y = Math.max(20, Math.min(120, (WB.cursor.y || 50) + d));
+      WB.cursor = WB.cursor || { on: true, y: 20 };
+      WB.cursor.y = Math.max(0, Math.min(80, (WB.cursor.y == null ? 20 : WB.cursor.y) + d));
       store.set('elamer.wb.cursor', WB.cursor);
       toast('ارتفاع المؤشر ' + ar(WB.cursor.y) + ' بكسل');
     }
@@ -4267,7 +4267,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     inp.click();
   }
 
-  function wbOffY() { return (WB.cursor && WB.cursor.on) ? (WB.cursor.y || 50) / ((WB.view && WB.view.s) || 1) : 0; }
+  function wbOffY() { return (WB.cursor && WB.cursor.on) ? (WB.cursor.y == null ? 20 : WB.cursor.y) / ((WB.view && WB.view.s) || 1) : 0; }
   function wbDrawPoint(e, raw) {
     var w = raw || { x: 0, y: 0 };
     return { x: w.x, y: w.y - wbOffY() };
@@ -4278,7 +4278,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!show || !WB.cursor || !WB.cursor.on) { nib.hidden = true; return; }
     nib.hidden = false;
     nib.style.left = Math.round(e.clientX) + 'px';
-    nib.style.top = Math.round(e.clientY - (WB.cursor.y || 50)) + 'px';
+    nib.style.top = Math.round(e.clientY - (WB.cursor.y == null ? 20 : WB.cursor.y)) + 'px';
   }
 
   function wbEraseAt(w) {
