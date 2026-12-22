@@ -3107,8 +3107,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var png = document.getElementById('wbPng');
     if (png) png.addEventListener('click', function () {
       var cv2 = document.getElementById('wbCanvas');
+      var fl = document.createElement('canvas'); fl.width = cv2.width; fl.height = cv2.height;
+      var fx = fl.getContext('2d'); fx.fillStyle = '#ffffff'; fx.fillRect(0, 0, fl.width, fl.height); fx.drawImage(cv2, 0, 0);
       var a = document.createElement('a');
-      a.href = cv2.toDataURL('image/png'); a.download = 'el-amer-board-' + Date.now() + '.png';
+      a.href = fl.toDataURL('image/png'); a.download = 'el-amer-board-' + Date.now() + '.png';
       document.body.appendChild(a); a.click(); a.remove();
       toast('اتنزلت الصورة');
     });
@@ -3215,8 +3217,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!examId) { toast('اختار الدرس الأول'); return; }
     store.set('elamer.wb.exam', examId);
     var cv = document.getElementById('wbCanvas');
-    var img = cv.toDataURL('image/jpeg', 0.72);
-    if (img.length > 850000) img = cv.toDataURL('image/jpeg', 0.5);
+    var flat = document.createElement('canvas');
+    flat.width = cv.width; flat.height = cv.height;
+    var fctx = flat.getContext('2d');
+    fctx.fillStyle = '#ffffff'; fctx.fillRect(0, 0, flat.width, flat.height);
+    fctx.drawImage(cv, 0, 0);
+    var img = flat.toDataURL('image/jpeg', 0.72);
+    if (img.length > 850000) img = flat.toDataURL('image/jpeg', 0.5);
     var txt = JSON.stringify(wbItems().filter(function (i) { return i.type === 'text'; }));
     if (out) out.innerHTML = '<div class="note">بيحفظ…</div>';
     fbToken(function (tok) {
