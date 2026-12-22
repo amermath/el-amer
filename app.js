@@ -2067,6 +2067,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '</div>';
     }
     var html = hubHead('أدوات', 'كل الامتحانات والتدريبات والأدوات', '#/');
+    html += '<div class="grouphead">التطبيق</div><div class="study-shortcuts">' +
+      '<button class="btn" id="installBtn2" type="button">تثبيت التطبيق على الشاشة الرئيسية</button>' +
+      '</div>';
     html += group('أدوات سريعة', [
       ['آلة حاسبة علمية', '#/calc'],
       ['السبورة', '#/wb']
@@ -6839,22 +6842,51 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
   }
 
+  function isStandaloneApp() {
+    try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
+    if (navigator.standalone === true) return true;
+    try { if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true; } catch (e) {}
+    return false;
+  }
+  function inAppBrowser() {
+    var ua = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|MicroMessenger|Twitter|Snapchat|TikTok|; wv\)/i.test(ua);
+  }
+  function openInstallSheet() {
+    var sheet = document.getElementById('installSheet');
+    if (!sheet) return;
+    var lead = sheet.querySelector('.sheet__lead');
+    if (lead && !document.getElementById('installInApp')) {
+      var note = document.createElement('p');
+      note.id = 'installInApp';
+      note.className = 'sheet__lead';
+      note.style.cssText = 'background:#FFF6E0;border:1.5px solid #E8C879;color:#7A5A12;border-radius:10px;padding:8px 10px;font-weight:800';
+      note.textContent = 'أنت فاتح اللينك من جوه تطبيق تاني (واتساب/فيسبوك). لازم تفتحه في كروم أو سفاري الأول، وبعدين تثبّته.';
+      note.hidden = !inAppBrowser();
+      lead.parentNode.insertBefore(note, lead.nextSibling);
+    }
+    sheet.hidden = false;
+  }
+  function doInstall() {
+    if (deferredPrompt) {
+      try { deferredPrompt.prompt(); } catch (e) {}
+      deferredPrompt = null;
+      return true;
+    }
+    openInstallSheet();
+    return false;
+  }
   function bindChrome() {
     var installBtn = document.getElementById('installBtn');
     if (installBtn) {
-      var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-      if (standalone) installBtn.hidden = true;
-      else if (deferredPrompt || /iPad|iPhone|iPod/.test(navigator.userAgent)) installBtn.hidden = false;
-      installBtn.addEventListener('click', function () {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          deferredPrompt = null;
-          installBtn.hidden = true;
-        } else {
-          var sheet = document.getElementById('installSheet');
-          if (sheet) sheet.hidden = false;
-        }
-      });
+      if (isStandaloneApp()) installBtn.hidden = true;
+      else installBtn.hidden = false;
+      installBtn.addEventListener('click', function () { doInstall(); });
+    }
+    var installBtn2 = document.getElementById('installBtn2');
+    if (installBtn2) {
+      if (isStandaloneApp()) installBtn2.hidden = true;
+      installBtn2.addEventListener('click', function () { doInstall(); });
     }
     var remindToggle = document.getElementById('remindToggle');
     if (remindToggle) remindToggle.addEventListener('click', function () {
@@ -6909,6 +6941,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     deferredPrompt = e;
     var b = document.getElementById('installBtn');
     if (b) b.hidden = false;
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    ['installBtn', 'installBtn2'].forEach(function (id) { var b = document.getElementById(id); if (b) b.hidden = true; });
+    try { toast('اتثبت التطبيق — هتلاقيه على الشاشة الرئيسية'); } catch (e) {}
   });
 
   /* offline banner */
