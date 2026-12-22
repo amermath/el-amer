@@ -3280,8 +3280,17 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WBCTX = WBCV.getContext('2d');
   }
 
+  function wbSanitizeView() {
+    var v = WB.view || (WB.view = { s: 1, x: 0, y: 0 });
+    if (!isFinite(v.s) || v.s <= 0) v.s = 1;
+    if (!isFinite(v.x)) v.x = 0;
+    if (!isFinite(v.y)) v.y = 0;
+    if (!isFinite(WB.size) || WB.size <= 0) WB.size = 4;
+    if (!isFinite(WB.cur) || WB.cur < 0 || WB.cur >= (WB.pages || []).length) WB.cur = 0;
+  }
   function wbPaint(extra) {
     if (!WBCTX || !WBCV) return;
+    wbSanitizeView();
     var v = WB.view, dpr = WB.dpr || 1;
     WBCTX.setTransform(1, 0, 0, 1, 0, 0);
     WBCTX.clearRect(0, 0, WBCV.width, WBCV.height);
@@ -3636,9 +3645,23 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       ctx.restore();
     }
 
-    cv.addEventListener('pointerdown', function (e) {
+    function wbErr(msg) {
+      try {
+        if (window.__wbErrShown) return;
+        window.__wbErrShown = 1;
+        toast('خطأ في السبورة: ' + msg);
+      } catch (x) {}
+    }
+    function wbSafe(fn) {
+      return function (ev) {
+        try { return fn.call(this, ev); }
+        catch (err) { try { console.error('[wb]', err); } catch (x) {} wbErr((err && err.message) ? err.message : String(err)); }
+      };
+    }
+    function wbDown(e) {
       e.preventDefault();
-      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      wbSanitizeView();
+      if (e.pointerType !== 'touch') { try { cv.setPointerCapture(e.pointerId); } catch (err) {} }
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       var ids = Object.keys(pointers);
       if (ids.length === 2) {
@@ -3681,9 +3704,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       mode = 'shape';
       startW = w; startPage = WB.cur; cur = null;
-    });
+    }
 
-    cv.addEventListener('pointermove', function (e) {
+    function wbMove(e) {
       if (!pointers[e.pointerId]) return;
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       if (WB.cursor && WB.cursor.on && mode && mode !== 'pan' && mode !== 'pinch') wbNib(e, true);
@@ -3750,7 +3773,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         ctx.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.x, dpr * v.y);
         wbDrawItems(ctx, [{ type: 'shape', sh: WB.tool, c: WB.color, s: WB.size, x1: startW.x, y1: startW.y, x2: w2.x, y2: w2.y }]);
       }
-    });
+    }
 
     function endPointer(e) {
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
@@ -3795,10 +3818,33 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       mode = null;
       wbPaint();
     }
-    cv.addEventListener('pointerup', endPointer);
-    cv.addEventListener('pointercancel', endPointer);
-    window.addEventListener('pointerup', function (e) { if (pointers[e.pointerId]) endPointer(e); });
-    window.addEventListener('pointercancel', function (e) { if (pointers[e.pointerId]) endPointer(e); });
+    cv.addEventListener('pointerdown', wbSafe(wbDown), { passive: false });
+    cv.addEventListener('pointermove', wbSafe(wbMove), { passive: false });
+    cv.addEventListener('pointerup', wbSafe(endPointer));
+    cv.addEventListener('pointercancel', wbSafe(endPointer));
+    window.addEventListener('pointerup', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
+    window.addEventListener('pointercancel', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
+    if (!window.PointerEvent) {
+      var wbTS = function (fn, isEnd) {
+        return function (ev) {
+          var pt = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]);
+          if (!pt) return;
+          try { ev.preventDefault(); } catch (x) {}
+          fn({ clientX: pt.clientX, clientY: pt.clientY, pointerId: 1, pointerType: 'touch', pressure: (pt.force || 0.5), timeStamp: ev.timeStamp, preventDefault: function () {}, getCoalescedEvents: null });
+        };
+      };
+      cv.addEventListener('touchstart', wbSafe(wbTS(wbDown)), { passive: false });
+      cv.addEventListener('touchmove', wbSafe(wbTS(wbMove)), { passive: false });
+      cv.addEventListener('touchend', wbSafe(wbTS(endPointer, 1)), { passive: false });
+      cv.addEventListener('touchcancel', wbSafe(wbTS(endPointer, 1)), { passive: false });
+    }
+    if (!window.__wbErrHook) {
+      window.__wbErrHook = 1;
+      window.addEventListener('error', function (ev) {
+        try { if (String(location.hash).indexOf('/wb') < 0) return; } catch (x) {}
+        wbErr(((ev && ev.message) || 'خطأ') + ' — ' + String((ev && ev.filename) || '').split('/').pop() + ':' + ((ev && ev.lineno) || 0));
+      });
+    }
 
     var bar = document.getElementById('wbxMorePanel');
     var more = document.getElementById('wbxMore');
