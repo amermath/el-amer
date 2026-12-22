@@ -3563,6 +3563,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     paintMinuteResult(byTime);
   }
 
+  function minCode(score, total, grade) {
+    var g = String(grade || '').toUpperCase();
+    var d = dayString(new Date()).replace(/-/g, '').slice(2);
+    return 'AM1-' + g + '-' + score + 'of' + total + '-' + d;
+  }
+
   function minCertCanvas(name, score, total, grade) {
     var W = 1000, H = 700;
     var c = document.createElement('canvas');
@@ -3616,7 +3622,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<button class="btn btn--block" id="minWa" type="button">ابعت على واتساب</button>' +
       '<button class="btn btn--block" id="minAgain" type="button">جرّب تاني</button>' +
       '</div>' +
-      '<label class="minres__pub"><input type="checkbox" id="minPub"> انشر نتيجتك في لوحة الشرف (اختياري — بكود بس، من غير اسم)</label>' +
+      '<div class="minres__code"><div class="minres__codelbl">كود نتيجتك — ابعته للمستر على واتساب لو حب (مفيش أي رفع تلقائي)</div>' +
+      '<code id="minCode">' + esc(minCode(ok, n, MIN.grade)) + '</code>' +
+      '<button class="btn btn--sm" id="minCopyCode" type="button">انسخ الكود</button></div>' +
       '</div>';
     var img = document.getElementById('minCert');
     function draw() {
@@ -3646,14 +3654,16 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
     });
     document.getElementById('minAgain').addEventListener('click', function () { startMinute(); });
-    document.getElementById('minPub').addEventListener('change', function () {
-      if (!this.checked) return;
-      var code = 'AM-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-      var self = this;
-      fbAdd('min1', { code: code, score: ok, total: n, grade: MIN.grade, at: dayString(new Date()) }, function (r) {
-        toast(r ? 'اتنشرت نتيجتك بكود ' + code : 'مش قادر ينشر دلوقتي');
-        if (!r) self.checked = false;
-      });
+    try {
+      var h = store.get('elamer.min1.hist', []) || [];
+      h.unshift({ s: ok, n: n, g: MIN.grade, at: dayString(new Date()) });
+      store.set('elamer.min1.hist', h.slice(0, 20));
+    } catch (e) {}
+    var cc = document.getElementById('minCopyCode');
+    if (cc) cc.addEventListener('click', function () {
+      var c = minCode(ok, n, MIN.grade);
+      if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { toast('اتنسخ الكود'); }, function () { toast(c); });
+      else toast(c);
     });
     window.scrollTo(0, 0);
   }
