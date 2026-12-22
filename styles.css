@@ -716,3 +716,5 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .calc__hi{text-align:right;background:#FBF9F2;border:1px solid #E7E2D4;border-radius:10px;padding:9px 12px;font-size:13.5px;color:#3A4A66;font-family:inherit;cursor:pointer}
 .calc__hi b{color:#14213d}
 .calc__empty{font-size:13px;color:#8A8676;padding:6px 2px}
+
+.calc__res--err{color:#FFB4A8;font-size:22px}

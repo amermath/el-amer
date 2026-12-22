@@ -1356,7 +1356,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
 
   /* ---------------- آلة حاسبة علمية ---------------- */
-  var CALC = { expr: '', res: 0, mem: 0, deg: true, hist: [] };
+  var CALC = { expr: '', res: 0, mem: 0, deg: true, hist: [], err: '' };
 
   function calcDigitsHindi() {
     var v = store.get('elamer.calc.digits', null);
@@ -1483,7 +1483,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   function calcRefresh() {
     var e = document.getElementById('calcExp'), r = document.getElementById('calcRes');
     if (e) e.textContent = calcShow(CALC.expr || '');
-    if (r) r.textContent = calcShow(calcFmt(CALC.res));
+    if (r) { r.textContent = CALC.err ? CALC.err : calcShow(calcFmt(CALC.res)); r.classList.toggle('calc__res--err', !!CALC.err); }
     var m = document.getElementById('calcMem');
     if (m) m.textContent = calcShow(calcFmt(CALC.mem));
     var mo = document.getElementById('calcMode');
@@ -1501,12 +1501,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }).join('');
   }
   function calcKey(k) {
+    CALC.err = '';
     if (k === 'C') { CALC.expr = ''; CALC.res = 0; calcRefresh(); return; }
     if (k === 'B') { CALC.expr = CALC.expr.slice(0, -1); calcRefresh(); return; }
     if (k === '=') {
       if (!CALC.expr.trim()) return;
       var out = calcRun(CALC.expr);
-      if (!out.ok) { toast(out.msg); return; }
+      if (!out.ok) { CALC.err = out.msg; calcRefresh(); toast(out.msg); return; }
       CALC.res = out.v;
       var line = { e: CALC.expr, r: calcFmt(out.v) };
       CALC.hist = ([line].concat(CALC.hist || [])).slice(0, 20);
