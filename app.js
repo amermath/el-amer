@@ -3791,7 +3791,6 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     for (var i = items.length - 1; i >= 0; i--) {
       if (wbHitItem(items[i], w, tol)) {
         wbSnap();
-        WB.redo.push(items[i]);
         items.splice(i, 1);
         WB.sel = null;
         wbPersist(); wbPaint();
