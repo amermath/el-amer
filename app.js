@@ -3186,6 +3186,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbOffUp">أعلى +</button>' +
           '<button class="wbx__b" id="wbOffDown">أقل −</button>' +
           '<button class="wbx__b" id="wbPdfOpen">📄 افتح PDF</button>' +
+          '<button class="wbx__b" id="wbPdfClear">🗑 امسح الملف</button>' +
           '<button class="wbx__b" id="wbPng">صورة</button>' +
           '<button class="wbx__b" id="wbPdf">PDF</button>' +
           '<button class="wbx__b" id="wbSaveLesson">💾 حفظ على الدرس</button>' +
@@ -3231,6 +3232,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     wbBind();
     wbResize();
     if (WBPDF.doc) wbRenderPdfPage(WB.cur, wbPaint);
+    else wbRestorePdf();
     wbPaint();
     try {
       if (document.fonts && document.fonts.load) {
@@ -3806,6 +3808,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (zr) zr.addEventListener('click', function () { WB.view = { s: 1, x: 0, y: 0 }; wbPaint(); });
     var pdfOpen = document.getElementById('wbPdfOpen');
     if (pdfOpen) pdfOpen.addEventListener('click', wbPickPdf);
+    var pdfClear = document.getElementById('wbPdfClear');
+    if (pdfClear) pdfClear.addEventListener('click', wbClearPdf);
     var png = document.getElementById('wbPng');
     if (png) png.addEventListener('click', function () {
       var url = wbExportImage('png');
@@ -3873,7 +3877,95 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var bb = wbItemBox(it);
     return !!bb && w.x >= bb.x - tol && w.x <= bb.x + bb.w + tol && w.y >= bb.y - tol && w.y <= bb.y + bb.h + tol;
   }
-  var WBPDF = { doc: null, bgs: {}, name: '' };
+  var WBPDF = { doc: null, bgs: {}, name: '', tried: false, bytes: 0 };
+  var WBIDB_NAME = 'elamer-wb', WBIDB_STORE = 'pdf', WBIDB_KEY = 'current', WBPDF_MAX = 50 * 1024 * 1024;
+
+  function wbIdb() {
+    return new Promise(function (res, rej) {
+      try {
+        var rq = indexedDB.open(WBIDB_NAME, 1);
+        rq.onupgradeneeded = function () { try { rq.result.createObjectStore(WBIDB_STORE); } catch (e) {} };
+        rq.onsuccess = function () { res(rq.result); };
+        rq.onerror = function () { rej(rq.error); };
+      } catch (e) { rej(e); }
+    });
+  }
+  function wbIdbPut(obj) {
+    return wbIdb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(WBIDB_STORE, 'readwrite');
+        tx.objectStore(WBIDB_STORE).put(obj, WBIDB_KEY);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function wbIdbGet() {
+    return wbIdb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(WBIDB_STORE, 'readonly');
+        var rq = tx.objectStore(WBIDB_STORE).get(WBIDB_KEY);
+        rq.onsuccess = function () { res(rq.result || null); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    });
+  }
+  function wbIdbClear() {
+    return wbIdb().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction(WBIDB_STORE, 'readwrite');
+        tx.objectStore(WBIDB_STORE).delete(WBIDB_KEY);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    });
+  }
+
+  function wbOpenPdfBytes(bytes, name, opts) {
+    opts = opts || {};
+    wbLoadPdfLib(function () {
+      window.pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise.then(function (doc) {
+        WBPDF.doc = doc; WBPDF.bgs = {}; WBPDF.name = name || 'PDF'; WBPDF.bytes = bytes.byteLength || 0;
+        if (!opts.keepPages) {
+          var pages = [];
+          for (var i = 1; i <= doc.numPages; i++) pages.push({ items: [], pdf: i });
+          WB.pages = pages; WB.cur = 0; WB.view = { s: 1, x: 0, y: 0 }; WB.hist = []; WB.future = [];
+          wbPersist();
+        } else if (WB.cur > doc.numPages - 1) {
+          WB.cur = 0;
+        }
+        wbRenderPdfPage(WB.cur, function () {
+          renderWb();
+          wbFitPage();
+          toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
+        });
+        if (bytes.byteLength <= WBPDF_MAX) {
+          wbIdbPut({ name: WBPDF.name, bytes: bytes, at: Date.now() }).catch(function () {});
+        } else {
+          toast('الملف أكبر من ٥٠ ميجا — فتحته بس مش هيفضل محفوظ بعد ما تقفل الصفحة');
+        }
+      }).catch(function () { toast('الملف مش مقروء كـPDF'); });
+    });
+  }
+
+  function wbRestorePdf() {
+    if (WBPDF.tried) return;
+    WBPDF.tried = true;
+    wbIdbGet().then(function (row) {
+      if (!row || !row.bytes) return;
+      wbOpenPdfBytes(row.bytes, row.name, { keepPages: true });
+    }).catch(function () {});
+  }
+
+  function wbClearPdf() {
+    wbIdbClear();
+    WBPDF.doc = null; WBPDF.bgs = {}; WBPDF.name = ''; WBPDF.bytes = 0;
+    var pages = WB.pages;
+    for (var i = 0; i < pages.length; i++) delete pages[i].pdf;
+    wbPersist();
+    wbPaint();
+    toast('الملف اتشال من الجهاز — رسمك زي ما هو');
+  }
 
   function wbLoadPdfLib(cb) {
     if (window.pdfjsLib) { cb(); return; }
@@ -3929,22 +4021,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (!f) return;
       toast('بيفتح الملف…');
       var fr = new FileReader();
-      fr.onload = function () {
-        wbLoadPdfLib(function () {
-          window.pdfjsLib.getDocument({ data: new Uint8Array(fr.result) }).promise.then(function (doc) {
-            WBPDF.doc = doc; WBPDF.bgs = {}; WBPDF.name = f.name || 'PDF';
-            var pages = [];
-            for (var i = 1; i <= doc.numPages; i++) pages.push({ items: [], pdf: i });
-            WB.pages = pages; WB.cur = 0; WB.view = { s: 1, x: 0, y: 0 }; WB.hist = []; WB.future = [];
-            wbPersist();
-            wbRenderPdfPage(0, function () {
-              renderWb();
-              wbFitPage();
-              toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
-            });
-          }).catch(function () { toast('الملف مش مقروء كـPDF'); });
-        });
-      };
+      fr.onload = function () { wbOpenPdfBytes(fr.result, f.name); };
       fr.readAsArrayBuffer(f);
     };
     inp.click();
