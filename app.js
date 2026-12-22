@@ -1538,8 +1538,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var dv = store.get('elamer.calc.deg', null);
     if (dv === true || dv === false) CALC.deg = dv;
     CALC.hist = store.get('elamer.calc.hist', []) || [];
-    var sci = [['sin', 'sin'], ['cos', 'cos'], ['tan', 'tan'], ['ln', 'ln'], ['log', 'log'],
-      ['asin', 'sin⁻¹'], ['acos', 'cos⁻¹'], ['atan', 'tan⁻¹'], ['sqrt(', '√'], ['^', 'xʸ'],
+    var sci = [['sin(', 'sin'], ['cos(', 'cos'], ['tan(', 'tan'], ['ln(', 'ln'], ['log(', 'log'],
+      ['asin(', 'sin⁻¹'], ['acos(', 'cos⁻¹'], ['atan(', 'tan⁻¹'], ['sqrt(', '√'], ['^', 'xʸ'],
       ['π', 'π'], ['e', 'e'], ['^2', 'x²'], ['INV', '1/x'], ['%', '%'],
       ['(', '('], [')', ')'], ['!', 'n!'], ['C', 'C'], ['B', '⌫']];
     var pad = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
