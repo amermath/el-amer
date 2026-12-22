@@ -4028,6 +4028,18 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     });
   }
 
+  function wbEnsureInteractive() {
+    try {
+      var cv = document.getElementById('wbCanvas');
+      if (cv) { cv.style.pointerEvents = 'auto'; cv.style.touchAction = 'none'; }
+      var db = document.getElementById('wbDocs'); if (db) { db.hidden = true; db.style.pointerEvents = 'none'; }
+      var sc = document.getElementById('wbScrim'); if (sc) { sc.hidden = true; sc.style.pointerEvents = 'none'; }
+      var sh = document.getElementById('wbxMorePanel'); if (sh) { sh.hidden = true; sh.style.pointerEvents = 'none'; }
+      document.body.classList.add('wb-open');
+      wbPaint();
+    } catch (e) {}
+  }
+
   function wbStorePdf(bytes, name) {
     try {
       if (!bytes || !bytes.byteLength) return;
@@ -4057,6 +4069,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         } else if (WB.cur > doc.numPages - 1) {
           WB.cur = 0;
         }
+        wbEnsureInteractive();
         wbRenderPdfPage(WB.cur, function () {
           if (document.getElementById('wbCanvas') && WBCTX) {
             var pn = document.getElementById('wbPageNo');
@@ -4068,7 +4081,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           }
           toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
         });
-      }).catch(function () { toast('الملف مش مقروء كـPDF'); });
+      }).catch(function () { toast('الملف مش مقروء كـPDF'); wbEnsureInteractive(); });
     });
   }
 
@@ -4218,9 +4231,15 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var box = document.getElementById('wbDocs');
       if (box) box.hidden = true;
       toast('بيفتح المذكرة…');
-      fetch(d.file).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      fetch(d.file).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
         wbOpenPdfBytes(buf, d.title || d.file);
-      }).catch(function () { toast('مش قادر أفتح الملف — اتأكد من النت'); });
+      }).catch(function () {
+        toast('مش قادر أفتح المذكرة — اتأكد من النت');
+        wbEnsureInteractive();
+      });
     });
   }
 
@@ -4242,6 +4261,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       toast('بيفتح الملف…');
       var fr = new FileReader();
       fr.onload = function () { wbOpenPdfBytes(fr.result, f.name); };
+      fr.onerror = function () { toast('مش قادر أقرا الملف'); wbEnsureInteractive(); };
       fr.readAsArrayBuffer(f);
     };
     inp.click();
