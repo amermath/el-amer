@@ -3721,67 +3721,57 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     document.addEventListener('gesturestart', function (e) { if (document.getElementById('wbCanvas')) e.preventDefault(); }, { passive: false });
   }
 
-  function wbEraseAt(w) {
-    var items = wbItems();
-    for (var i = items.length - 1; i >= 0; i--) {
-      var it = items[i], hit = false;
-      if (it.type === 'stroke') {
-        for (var j = 0; j < it.p.length; j++) if (Math.hypot(it.p[j].x - w.x, it.p[j].y - w.y) < 22) { hit = true; break; }
-      } else if (it.type === 'text') {
-        if (Math.abs(it.x - w.x) < 90 && Math.abs(it.y - w.y) < 45) hit = true;
-      } else if (it.type === 'image') {
-        if (w.x > it.x && w.x < it.x + it.w && w.y > it.y && w.y < it.y + it.h) hit = true;
-      }
-      if (hit) { items.splice(i, 1); wbPersist(); wbPaint(); return; }
+  function wbSegDist(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    var t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }
+  function wbHitItem(it, w, tol) {
+    if (!it) return false;
+    if (it.type === 'stroke') {
+      var p = it.p;
+      for (var i = 0; i < p.length; i++) if (Math.hypot(p[i].x - w.x, p[i].y - w.y) < tol + (it.s || 4) / 2) return true;
+      for (var j = 1; j < p.length; j++) if (wbSegDist(w.x, w.y, p[j - 1].x, p[j - 1].y, p[j].x, p[j].y) < tol + (it.s || 4) / 2) return true;
+      return false;
     }
+    if (it.type === 'shape') {
+      var x1 = it.x1, y1 = it.y1, x2 = it.x2, y2 = it.y2, tt = tol + (it.s || 4) / 2;
+      if (it.sh === 'line') return wbSegDist(w.x, w.y, x1, y1, x2, y2) < tt;
+      if (it.sh === 'circle') { var rr = Math.hypot(x2 - x1, y2 - y1); return Math.abs(Math.hypot(w.x - x1, w.y - y1) - rr) < tt; }
+      if (it.sh === 'tri') {
+        return wbSegDist(w.x, w.y, (x1 + x2) / 2, y1, x2, y2) < tt ||
+          wbSegDist(w.x, w.y, x2, y2, x1, y2) < tt ||
+          wbSegDist(w.x, w.y, x1, y2, (x1 + x2) / 2, y1) < tt;
+      }
+      if (it.sh === 'angle') {
+        return wbSegDist(w.x, w.y, x1, y2, x1, y1) < tt || wbSegDist(w.x, w.y, x1, y2, x2, y2) < tt;
+      }
+      if (it.sh === 'axes') {
+        return wbSegDist(w.x, w.y, x1, y2, x2, y2) < tt || wbSegDist(w.x, w.y, x1, y2, x1, y1) < tt;
+      }
+      if (it.sh === 'rect') {
+        var rx1 = Math.min(x1, x2), ry1 = Math.min(y1, y2), rx2 = Math.max(x1, x2), ry2 = Math.max(y1, y2);
+        return wbSegDist(w.x, w.y, rx1, ry1, rx2, ry1) < tt || wbSegDist(w.x, w.y, rx2, ry1, rx2, ry2) < tt ||
+          wbSegDist(w.x, w.y, rx2, ry2, rx1, ry2) < tt || wbSegDist(w.x, w.y, rx1, ry2, rx1, ry1) < tt;
+      }
+      var b = wbItemBox(it);
+      return !!b && w.x >= b.x - tt && w.x <= b.x + b.w + tt && w.y >= b.y - tt && w.y <= b.y + b.h + tt;
+    }
+    var bb = wbItemBox(it);
+    return !!bb && w.x >= bb.x - tol && w.x <= bb.x + bb.w + tol && w.y >= bb.y - tol && w.y <= bb.y + bb.h + tol;
   }
-
-  function wbOpenEditor() {
-    var box = document.getElementById('wbEditor');
-    var inp = document.getElementById('wbInput');
-    if (!box || !inp) return;
-    var wasHidden = box.hidden;
-    box.hidden = false;
-    WB.edSize = WB.edSize || 30;
-    if (wasHidden) inp.value = '';
-    wbPreview();
-    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
-  }
-  function wbCloseEditor() {
-    var box = document.getElementById('wbEditor');
-    if (box) box.hidden = true;
-  }
-  function wbPreview() {
-    var cv = document.getElementById('wbPreviewCv'), inp = document.getElementById('wbInput');
-    if (!cv || !inp) return;
-    var x = cv.getContext('2d');
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    x.clearRect(0, 0, cv.width, cv.height);
-    x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
-    var t = inp.value;
-    if (!t) return;
-    wbDrawText(x, { t: t, x: cv.width / 2, y: cv.height / 2, s: Math.min(40, WB.edSize || 30), c: WB.color, mw: cv.width - 20 });
-  }
-  function wbPlaceText() {
-    var inp = document.getElementById('wbInput');
-    var t = inp ? inp.value : '';
-    if (!t) return;
-    var at = WB.textAt || { x: (WBCV.clientWidth / 2 - WB.view.x) / WB.view.s, y: (WBCV.clientHeight / 2 - WB.view.y) / WB.view.s };
-    var worldW = WBCV ? (WBCV.clientWidth / ((WB.view && WB.view.s) || 1)) : 800;
-    wbItems().push({ type: 'text', t: t, x: at.x, y: at.y, c: WB.color, s: WB.edSize || 30, mw: Math.round(worldW * 0.9) });
-    WB.textAt = null;
-    wbCloseEditor();
-    wbPersist(); wbPaint();
-  }
-  function wbLastPlace() {
-    var items = wbItems();
-    if (!items.length) { toast('لسه مفيش حاجة على اللوحة'); return; }
-    var last = items[items.length - 1], b = wbItemBox(last);
-    if (!b) return;
-    var cxw = b.x + b.w / 2, cyw = b.y + b.h / 2;
-    WB.view.x = WBCV.clientWidth / 2 - cxw * WB.view.s;
-    WB.view.y = WBCV.clientHeight / 2 - cyw * WB.view.s;
-    wbPaint();
+  function wbEraseAt(w) {
+    var items = wbItems(), tol = Math.max(14, 20 / ((WB.view && WB.view.s) || 1));
+    for (var i = items.length - 1; i >= 0; i--) {
+      if (wbHitItem(items[i], w, tol)) {
+        WB.redo = WB.redo || [];
+        WB.redo.push(items[i]);
+        items.splice(i, 1);
+        WB.sel = null;
+        wbPersist(); wbPaint();
+        return;
+      }
+    }
   }
 
   function wbAddText(w) {
