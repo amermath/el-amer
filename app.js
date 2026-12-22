@@ -3184,6 +3184,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbOffset">🖊 مؤشر</button>' +
           '<button class="wbx__b" id="wbOffUp">أعلى +</button>' +
           '<button class="wbx__b" id="wbOffDown">أقل −</button>' +
+          '<button class="wbx__b" id="wbPdfOpen">📄 افتح PDF</button>' +
           '<button class="wbx__b" id="wbPng">صورة</button>' +
           '<button class="wbx__b" id="wbPdf">PDF</button>' +
           '<button class="wbx__b" id="wbSaveLesson">💾 حفظ على الدرس</button>' +
@@ -3228,6 +3229,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     document.title = 'السبورة · مستر عامر';
     wbBind();
     wbResize();
+    if (WBPDF.doc) wbRenderPdfPage(WB.cur, wbPaint);
     wbPaint();
     try {
       if (document.fonts && document.fonts.load) {
@@ -3259,6 +3261,16 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WBCTX.setTransform(1, 0, 0, 1, 0, 0);
     WBCTX.clearRect(0, 0, WBCV.width, WBCV.height);
     WBCTX.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.x, dpr * v.y);
+    var bgp = wbPageBg();
+    if (bgp) {
+      if (!bgp._img) {
+        var bim = new Image();
+        bim.onload = function () { bgp._img = bim; wbPaint(); };
+        bim.src = bgp.src;
+      } else {
+        WBCTX.drawImage(bgp._img, 0, 0, bgp.w, bgp.h);
+      }
+    }
     wbDrawItems(WBCTX, extra ? wbItems().concat([extra]) : wbItems());
     var selIt = WB.sel == null ? null : wbItems()[WB.sel];
     if (selIt) {
@@ -3789,6 +3801,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (np) np.addEventListener('click', function () { WB.pages.push({ items: [] }); WB.cur = WB.pages.length - 1; WB.view = { s: 1, x: 0, y: 0 }; wbPersist(); renderWb(); });
     var zr = document.getElementById('wbZoomReset');
     if (zr) zr.addEventListener('click', function () { WB.view = { s: 1, x: 0, y: 0 }; wbPaint(); });
+    var pdfOpen = document.getElementById('wbPdfOpen');
+    if (pdfOpen) pdfOpen.addEventListener('click', wbPickPdf);
     var png = document.getElementById('wbPng');
     if (png) png.addEventListener('click', function () {
       var url = wbExportImage('png');
@@ -3856,6 +3870,74 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var bb = wbItemBox(it);
     return !!bb && w.x >= bb.x - tol && w.x <= bb.x + bb.w + tol && w.y >= bb.y - tol && w.y <= bb.y + bb.h + tol;
   }
+  var WBPDF = { doc: null, bgs: {}, name: '' };
+
+  function wbLoadPdfLib(cb) {
+    if (window.pdfjsLib) { cb(); return; }
+    var sc = document.createElement('script');
+    sc.src = 'vendor/pdf.min.js';
+    sc.onload = function () {
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js'; } catch (e) {}
+      cb();
+    };
+    sc.onerror = function () { toast('مش قادر أحمّل قارئ الـPDF'); };
+    document.head.appendChild(sc);
+  }
+
+  function wbRenderPdfPage(i, cb) {
+    var doc = WBPDF.doc;
+    if (!doc) { if (cb) cb(); return; }
+    if (WBPDF.bgs[i]) { if (cb) cb(); return; }
+    doc.getPage(i + 1).then(function (page) {
+      var base = page.getViewport({ scale: 1 });
+      var scale = Math.min(2, 1200 / Math.max(1, base.width));
+      var vp = page.getViewport({ scale: scale });
+      var c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      var x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      page.render({ canvasContext: x, viewport: vp }).promise.then(function () {
+        WBPDF.bgs[i] = { src: c.toDataURL('image/jpeg', 0.82), w: c.width, h: c.height };
+        if (cb) cb();
+      });
+    }).catch(function () { if (cb) cb(); });
+  }
+
+  function wbPageBg() {
+    if (!WBPDF.doc) return null;
+    var pg = WB.pages[WB.cur];
+    if (!pg || !pg.pdf) return null;
+    return WBPDF.bgs[pg.pdf - 1] || null;
+  }
+
+  function wbPickPdf() {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/pdf';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      toast('بيفتح الملف…');
+      var fr = new FileReader();
+      fr.onload = function () {
+        wbLoadPdfLib(function () {
+          window.pdfjsLib.getDocument({ data: new Uint8Array(fr.result) }).promise.then(function (doc) {
+            WBPDF.doc = doc; WBPDF.bgs = {}; WBPDF.name = f.name || 'PDF';
+            var pages = [];
+            for (var i = 1; i <= doc.numPages; i++) pages.push({ items: [], pdf: i });
+            WB.pages = pages; WB.cur = 0; WB.view = { s: 1, x: 0, y: 0 }; WB.hist = []; WB.future = [];
+            wbPersist();
+            wbRenderPdfPage(0, function () {
+              renderWb();
+              toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
+            });
+          }).catch(function () { toast('الملف مش مقروء كـPDF'); });
+        });
+      };
+      fr.readAsArrayBuffer(f);
+    };
+    inp.click();
+  }
+
   function wbOffY() { return (WB.cursor && WB.cursor.on) ? (WB.cursor.y || 50) / ((WB.view && WB.view.s) || 1) : 0; }
   function wbDrawPoint(e, raw) {
     var w = raw || { x: 0, y: 0 };
@@ -3974,24 +4056,31 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     return { x: x1 - pad, y: y1 - pad, w: Math.max(300, x2 - x1 + pad * 2), h: Math.max(300, y2 - y1 + pad * 2) };
   }
 
-  function wbRenderPage(items, scale) {
-    var b = wbBounds(items);
+  function wbRenderPage(items, scale, bg) {
+    var b = bg ? { x: 0, y: 0, w: bg.w, h: bg.h } : wbBounds(items);
     var c = document.createElement('canvas');
     c.width = Math.floor(b.w * scale); c.height = Math.floor(b.h * scale);
     var x = c.getContext('2d');
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
     x.setTransform(scale, 0, 0, scale, -b.x * scale, -b.y * scale);
+    if (bg) {
+      if (bg._img) x.drawImage(bg._img, 0, 0, bg.w, bg.h);
+      else { var im = new Image(); im.src = bg.src; try { x.drawImage(im, 0, 0, bg.w, bg.h); } catch (e) {} }
+    }
     wbDrawItems(x, items);
     return c;
   }
 
   function wbExportImage(kind) {
-    var c = wbRenderPage(wbItems(), 2);
+    var c = wbRenderPage(wbItems(), 2, wbPageBg());
     return kind === 'png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85);
   }
 
   function wbExportPdf() {
-    var imgs = WB.pages.map(function (pg) { return wbRenderPage(pg.items, 1.6).toDataURL('image/jpeg', 0.85); });
+    var imgs = WB.pages.map(function (pg, pi) {
+      var bg = (WBPDF.doc && pg.pdf) ? (WBPDF.bgs[pg.pdf - 1] || null) : null;
+      return wbRenderPage(pg.items, 1.6, bg).toDataURL('image/jpeg', 0.85);
+    });
     var box = document.getElementById('printSheet');
     if (!box) { box = document.createElement('div'); box.id = 'printSheet'; box.className = 'print-sheet'; document.body.appendChild(box); }
     box.innerHTML = imgs.map(function (u) { return '<div class="psheet__page"><img src="' + u + '" alt=""></div>'; }).join('');
@@ -4014,8 +4103,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var examId = sel ? sel.value : '';
     if (!examId) { toast('اختار الدرس الأول'); return; }
     store.set('elamer.wb.exam', examId);
-    var img = wbRenderPage(wbItems(), 1.6).toDataURL('image/jpeg', 0.72);
-    if (img.length > 850000) img = wbRenderPage(wbItems(), 1.1).toDataURL('image/jpeg', 0.6);
+    var bg0 = wbPageBg();
+    var img = wbRenderPage(wbItems(), 1.6, bg0).toDataURL('image/jpeg', 0.72);
+    if (img.length > 850000) img = wbRenderPage(wbItems(), 1.1, bg0).toDataURL('image/jpeg', 0.6);
     var txt = JSON.stringify(wbItems().filter(function (i) { return i.type === 'text'; }));
     if (out) { out.hidden = false; out.textContent = 'بيحفظ…'; }
     fbToken(function (tok) {
