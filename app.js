@@ -3152,6 +3152,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbNext">▶</button>' +
           '<button class="wbx__b" id="wbNewPage">+ صفحة</button>' +
           '<button class="wbx__b" id="wbZoomReset">١٠٠٪</button>' +
+          '<button class="wbx__b" id="wbLast">آخر مكان</button>' +
           '<button class="wbx__b" id="wbPng">صورة</button>' +
           '<button class="wbx__b" id="wbPdf">PDF</button>' +
           '<button class="wbx__b" id="wbSaveLesson">💾 حفظ على الدرس</button>' +
@@ -3159,6 +3160,35 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<div class="wbx__syms">' + WBSYM.map(function (c) { return '<button class="wbx__b" data-wbsym="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
         '</div>' +
         '<canvas class="wbx__cv" id="wbCanvas"></canvas>' +
+        '<div class="wbx__ed" id="wbEditor" hidden>' +
+          '<canvas id="wbPrev" class="wbx__prev" width="700" height="110"></canvas>' +
+          '<input id="wbInput" class="wbx__in" type="text" placeholder="اكتب هنا: عربي أو أرقام أو معادلة…" autocomplete="off">' +
+          '<div class="wbx__keys" id="wbKeys">' +
+            '<button class="wbx__b" data-wbins="^2">أس ²</button>' +
+            '<button class="wbx__b" data-wbins="/">كسر /</button>' +
+            '<button class="wbx__b" data-wbins="sqrt()">جذر</button>' +
+            '<button class="wbx__b" data-wbins="(">(</button>' +
+            '<button class="wbx__b" data-wbins=")">)</button>' +
+            '<button class="wbx__b" data-wbins="×">×</button>' +
+            '<button class="wbx__b" data-wbins="÷">÷</button>' +
+            '<button class="wbx__b" data-wbins="π">π</button>' +
+            '<button class="wbx__b" data-wbins="∫">∫</button>' +
+            '<button class="wbx__b" data-wbins="∑">∑</button>' +
+            '<button class="wbx__b" data-wbins="°">°</button>' +
+            '<button class="wbx__b" data-wbins="∠">∠</button>' +
+            '<button class="wbx__b" data-wbins="≤">≤</button>' +
+            '<button class="wbx__b" data-wbins="≥">≥</button>' +
+            '<button class="wbx__b" data-wbins="≠">≠</button>' +
+            '<button class="wbx__b" data-wbins="±">±</button>' +
+          '</div>' +
+          '<div class="wbx__edrow">' +
+            '<button class="wbx__b" data-wbed="22">صغير</button>' +
+            '<button class="wbx__b wbx__b--on" data-wbed="30">وسط</button>' +
+            '<button class="wbx__b" data-wbed="42">كبير</button>' +
+            '<button class="wbx__b" id="wbEdCancel">إلغاء</button>' +
+            '<button class="wbx__b wbx__b--on" id="wbEdOk">حط على اللوحة</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="wbx__hint" id="wbxHint">↖ تحرّك أي عنصر · بإصبعين تكبّر وتحرّك اللوحة</div>' +
         '<div class="wbx__out" id="wbOut" hidden></div>' +
       '</div>';
@@ -3179,13 +3209,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WBCTX = WBCV.getContext('2d');
   }
 
-  function wbPaint() {
+  function wbPaint(extra) {
     if (!WBCTX || !WBCV) return;
     var v = WB.view, dpr = WB.dpr || 1;
     WBCTX.setTransform(1, 0, 0, 1, 0, 0);
     WBCTX.clearRect(0, 0, WBCV.width, WBCV.height);
     WBCTX.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.x, dpr * v.y);
-    wbDrawItems(WBCTX, wbItems());
+    wbDrawItems(WBCTX, extra ? wbItems().concat([extra]) : wbItems());
     var selIt = WB.sel == null ? null : wbItems()[WB.sel];
     if (selIt) {
       var sb = wbItemBox(selIt);
@@ -3315,6 +3345,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         if (v) { flush(); out.push({ k: ch === '^' ? 'sup' : 'sub', v: v }); }
         continue;
       }
+      var sq = /^sqrt\(([^)]*)\)/.exec(t.slice(i));
+      if (sq) { flush(); out.push({ k: 'sqrt', v: sq[1] }); i += sq[0].length; continue; }
       var m = /^([0-9\u0660-\u0669]+)\/([0-9\u0660-\u0669]+)/.exec(t.slice(i));
       if (m) { flush(); out.push({ k: 'frac', n: m[1], d: m[2] }); i += m[0].length; continue; }
       plain += ch; i += 1;
@@ -3323,6 +3355,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var x = wbMCtx();
     out.forEach(function (a) {
       if (a.k === 't') { x.font = wbFont(size); a.w = x.measureText(a.v).width; }
+      else if (a.k === 'sqrt') { x.font = wbFont(size * 1.1); a.gw = x.measureText('√').width; x.font = wbFont(size); a.iw = x.measureText(a.v).width; a.w = a.gw + a.iw + 6; }
       else if (a.k === 'sup' || a.k === 'sub') { x.font = wbFont(small); a.w = x.measureText(a.v).width + 1; }
       else { x.font = wbFont(small); a.w = Math.max(x.measureText(a.n).width, x.measureText(a.d).width) + 6; }
     });
@@ -3365,6 +3398,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     atoms.forEach(function (a) {
       if (a.k === 't') {
         ctx.font = wbFont(size); ctx.fillText(a.v, cx, base);
+      } else if (a.k === 'sqrt') {
+        ctx.font = wbFont(size * 1.1); ctx.fillText('√', cx, base);
+        ctx.font = wbFont(size); ctx.fillText(a.v, cx + a.gw, base);
+        ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = Math.max(1.2, size * 0.05);
+        ctx.beginPath(); ctx.moveTo(cx + a.gw + 1, base - size * 0.76); ctx.lineTo(cx + a.gw + a.iw + 2, base - size * 0.76); ctx.stroke(); ctx.restore();
       } else if (a.k === 'sup') {
         ctx.font = wbFont(small); ctx.fillText(a.v, cx, base - size * 0.42);
       } else if (a.k === 'sub') {
@@ -3493,7 +3531,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       if (WB.tool === 'pan') { mode = 'pan'; startW = { x: e.clientX, y: e.clientY, vx: WB.view.x, vy: WB.view.y }; return; }
       if (WB.tool === 'eraser') { mode = 'erase'; wbEraseAt(w); return; }
-      if (WB.tool === 'text') { wbAddText(w); mode = null; return; }
+      if (WB.tool === 'text') { WB.textAt = w; wbOpenEditor(); mode = null; return; }
       if (WB.tool === 'image') { wbPickImage(w); mode = null; return; }
       if (WB.tool === 'pen' || WB.tool === 'marker') {
         mode = 'ink';
@@ -3547,7 +3585,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         else target = Math.max(0.45, Math.min(1.45, 1.5 - v * 0.85));
         cur.wv = cur.wv == null ? target : cur.wv * 0.7 + target * 0.3;
         cur.p.push({ x: last.x + dx * 0.8, y: last.y + dy * 0.8, w: cur.wv });
-        segDraw();
+        var scr = e.clientY - cv.getBoundingClientRect().top;
+        if (scr > cv.clientHeight * 0.82) {
+          WB.view.y -= (scr - cv.clientHeight * 0.82);
+          wbPaint(cur);
+        } else {
+          segDraw();
+        }
         return;
       }
       if (mode === 'shape' && startW) {
@@ -3601,7 +3645,33 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     for (var i = 0; i < tools.length; i++) tools[i].addEventListener('click', function () {
       WB.tool = this.getAttribute('data-wbtool');
       if (WB.tool !== 'select') WB.sel = null;
+      if (WB.tool === 'text') { WB.textAt = null; wbOpenEditor(); }
       wbPaint();
+    });
+    var lastB = document.getElementById('wbLast');
+    if (lastB) lastB.addEventListener('click', wbLastPlace);
+    var edOk = document.getElementById('wbEdOk');
+    if (edOk) edOk.addEventListener('click', wbPlaceText);
+    var edC = document.getElementById('wbEdCancel');
+    if (edC) edC.addEventListener('click', wbCloseEditor);
+    var edIn = document.getElementById('wbInput');
+    if (edIn) edIn.addEventListener('input', wbPreview);
+    var insB = app.querySelectorAll('[data-wbins]');
+    for (var b1 = 0; b1 < insB.length; b1++) insB[b1].addEventListener('click', function () {
+      var v = this.getAttribute('data-wbins'), inp = document.getElementById('wbInput');
+      if (!inp) return;
+      var st = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
+      var en = inp.selectionEnd == null ? inp.value.length : inp.selectionEnd;
+      inp.value = inp.value.slice(0, st) + v + inp.value.slice(en);
+      var pos = st + v.length - (v === 'sqrt()' ? 1 : 0);
+      inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {}
+      wbPreview();
+    });
+    var szB = app.querySelectorAll('[data-wbed]');
+    for (var b2 = 0; b2 < szB.length; b2++) szB[b2].addEventListener('click', function () {
+      WB.edSize = +this.getAttribute('data-wbed');
+      for (var z = 0; z < szB.length; z++) szB[z].classList.toggle('wbx__b--on', szB[z] === this);
+      wbPreview();
     });
     var delB = document.getElementById('wbDel');
     if (delB) delB.addEventListener('click', function () {
@@ -3664,6 +3734,53 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       if (hit) { items.splice(i, 1); wbPersist(); wbPaint(); return; }
     }
+  }
+
+  function wbOpenEditor() {
+    var box = document.getElementById('wbEditor');
+    var inp = document.getElementById('wbInput');
+    if (!box || !inp) return;
+    box.hidden = false;
+    WB.edSize = WB.edSize || 30;
+    inp.value = '';
+    wbPreview();
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+  }
+  function wbCloseEditor() {
+    var box = document.getElementById('wbEditor');
+    if (box) box.hidden = true;
+  }
+  function wbPreview() {
+    var cv = document.getElementById('wbPrev'), inp = document.getElementById('wbInput');
+    if (!cv || !inp) return;
+    var x = cv.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+    var t = inp.value;
+    if (!t) return;
+    wbDrawText(x, { t: t, x: cv.width / 2, y: cv.height / 2, s: Math.min(40, WB.edSize || 30), c: WB.color, mw: cv.width - 20 });
+  }
+  function wbPlaceText() {
+    var inp = document.getElementById('wbInput');
+    var t = inp ? inp.value : '';
+    if (!t) return;
+    var at = WB.textAt || { x: (WBCV.clientWidth / 2 - WB.view.x) / WB.view.s, y: (WBCV.clientHeight / 2 - WB.view.y) / WB.view.s };
+    var worldW = WBCV ? (WBCV.clientWidth / ((WB.view && WB.view.s) || 1)) : 800;
+    wbItems().push({ type: 'text', t: t, x: at.x, y: at.y, c: WB.color, s: WB.edSize || 30, mw: Math.round(worldW * 0.9) });
+    WB.textAt = null;
+    wbCloseEditor();
+    wbPersist(); wbPaint();
+  }
+  function wbLastPlace() {
+    var items = wbItems();
+    if (!items.length) { toast('لسه مفيش حاجة على اللوحة'); return; }
+    var last = items[items.length - 1], b = wbItemBox(last);
+    if (!b) return;
+    var cxw = b.x + b.w / 2, cyw = b.y + b.h / 2;
+    WB.view.x = WBCV.clientWidth / 2 - cxw * WB.view.s;
+    WB.view.y = WBCV.clientHeight / 2 - cyw * WB.view.s;
+    wbPaint();
   }
 
   function wbAddText(w) {

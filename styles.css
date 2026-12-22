@@ -631,6 +631,12 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .wbx__pg{font-size:13px;font-weight:700;padding:0 4px}
 .wbx__hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(20,33,61,.82);color:#fff;padding:9px 16px;border-radius:22px;font-size:13px;transition:opacity .7s;pointer-events:none}
 .wbx__out{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#14213d;background:#FFF6DC;padding:7px 12px;border-radius:12px}
+.wbx__ed{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border:1.5px solid #E7E2D4;border-radius:16px;box-shadow:0 10px 30px rgba(14,30,58,.18);padding:8px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.wbx__ed[hidden]{display:none}
+.wbx__prev{width:100%;height:56px;background:#fff;border-radius:10px;border:1px dashed #E7E2D4;display:block}
+.wbx__in{font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1.5px solid #E7E2D4;width:100%;box-sizing:border-box}
+.wbx__keys{display:flex;flex-wrap:wrap;gap:4px}
+.wbx__edrow{display:flex;gap:6px;flex-wrap:wrap}
 .wbx__out:empty{display:none}
 @media (max-width:560px){
   .wbx__bar{gap:4px;padding:5px 6px;flex-wrap:wrap;overflow-x:visible}
