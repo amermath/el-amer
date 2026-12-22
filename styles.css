@@ -664,7 +664,7 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
   .wbx__mode{min-width:62px;font-size:11.5px;font-weight:800;padding:0 5px}
   .wbx__pgb{min-width:44px;font-size:16px;font-weight:800}
   .wbx__fileb{font-size:11.5px;font-weight:800;background:#FDECEA;border-color:#F3C6C0;color:#8C2A1E}
-  .wbx__panwarn{position:absolute;top:6px;left:8px;right:8px;z-index:6;pointer-events:none;background:#FFF6E0;border:1.5px solid #E8C879;color:#7A5A12;font-size:12px;font-weight:800;border-radius:10px;padding:6px 10px;text-align:center;box-shadow:0 4px 14px rgba(14,30,58,.14)}
+  .wbx__panwarn{position:absolute;top:98px;left:8px;right:8px;z-index:8;pointer-events:none;background:#FFF6E0;border:1.5px solid #E8C879;color:#7A5A12;font-size:12px;font-weight:800;border-radius:10px;padding:6px 10px;text-align:center;box-shadow:0 4px 14px rgba(14,30,58,.14)}
   .wbx__pg--big{font-size:14px;font-weight:800;padding:0 2px}
   .wbx__more{gap:6px;padding:10px}
   .wbx__more .wbx__b{font-size:13.5px;min-width:38px;height:38px}
