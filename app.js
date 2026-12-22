@@ -3396,17 +3396,18 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       prevA = a1;
     }
-    if (corners >= 3 && corners <= 5) {
-      var perim = 2 * (bw + bh);
-      if (Math.abs(len - perim) < perim * 0.28) {
-        return { type: 'shape', sh: 'rect', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
-      }
+    var area = 0;
+    for (var ai = 0; ai < p.length; ai++) {
+      var q1 = p[ai], q2 = p[(ai + 1) % p.length];
+      area += q1.x * q2.y - q2.x * q1.y;
     }
-    if (corners >= 2 && corners <= 4) {
-      var tri = bw + bh + diag;
-      if (Math.abs(len - tri) < tri * 0.3) {
-        return { type: 'shape', sh: 'tri', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
-      }
+    area = Math.abs(area / 2);
+    var fill = area / Math.max(1, bw * bh);
+    if (corners >= 3 && corners <= 6 && fill > 0.78) {
+      return { type: 'shape', sh: 'rect', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
+    }
+    if (corners >= 2 && corners <= 4 && fill > 0.3 && fill < 0.68) {
+      return { type: 'shape', sh: 'tri', c: it.c, s: it.s, x1: minx, y1: miny, x2: maxx, y2: maxy };
     }
     return null;
   }
