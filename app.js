@@ -3135,7 +3135,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
     cv.addEventListener('pointerdown', function (e) {
       e.preventDefault();
-      cv.setPointerCapture(e.pointerId);
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       var ids = Object.keys(pointers);
       if (ids.length === 2) {
