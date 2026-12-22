@@ -631,3 +631,4 @@ body.wb-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .wbx__pg{font-size:13px;font-weight:700;padding:0 4px}
 .wbx__hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(20,33,61,.82);color:#fff;padding:9px 16px;border-radius:22px;font-size:13px;transition:opacity .7s;pointer-events:none}
 .wbx__out{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#14213d;background:#FFF6DC;padding:7px 12px;border-radius:12px}
+.wbx__out:empty{display:none}
