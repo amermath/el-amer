@@ -4700,6 +4700,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var browsing = WB.tool === 'pan';
       modeB.textContent = browsing ? '✋ تصفح' : '✏️ كتابة';
       modeB.classList.toggle('wbx__b--on', browsing);
+      var pw = document.getElementById('wbPanWarn');
+      if (pw) pw.hidden = !browsing;
     }
     if (modeB) modeB.addEventListener('click', function () {
       if (WB.tool === 'pan') { WB.tool = WB.lastDrawTool || 'pen'; toast('وضع الكتابة — اسحب ترسم'); }
