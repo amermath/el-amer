@@ -740,7 +740,7 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .c2__cur{display:inline-block;width:2px;height:1.05em;background:#1B3B8B;vertical-align:-0.18em;animation:c2blink 1.05s steps(1) infinite}
 @keyframes c2blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 .c2__err{color:#B3261E;font-weight:800;font-size:15px}
-.c2__keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.c2__keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;direction:ltr}
 .c2__k{position:relative;min-height:44px;min-width:44px;border:1.5px solid #DCD6C4;border-radius:11px;background:#FBF9F2;font-family:inherit;font-size:14px;font-weight:800;color:#14213d;padding:12px 2px 6px;cursor:pointer}
 .c2__k:active{background:#EFE9D8}
 .c2__k--num{background:#F3F1E7;font-size:17px}

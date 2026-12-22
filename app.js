@@ -6746,7 +6746,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h.indexOf('/paper/') === 0) { renderPaper(h.slice(7)); window.scrollTo(0, 0); return; }
     if (h === '/classan') { renderClassAnalysis(); window.scrollTo(0, 0); return; }
     if (h === '/wb') { renderWb(); window.scrollTo(0, 0); return; }
-    if (h === '/calc') { renderCalc(); window.scrollTo(0, 0); return; }
+    if (h === '/calc') { renderCalc2(); window.scrollTo(0, 0); return; }
     if (h === '/calc2') { renderCalc2(); window.scrollTo(0, 0); return; }
     if (h === '/lessons') { renderLessons(); window.scrollTo(0, 0); return; }
     if (h === '/docs') { renderDocs(); window.scrollTo(0, 0); return; }
