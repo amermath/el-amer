@@ -3198,6 +3198,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<div class="wbx__ed" id="wbEditor" hidden>' +
           '<canvas id="wbPreviewCv" class="wbx__prev" width="700" height="110"></canvas>' +
           '<input id="wbInput" class="wbx__in" type="text" placeholder="اكتب هنا: عربي أو أرقام أو معادلة…" autocomplete="off">' +
+          '<div class="wbx__edhint">تقدر تكتب بإيدك من كيبورد الموبايل (وضع الكتابة اليدوية)</div>' +
           '<div class="wbx__keys" id="wbKeys">' +
             '<button class="wbx__b" data-wbins="^2">أس ²</button>' +
             '<button class="wbx__b" data-wbins="/">كسر /</button>' +
