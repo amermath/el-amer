@@ -3007,6 +3007,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<button class="wb__btn" id="wbNext">صفحة ▶</button>' +
         '<button class="wb__btn" id="wbNewPage">+ صفحة جديدة</button>' +
         '<button class="wb__btn" id="wbPng">⬇️ صورة</button>' +
+        '<button class="wb__btn" id="wbPdf">📄 PDF</button>' +
       '</div>' +
       '<div class="wb__bar" id="wbSymBar">' + WBSYM.map(function (c) { return '<button class="wb__btn" data-wbsym="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
       '<div class="wb__stage" id="wbStage"><canvas class="wb__canvas" id="wbCanvas" width="1200" height="1600"></canvas></div>' +
@@ -3113,6 +3114,22 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       a.href = fl.toDataURL('image/png'); a.download = 'el-amer-board-' + Date.now() + '.png';
       document.body.appendChild(a); a.click(); a.remove();
       toast('اتنزلت الصورة');
+    });
+    var pdf = document.getElementById('wbPdf');
+    if (pdf) pdf.addEventListener('click', function () {
+      var imgs = WB.pages.map(function (pg) {
+        var c = document.createElement('canvas'); c.width = 1200; c.height = 1600;
+        var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+        wbDrawItems(x, pg.items);
+        return c.toDataURL('image/jpeg', 0.85);
+      });
+      var w2 = window.open('', '_blank');
+      if (!w2) { toast('المتصفح منع الفتح — اسمح بالنوافذ'); return; }
+      w2.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>شرح السبورة</title>' +
+        '<style>@page{size:A4;margin:8mm}body{margin:0;font-family:Cairo,Tahoma,sans-serif}img{width:100%;page-break-after:always;display:block}</style></head><body>' +
+        imgs.map(function (u) { return '<img src="' + u + '">'; }).join('') +
+        '<script>setTimeout(function(){window.print();},600)<\/script></body></html>');
+      w2.document.close();
     });
     var sel = document.getElementById('wbExam');
     if (sel) {
