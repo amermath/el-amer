@@ -1533,6 +1533,473 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     CALC.expr += k;
     calcRefresh();
   }
+
+  /* ---------------- آلة حاسبة علمية بشكل الآلة المعروفة (شاشة طبيعية) ---------------- */
+  var C2 = { deg: true, shift: false, alpha: false, ans: 0, mem: 0, top: null, cur: null, hist: [], msg: '' };
+
+  function c2C() { return { ch: [] }; }
+  function c2Reset() {
+    C2.top = c2C();
+    C2.cur = { arr: C2.top.ch, i: 0, parent: null, owner: null, node: null };
+    C2.msg = '';
+  }
+  function c2CurArr() { return C2.cur.arr; }
+  function c2Insert(node) {
+    var a = C2.cur.arr, i = C2.cur.i;
+    a.splice(i, 0, node);
+    C2.cur.i = i + 1;
+  }
+  function c2Into(owner, node) {
+    C2.cur = { arr: owner.ch, i: 0, parent: C2.cur, owner: owner, node: node || null };
+  }
+  function c2Exit() {
+    if (!C2.cur.parent) return;
+    var owner = C2.cur.owner, parent = C2.cur.parent;
+    var idx = owner ? parent.arr.indexOf(owner) : -1;
+    C2.cur = parent;
+    if (idx >= 0) C2.cur.i = idx + 1;
+  }
+  function c2AutoExit() {
+    while (C2.cur.parent && C2.cur.i >= c2CurArr().length) {
+      var o = C2.cur.node;
+      if (o && o.t === 'g') break;
+      if (o && o.t === 'f') {
+        var other = (C2.cur.owner === o.n) ? o.d : o.n;
+        if (!other.ch.length) break;
+      }
+      if (o && (o.name === 'ncr' || o.name === 'npr') && C2.cur.owner === o.a && !o.a2.ch.length) break;
+      c2Exit();
+    }
+  }
+  function c2Digit(ch) {
+    var arr = c2CurArr(), i = C2.cur.i, prev = arr[i - 1];
+    if (prev && prev.t === 'd' && i === arr.length) {
+      if (ch === '.' && prev.v.indexOf('.') >= 0) return;
+      if (prev.v === '0' && ch !== '.') { prev.v = ch; return; }
+      prev.v += ch;
+    } else {
+      if (ch === '.') ch = '0.';
+      c2Insert({ t: 'd', v: ch });
+    }
+  }
+  function c2Op(ch) {
+    c2AutoExit();
+    var arr = c2CurArr(), i = C2.cur.i, prev = arr[i - 1];
+    if (i > 0 && prev && prev.t === 'o') { prev.v = ch; return; }
+    if (i === 0 && ch !== '-') return;
+    c2Insert({ t: 'o', v: ch });
+  }
+  function c2Del() {
+    var arr = c2CurArr();
+    if (C2.cur.i > 0) {
+      var n = arr[C2.cur.i - 1];
+      if (n && n.t === 'd' && n.v.length > 1) n.v = n.v.slice(0, -1);
+      else { arr.splice(C2.cur.i - 1, 1); C2.cur.i--; }
+      return;
+    }
+    if (C2.cur.parent) c2Exit();
+  }
+  function c2Left() {
+    if (C2.cur.i > 0) { C2.cur.i--; return; }
+    var o = C2.cur.node;
+    if (o && C2.cur.owner === o.d) { C2.cur = { arr: o.n.ch, i: o.n.ch.length, parent: C2.cur.parent, owner: o.n, node: o }; return; }
+    if (o && C2.cur.owner === o.a2) { C2.cur = { arr: o.a.ch, i: o.a.ch.length, parent: C2.cur.parent, owner: o.a, node: o }; return; }
+    if (o && o.t === 'r' && C2.cur.owner === o.a) { C2.cur = { arr: o.idx.ch, i: o.idx.ch.length, parent: C2.cur.parent, owner: o.idx, node: o }; return; }
+    if (C2.cur.parent) { c2Exit(); C2.cur.i = Math.max(0, C2.cur.i - 1); }
+  }
+  function c2Right() {
+    var arr = c2CurArr();
+    if (C2.cur.i < arr.length) { C2.cur.i++; return; }
+    var o = C2.cur.node;
+    if (o && o.t === 'f' && C2.cur.owner === o.n) { C2.cur = { arr: o.d.ch, i: 0, parent: C2.cur.parent, owner: o.d, node: o }; return; }
+    if (o && o.t === 'r' && C2.cur.owner === o.idx) { C2.cur = { arr: o.a.ch, i: 0, parent: C2.cur.parent, owner: o.a, node: o }; return; }
+    if (o && (o.name === 'ncr' || o.name === 'npr') && C2.cur.owner === o.a) { C2.cur = { arr: o.a2.ch, i: 0, parent: C2.cur.parent, owner: o.a2, node: o }; return; }
+    if (C2.cur.parent) c2Exit();
+  }
+
+  /* ---- تقييم ---- */
+  function c2Fact(n) { if (n < 0 || n > 170 || Math.round(n) !== n) return NaN; var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+  function c2nCr(n, r) { if (n < 0 || r < 0 || Math.round(n) !== n || Math.round(r) !== r || r > n) return NaN; var v = 1; for (var i = 0; i < r; i++) v = v * (n - i) / (i + 1); return Math.round(v); }
+  function c2nPr(n, r) { if (n < 0 || r < 0 || r > n) return NaN; var v = 1; for (var i = 0; i < r; i++) v *= (n - i); return v; }
+  function c2Trig(f, x) {
+    var D2R = Math.PI / 180, R2D = 180 / Math.PI, d = C2.deg;
+    if (f === 'sin') return Math.sin(d ? x * D2R : x);
+    if (f === 'cos') return Math.cos(d ? x * D2R : x);
+    if (f === 'tan') return Math.tan(d ? x * D2R : x);
+    if (f === 'asin') return d ? Math.asin(x) * R2D : Math.asin(x);
+    if (f === 'acos') return d ? Math.acos(x) * R2D : Math.acos(x);
+    if (f === 'atan') return d ? Math.atan(x) * R2D : Math.atan(x);
+    return NaN;
+  }
+  function c2EvalArr(arr) {
+    var i = 0;
+    function peek() { return arr[i]; }
+    function atom() {
+      var n = arr[i];
+      if (!n) return NaN;
+      i++;
+      if (n.t === 'd') return parseFloat(n.v);
+      if (n.t === 'o') { if (n.v === '-') return -atom(); if (n.v === '+') return atom(); return NaN; }
+      if (n.t === 'f') { var d = c2EvalArr(n.d.ch); return c2EvalArr(n.n.ch) / d; }
+      if (n.t === 'p') return Math.pow(c2EvalArr(n.b.ch), c2EvalArr(n.e.ch));
+      if (n.t === 'r') { var a = c2EvalArr(n.a.ch); return n.idx ? (a < 0 ? NaN : Math.pow(a, 1 / c2EvalArr(n.idx.ch))) : Math.sqrt(a); }
+      if (n.t === 'g') return c2EvalArr(n.a.ch);
+      if (n.t === 'fn') {
+        var v = c2EvalArr(n.a.ch), nm = n.name;
+        if (nm === 'sqrt') return Math.sqrt(v);
+        if (nm === 'cbrt') return Math.cbrt(v);
+        if (nm === 'log') return Math.log(v) / Math.LN10;
+        if (nm === 'ln') return Math.log(v);
+        if (nm === 'exp10') return Math.pow(10, v);
+        if (nm === 'expe') return Math.exp(v);
+        if (nm === 'abs') return Math.abs(v);
+        if (nm === 'inv') return 1 / v;
+        if (nm === 'sq') return v * v;
+        if (nm === 'cube') return v * v * v;
+        if (nm === 'fact') return c2Fact(v);
+        if (nm === 'pct') return v / 100;
+        if (nm === 'ncr') return c2nCr(v, c2EvalArr(n.a2 ? n.a2.ch : []));
+        if (nm === 'npr') return c2nPr(v, c2EvalArr(n.a2 ? n.a2.ch : []));
+        if (nm === 'ans') return C2.ans;
+        if (nm === 'mem') return C2.mem;
+        if (nm === 'pi') return Math.PI;
+        if (nm === 'e') return Math.E;
+        return c2Trig(nm, v);
+      }
+      return NaN;
+    }
+    function unary() {
+      var n = peek();
+      if (n && n.t === 'o' && n.v === '-') { i++; return -unary(); }
+      if (n && n.t === 'o' && n.v === '+') { i++; return unary(); }
+      return power();
+    }
+    function power() {
+      var b = atom();
+      var n = peek();
+      if (n && n.t === 'o' && n.v === '^') { i++; return Math.pow(b, unary()); }
+      return b;
+    }
+    function term() {
+      var v = unary();
+      for (;;) {
+        var n = peek();
+        if (n && n.t === 'o' && (n.v === '*' || n.v === '/')) { i++; var f = unary(); v = n.v === '*' ? v * f : v / f; continue; }
+        if (n && (n.t === 'd' || n.t === 'f' || n.t === 'p' || n.t === 'r' || n.t === 'g' || n.t === 'fn')) { v *= unary(); continue; }
+        return v;
+      }
+    }
+    var out = term();
+    for (;;) {
+      var n2 = peek();
+      if (n2 && n2.t === 'o' && (n2.v === '+' || n2.v === '-')) { i++; var t2 = term(); out = n2.v === '+' ? out + t2 : out - t2; continue; }
+      break;
+    }
+    return out;
+  }
+
+  function c2Fmt(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return 'خطأ';
+    var a = Math.abs(v);
+    if (a !== 0 && (a >= 1e10 || a < 1e-9)) return v.toExponential(9).replace('e+', '×10^').replace('e-', '×10^-');
+    return String(Math.round(v * 1e10) / 1e10);
+  }
+  function c2Frac(x) {
+    if (!isFinite(x)) return null;
+    var sign = x < 0 ? -1 : 1; x = Math.abs(x);
+    var h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = x;
+    for (var i = 0; i < 24; i++) {
+      var a = Math.floor(b);
+      var h2 = a * h1 + h0, k2 = a * k1 + k0;
+      if (k2 > 10000) break;
+      h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+      if (Math.abs(x - h1 / k1) < 1e-12) break;
+      var fr = b - a;
+      if (fr < 1e-12) break;
+      b = 1 / fr;
+    }
+    if (k1 > 1 && k1 <= 10000 && Math.abs(x - h1 / k1) < 1e-10) return { n: sign * h1, d: k1 };
+    return null;
+  }
+
+  /* ---- رسم الشاشة الطبيعية ---- */
+  function c2RenderArr(arr, cur, depth) {
+    var html = '';
+    for (var i = 0; i < arr.length; i++) {
+      if (cur && cur.arr === arr && cur.i === i) html += '<span class="c2__cur"></span>';
+      html += c2RenderNode(arr[i], cur, depth);
+    }
+    if (cur && cur.arr === arr && cur.i === arr.length) html += '<span class="c2__cur"></span>';
+    return html;
+  }
+  function c2RenderNode(n, cur, depth) {
+    if (n.t === 'd') return '<span class="c2__n">' + esc(n.v.replace('.', '٫')) + '</span>';
+    if (n.t === 'o') { var m = { '*': '×', '/': '÷', '-': '−', '+': '+' }; return '<span class="c2__o">' + (m[n.v] || n.v) + '</span>'; }
+    if (n.t === 'f') return '<span class="c2__frac"><span class="c2__num">' + c2RenderArr(n.n.ch, cur, depth + 1) + '</span><span class="c2__den">' + c2RenderArr(n.d.ch, cur, depth + 1) + '</span></span>';
+    if (n.t === 'p') return '<span class="c2__pw">' + c2RenderArr(n.b.ch, cur, depth + 1) + '<sup class="c2__exp">' + c2RenderArr(n.e.ch, cur, depth + 1) + '</sup></span>';
+    if (n.t === 'r') return '<span class="c2__rad">' + (n.idx ? '<sup class="c2__idx">' + c2RenderArr(n.idx.ch, cur, depth + 1) + '</sup>' : '') + '√<span class="c2__vin">' + c2RenderArr(n.a.ch, cur, depth + 1) + '</span></span>';
+    if (n.t === 'g') return '<span class="c2__par">(' + c2RenderArr(n.a.ch, cur, depth + 1) + ')</span>';
+    if (n.t === 'fn') {
+      if (n.name === 'pi') return '<span class="c2__n">π</span>';
+      if (n.name === 'e') return '<span class="c2__n">e</span>';
+      if (n.name === 'ans') return '<span class="c2__n">Ans</span>';
+      if (n.name === 'mem') return '<span class="c2__n">M</span>';
+      var inner = c2RenderArr(n.a.ch, cur, depth + 1);
+      if (n.name === 'inv') return '<span class="c2__pw">' + inner + '<sup>−1</sup></span>';
+      if (n.name === 'sq') return '<span class="c2__pw">' + inner + '<sup>2</sup></span>';
+      if (n.name === 'cube') return '<span class="c2__pw">' + inner + '<sup>3</sup></span>';
+      if (n.name === 'fact') return '<span class="c2__pw">' + inner + '<sup>!</sup></span>';
+      if (n.name === 'pct') return inner + '<span class="c2__o">%</span>';
+      if (n.name === 'ncr' || n.name === 'npr') return '<span class="c2__fn">' + (n.name === 'ncr' ? 'C' : 'P') + '</span>(' + inner + ',' + c2RenderArr(n.a2 ? n.a2.ch : [], cur, depth + 1) + ')';
+      if (n.name === 'exp10') return '<span class="c2__n">10</span><sup class="c2__exp">' + inner + '</sup>';
+      if (n.name === 'expe') return '<span class="c2__n">e</span><sup class="c2__exp">' + inner + '</sup>';
+      var lab = { sqrt: '√', cbrt: '∛', log: 'log', ln: 'ln', abs: 'Abs', asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹' }[n.name] || n.name;
+      return '<span class="c2__fn">' + lab + '</span>(' + inner + ')';
+    }
+    return '';
+  }
+  function c2Paint() {
+    var box = document.getElementById('c2In');
+    if (!box) return;
+    box.innerHTML = c2RenderArr(C2.top.ch, C2.cur, 0) || '<span class="c2__cur"></span>';
+    var sh = document.getElementById('c2Shift'), al = document.getElementById('c2Alpha');
+    if (sh) sh.classList.toggle('c2__st--on', !!C2.shift);
+    if (al) al.classList.toggle('c2__st--on', !!C2.alpha);
+    var mo = document.getElementById('c2Mode');
+    if (mo) mo.textContent = C2.deg ? 'D' : 'R';
+    var me = document.getElementById('c2Mem');
+    if (me) me.textContent = 'M:' + c2Fmt(C2.mem);
+  }
+
+  function c2WrapLast(kind) {
+    var arr = c2CurArr(), i = C2.cur.i, prev = arr[i - 1];
+    if (!prev) return false;
+    var okv = (prev.t === 'd' || prev.t === 'f' || prev.t === 'p' || prev.t === 'r' || prev.t === 'g' || prev.t === 'fn');
+    if (!okv) return false;
+    if (kind === 'pow') {
+      var node = { t: 'p', b: { ch: [prev] }, e: c2C() };
+      arr.splice(i - 1, 1, node);
+      C2.cur = { arr: node.e.ch, i: 0, parent: C2.cur, owner: node.e, node: node };
+      return true;
+    }
+    var names = { sq: 'sq', cube: 'cube', inv: 'inv', fact: 'fact', pct: 'pct', abs: 'abs' };
+    if (names[kind]) { arr.splice(i - 1, 1, { t: 'fn', name: names[kind], a: { ch: [prev] } }); return true; }
+    return false;
+  }
+  function c2FracKey() {
+    var arr = c2CurArr(), i = C2.cur.i, prev = arr[i - 1];
+    var node = { t: 'f', n: c2C(), d: c2C() };
+    if (prev && (prev.t === 'd' || prev.t === 'g' || prev.t === 'fn')) {
+      arr.splice(i - 1, 1, node);
+      node.n.ch = [prev];
+      C2.cur = { arr: node.d.ch, i: 0, parent: C2.cur, owner: node.d, node: node };
+    } else {
+      c2Insert(node);
+      C2.cur = { arr: node.n.ch, i: 0, parent: C2.cur, owner: node.n, node: node };
+    }
+  }
+  function c2RootKey(withIdx) {
+    var node = { t: 'r', a: c2C() };
+    if (withIdx) node.idx = c2C();
+    c2Insert(node);
+    C2.cur = withIdx
+      ? { arr: node.idx.ch, i: 0, parent: C2.cur, owner: node.idx, node: node }
+      : { arr: node.a.ch, i: 0, parent: C2.cur, owner: node.a, node: node };
+  }
+  function c2PowKey() {
+    if (c2WrapLast('pow')) return;
+    var node = { t: 'p', b: c2C(), e: c2C() };
+    c2Insert(node);
+    C2.cur = { arr: node.b.ch, i: 0, parent: C2.cur, owner: node.b, node: node };
+  }
+  function c2FuncKey(name) {
+    if (c2WrapLast(name)) return;
+    var node = { t: 'fn', name: name, a: c2C() };
+    c2Insert(node);
+    C2.cur = { arr: node.a.ch, i: 0, parent: C2.cur, owner: node.a, node: node };
+  }
+  function c2Equals() {
+    var v;
+    try { v = c2EvalArr(C2.top.ch); } catch (e) { v = NaN; }
+    if (typeof v !== 'number' || isNaN(v)) { C2.msg = 'Syntax ERROR'; c2ShowRes(null); return; }
+    if (!isFinite(v)) { C2.msg = 'Math ERROR'; c2ShowRes(null); return; }
+    C2.ans = v;
+    c2ShowRes(v);
+    C2.hist = ([{ h: c2RenderArr(C2.top.ch, null, 0), v: v }].concat(C2.hist || [])).slice(0, 20);
+    var box = document.getElementById('c2HistList');
+    if (box) box.innerHTML = C2.hist.map(function (it, k) {
+      return '<button class="c2__hi" data-c2hist="' + k + '"><span class="c2__hx">' + it.h + '</span><span class="c2__hv">= ' + esc(c2Fmt(it.v)) + '</span></button>';
+    }).join('');
+  }
+  function c2ShowRes(v) {
+    var r = document.getElementById('c2Res');
+    if (!r) return;
+    if (v == null) { r.innerHTML = '<span class="c2__err">' + esc(C2.msg || 'ERROR') + '</span>'; return; }
+    var fr = c2Frac(v);
+    if (fr && Math.abs(fr.d) !== 1) {
+      r.innerHTML = '<span class="c2__frac"><span class="c2__num">' + esc(String(fr.n).replace('-', '−')) + '</span><span class="c2__den">' + esc(String(fr.d)) + '</span></span>';
+    } else {
+      r.textContent = c2Fmt(v).replace('-', '−');
+    }
+  }
+
+  var C2_KEYS = [
+    ['SHIFT', 'shift', '', '', 'top'],
+    ['ALPHA', 'alpha', '', '', 'top'],
+    ['◀', 'left', '', '', 'top'],
+    ['▶', 'right', '', '', 'top'],
+    ['AC', 'ac', '', '', 'top ac'],
+    ['MODE', 'mode', '', '', 'top'],
+    ['x²', 'sq', 'x³', 'cube', 'fn'],
+    ['x□', 'pow', 'ˣ√', 'nroot', 'fn'],
+    ['√', 'sqrt', '∛', 'cbrt', 'fn'],
+    ['x⁻¹', 'inv', 'x!', 'fact', 'fn'],
+    ['log', 'log', '10ˣ', 'exp10', 'fn'],
+    ['ln', 'ln', 'eˣ', 'expe', 'fn'],
+    ['sin', 'sin', 'sin⁻¹', 'asin', 'fn'],
+    ['cos', 'cos', 'cos⁻¹', 'acos', 'fn'],
+    ['tan', 'tan', 'tan⁻¹', 'atan', 'fn'],
+    ['(', '(', '', '', 'fn'],
+    [')', ')', '', '', 'fn'],
+    ['a⁄b', 'frac', '', '', 'fn'],
+    ['nCr', 'ncr', 'nPr', 'npr', 'fn'],
+    ['Abs', 'abs', '%', 'pct', 'fn'],
+    ['7', '7', '', '', 'num'],
+    ['8', '8', '', '', 'num'],
+    ['9', '9', '', '', 'num'],
+    ['DEL', 'del', '', '', 'num'],
+    ['÷', '/', '', '', 'num op'],
+    ['4', '4', '', '', 'num'],
+    ['5', '5', '', '', 'num'],
+    ['6', '6', '', '', 'num'],
+    ['×', '*', '', '', 'num op'],
+    ['Ans', 'ans', '', '', 'num'],
+    ['1', '1', '', '', 'num'],
+    ['2', '2', '', '', 'num'],
+    ['3', '3', '', '', 'num'],
+    ['−', '-', '', '', 'num op'],
+    ['M+', 'mplus', 'M−', 'mminus', 'num'],
+    ['0', '0', '', '', 'num'],
+    ['.', '.', '', '', 'num'],
+    ['×10ˣ', 'e10', '', '', 'num'],
+    ['+', '+', '', '', 'num op'],
+    ['=', 'eq', '', '', 'num eq'],
+    ['π', 'pi', '', '', 'num'],
+    ['e', 'e', '', '', 'num'],
+    ['M', 'mr', '', '', 'num'],
+    ['%', 'pct', '', '', 'num'],
+    ['C', 'ac', '', '', 'num']
+  ];
+
+  function c2Do(a) {
+    var wasShift = C2.shift;
+    if (wasShift && a !== 'shift') C2.shift = false;
+    switch (a) {
+      case 'shift': C2.shift = !C2.shift; break;
+      case 'alpha': C2.alpha = !C2.alpha; break;
+      case 'ac': c2Reset(); var rr = document.getElementById('c2Res'); if (rr) rr.textContent = ''; break;
+      case 'mode': C2.deg = !C2.deg; store.set('elamer.calc2.deg', C2.deg); toast(C2.deg ? 'وضع الدرجات DEG' : 'وضع الراديان RAD'); break;
+      case 'left': c2Left(); break;
+      case 'right': c2Right(); break;
+      case 'del': c2Del(); break;
+      case 'eq': c2Equals(); break;
+      case 'frac': c2FracKey(); break;
+      case 'pow': c2PowKey(); break;
+      case 'sqrt': c2RootKey(false); break;
+      case 'cbrt': c2FuncKey('cbrt'); break;
+      case 'nroot': c2RootKey(true); break;
+      case 'sq': case 'cube': case 'inv': case 'fact': case 'pct': case 'abs':
+      case 'log': case 'ln': case 'exp10': case 'expe': case 'sin': case 'cos': case 'tan':
+      case 'asin': case 'acos': case 'atan':
+        c2FuncKey(a); break;
+      case 'ncr': case 'npr': {
+        var nn = { t: 'fn', name: a, a: c2C(), a2: c2C() };
+        c2Insert(nn);
+        C2.cur = { arr: nn.a.ch, i: 0, parent: C2.cur, owner: nn.a, node: nn };
+        break;
+      }
+      case 'pi': c2Insert({ t: 'fn', name: 'pi', a: c2C() }); break;
+      case 'e': c2Insert({ t: 'fn', name: 'e', a: c2C() }); break;
+      case 'ans': c2Insert({ t: 'fn', name: 'ans', a: c2C() }); break;
+      case 'mr': c2Insert({ t: 'fn', name: 'mem', a: c2C() }); break;
+      case 'mplus': C2.mem += C2.ans || 0; toast('M+'); break;
+      case 'mminus': C2.mem -= C2.ans || 0; toast('M−'); break;
+      case 'e10': {
+        c2Op('*');
+        var f = { t: 'fn', name: 'exp10', a: c2C() };
+        c2Insert(f);
+        C2.cur = { arr: f.a.ch, i: 0, parent: C2.cur, owner: f.a, node: f };
+        break;
+      }
+      case '(': { var g = { t: 'g', a: c2C() }; c2Insert(g); C2.cur = { arr: g.a.ch, i: 0, parent: C2.cur, owner: g.a, node: g }; break; }
+      case ')': {
+        var o = C2.cur.node;
+        if (o && o.t === 'f' && C2.cur.owner === o.n) { C2.cur = { arr: o.d.ch, i: 0, parent: C2.cur.parent, owner: o.d, node: o }; break; }
+        if (o && o.t === 'r' && C2.cur.owner === o.idx) { C2.cur = { arr: o.a.ch, i: 0, parent: C2.cur.parent, owner: o.a, node: o }; break; }
+        if (o && (o.name === 'ncr' || o.name === 'npr') && C2.cur.owner === o.a) { C2.cur = { arr: o.a2.ch, i: 0, parent: C2.cur.parent, owner: o.a2, node: o }; break; }
+        if (C2.cur.parent) c2Exit();
+        break;
+      }
+      case '/': case '*': case '+': case '-': c2Op(a); break;
+      case '.': c2Digit('.'); break;
+      default: if (/^[0-9]$/.test(a)) c2Digit(a);
+    }
+    c2Paint();
+  }
+
+  function renderCalc2() {
+    digitHindi = calcDigitsHindi();
+    if (!C2.top) c2Reset();
+    C2.hist = store.get('elamer.calc2.hist', []) || [];
+    var mv = store.get('elamer.calc2.deg', null);
+    if (mv === true || mv === false) C2.deg = mv;
+    var keys = C2_KEYS.map(function (k) {
+      var cls = 'c2__k' + (k[4] ? ' c2__k--' + k[4].replace(' ', ' c2__k--') : '');
+      var sh = k[2] ? '<span class="c2__shiftlbl" data-shiftlbl="' + esc(k[2]) + '">' + esc(k[2]) + '</span>' : '';
+      return '<button class="' + cls + '" data-c2="' + esc(k[1]) + '" data-c2s="' + esc(k[3] || '') + '">' + sh + '<span class="c2__lbl">' + esc(k[0]) + '</span></button>';
+    }).join('');
+    var html = hubHead('آلة حاسبة علمية', 'شاشة طبيعية — كسور وأسس وجذور', '#/');
+    html += '<div class="c2">' +
+      '<div class="c2__screen">' +
+        '<div class="c2__status"><span id="c2Shift" class="c2__st">S</span><span id="c2Alpha" class="c2__st">A</span>' +
+          '<span id="c2Mode" class="c2__mode">D</span><span id="c2Mem" class="c2__mem">M:0</span></div>' +
+        '<div class="c2__in" id="c2In" dir="ltr"></div>' +
+        '<div class="c2__res" id="c2Res" dir="ltr"></div>' +
+      '</div>' +
+      '<div class="c2__keys">' + keys + '</div>' +
+      '<div class="grouphead">آخر العمليات</div><div class="c2__hist" id="c2HistList"></div>' +
+      '</div>' + footer();
+    app.innerHTML = html;
+    document.title = 'آلة حاسبة علمية · مستر عامر';
+    c2Paint();
+    var box = document.getElementById('c2HistList');
+    if (box) box.innerHTML = (C2.hist || []).map(function (it, k) {
+      return '<button class="c2__hi" data-c2hist="' + k + '"><span class="c2__hx">' + it.h + '</span><span class="c2__hv">= ' + esc(c2Fmt(it.v)) + '</span></button>';
+    }).join('') || '<div class="calc__empty">لسه مفيش عمليات</div>';
+    app.querySelectorAll('[data-c2]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var shiftAction = b.getAttribute('data-c2s');
+        var act = (C2.shift && shiftAction) ? shiftAction : b.getAttribute('data-c2');
+        if (act === 'mode') store.set('elamer.calc2.deg', C2.deg);
+        c2Do(act);
+        store.set('elamer.calc2.deg', C2.deg);
+        if (C2.hist && C2.hist.length) store.set('elamer.calc2.hist', C2.hist);
+      });
+    });
+    var hb = document.getElementById('c2HistList');
+    if (hb) hb.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-c2hist]') : null;
+      if (!t) return;
+      var it = C2.hist[+t.getAttribute('data-c2hist')];
+      if (!it) return;
+      c2Reset();
+      C2.top.ch = [{ t: 'd', v: c2Fmt(it.v) }];
+      C2.cur = { arr: C2.top.ch, i: 1, parent: null };
+      c2Paint();
+    });
+    bindChrome();
+  }
+
   function renderCalc() {
     digitHindi = calcDigitsHindi();
     CALC.mem = store.get('elamer.calc.mem', 0) || 0;
@@ -6280,6 +6747,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/classan') { renderClassAnalysis(); window.scrollTo(0, 0); return; }
     if (h === '/wb') { renderWb(); window.scrollTo(0, 0); return; }
     if (h === '/calc') { renderCalc(); window.scrollTo(0, 0); return; }
+    if (h === '/calc2') { renderCalc2(); window.scrollTo(0, 0); return; }
     if (h === '/lessons') { renderLessons(); window.scrollTo(0, 0); return; }
     if (h === '/docs') { renderDocs(); window.scrollTo(0, 0); return; }
     if (h === '/exams') { renderExamsHub(); window.scrollTo(0, 0); return; }
