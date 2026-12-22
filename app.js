@@ -3234,7 +3234,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     wbPaint();
     try {
       if (document.fonts && document.fonts.load) {
-        document.fonts.load('700 30px Cairo').then(function () { wbPaint(); if (!document.getElementById('wbEditor').hidden) wbPreview(); }).catch(function () {});
+        document.fonts.load('700 30px Cairo', 'أبجدهوز').then(function () {
+          wbPaint();
+          var ed = document.getElementById('wbEditor');
+          if (ed && !ed.hidden) wbPreview();
+        }).catch(function () {});
       }
     } catch (e) {}
     setTimeout(function () { var h = document.getElementById('wbxHint'); if (h) h.style.opacity = 0; }, 3500);
