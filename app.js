@@ -4016,8 +4016,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           WB.cur = 0;
         }
         wbRenderPdfPage(WB.cur, function () {
-          renderWb();
-          wbFitPage();
+          if (document.getElementById('wbCanvas') && WBCTX) {
+            var pn = document.getElementById('wbPageNo');
+            if (pn) pn.textContent = ar(WB.cur + 1);
+            wbFitPage();
+          } else {
+            renderWb();
+            wbFitPage();
+          }
           toast(ar(doc.numPages) + ' صفحة — الملف على جهازك ومش مرفوع');
         });
       }).catch(function () { toast('الملف مش مقروء كـPDF'); });
