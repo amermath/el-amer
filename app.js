@@ -3164,7 +3164,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b wbx__pgb" id="wbPrevPage" title="الصفحة السابقة">◀</button>' +
           '<span class="wbx__pg wbx__pg--big">صفحة <b id="wbPageNo">' + ar(WB.cur + 1) + '</b></span>' +
           '<button class="wbx__b wbx__pgb" id="wbNextPage" title="الصفحة التالية">▶</button>' +
-          '<button class="wbx__b" id="wbGoPage" title="روح لصفحة">#</button>' +
+          '<button class="wbx__b wbx__fileb" id="wbClearPdf" title="ارجع للسبورة العادية" hidden>✕ الملف</button>' +
           '<span class="wbx__sep"></span>' +
           '<button class="wbx__b" data-wbsize="2" title="رفيع">•</button>' +
           '<button class="wbx__b" data-wbsize="4" title="وسط">●●</button>' +
@@ -3198,6 +3198,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" id="wbNext">▶</button>' +
           '<button class="wbx__b" id="wbNewPage">+ صفحة</button>' +
           '<button class="wbx__b" id="wbZoomReset">١٠٠٪</button>' +
+          '<button class="wbx__b" id="wbGoPage">روح لصفحة #</button>' +
           '<button class="wbx__b" id="wbFit">ملاءمة العرض</button>' +
           '<button class="wbx__b" id="wbFitFull">ملاءمة الصفحة</button>' +
           '<button class="wbx__b" id="wbLast">آخر مكان</button>' +
@@ -3332,6 +3333,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     var pno = document.getElementById('wbPageNo');
     if (pno) pno.textContent = ar(WB.cur + 1);
+    var cf = document.getElementById('wbClearPdf');
+    if (cf) cf.hidden = !WBPDF.doc;
     var delBtn = document.getElementById('wbDel');
     if (delBtn) delBtn.hidden = !selIt;
     var tools = app.querySelectorAll('[data-wbtool]');
@@ -3904,6 +3907,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       wbSyncMode();
       wbPaint();
     });
+    var clrB = document.getElementById('wbClearPdf');
+    if (clrB) clrB.addEventListener('click', function () { wbDetachPdf(false); });
     var prevP = document.getElementById('wbPrevPage');
     if (prevP) prevP.addEventListener('click', function () { if (WB.cur > 0) { WB.cur--; wbPersist(); wbScrollTo(WB.cur); } });
     var nextP = document.getElementById('wbNextPage');
@@ -4173,15 +4178,20 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }).catch(function () {});
   }
 
-  function wbClearPdf() {
-    wbIdbClear();
-    WBPDF.doc = null; WBPDF.bgs = {}; WBPDF.name = ''; WBPDF.bytes = 0;
-    var pages = WB.pages;
-    for (var i = 0; i < pages.length; i++) delete pages[i].pdf;
+  function wbDetachPdf(clearDevice) {
+    if (clearDevice) { try { wbIdbClear(); } catch (e) {} }
+    var all = [];
+    (WB.pages || []).forEach(function (pg) { (pg.items || []).forEach(function (it) { all.push(it); }); });
+    WBPDF.doc = null; WBPDF.bgs = {}; WBPDF.name = ''; WBPDF.bytes = 0; WBPDF.q = []; WBPDF.rendering = false;
+    WB.pages = [{ items: all }];
+    WB.cur = 0; WB.view = { s: 1, x: 0, y: 0 }; WB.hist = []; WB.future = []; WB.sel = null;
     wbPersist();
     wbPaint();
-    toast('الملف اتشال من الجهاز — رسمك زي ما هو');
+    var b = document.getElementById('wbClearPdf'); if (b) b.hidden = true;
+    var pn = document.getElementById('wbPageNo'); if (pn) pn.textContent = ar(1);
+    toast(clearDevice ? 'الملف اتشال من الجهاز — اللوحة رجعت عادية ورسمك زي ما هو' : 'اتشالت خلفية الملف — اللوحة رجعت عادية ورسمك زي ما هو');
   }
+  function wbClearPdf() { wbDetachPdf(true); }
 
   function wbLoadPdfLib(cb) {
     if (window.pdfjsLib) { cb(); return; }
