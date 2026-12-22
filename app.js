@@ -3232,6 +3232,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     wbBind();
     wbResize();
     wbPaint();
+    try {
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('700 30px Cairo').then(function () { wbPaint(); if (!document.getElementById('wbEditor').hidden) wbPreview(); }).catch(function () {});
+      }
+    } catch (e) {}
     setTimeout(function () { var h = document.getElementById('wbxHint'); if (h) h.style.opacity = 0; }, 3500);
   }
 
@@ -3364,7 +3369,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   /* ---------- نص السبورة: كسور وأسس مطبوعة + تحديد وتحريك ---------- */
   var WBMEAS = null;
   function wbMCtx() { if (!WBMEAS) { var c = document.createElement('canvas'); WBMEAS = c.getContext('2d'); } WBMEAS.direction = 'ltr'; return WBMEAS; }
-  function wbFont(size) { return '700 ' + size + 'px Cairo, Tahoma, sans-serif'; }
+  function wbFont(size) { return '700 ' + size + 'px Cairo, "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif'; }
   function wbSymSrc(c) {
     var m = { '²': '^2', '³': '^3', '½': '1/2', '⅓': '1/3', '¼': '1/4', '·': '*', '×': '×' };
     return m[c] || c;
