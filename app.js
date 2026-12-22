@@ -3170,6 +3170,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b" data-wbsize="4" title="وسط">●●</button>' +
           '<button class="wbx__b" data-wbsize="9" title="عريض">●●●</button>' +
         '</div>' +
+        '<div class="wbx__panwarn" id="wbPanWarn" hidden>✋ وضع التصفح — الكتابة مقفولة. اضغط «✏️ كتابة» عشان ترسم</div>' +
         '<div class="wbx__docs" id="wbDocs" hidden>' +
           '<div class="wbx__docsbar">' +
             '<input id="wbDocsQ" class="wbx__in" type="search" placeholder="دوّر على مذكرة…" autocomplete="off">' +
@@ -3939,6 +3940,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (WB.tool === 'text') { WB.textAt = null; wbOpenEditor(); }
       var mb = document.getElementById('wbMode');
       if (mb) { mb.textContent = WB.tool === 'pan' ? '✋ تصفح' : '✏️ كتابة'; mb.classList.toggle('wbx__b--on', WB.tool === 'pan'); }
+      var pw = document.getElementById('wbPanWarn');
+      if (pw) pw.hidden = WB.tool !== 'pan';
       var mp = document.getElementById('wbxMorePanel');
       if (mp) { mp.hidden = true; mp.style.pointerEvents = 'none'; }
       var sc2 = document.getElementById('wbScrim');
