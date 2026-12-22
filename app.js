@@ -1645,7 +1645,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (n.t === 'r') { var a = c2EvalArr(n.a.ch); return n.idx ? (a < 0 ? NaN : Math.pow(a, 1 / c2EvalArr(n.idx.ch))) : Math.sqrt(a); }
       if (n.t === 'g') return c2EvalArr(n.a.ch);
       if (n.t === 'fn') {
-        var v = c2EvalArr(n.a.ch), nm = n.name;
+        var nm = n.name;
+        if (nm === 'pi') return Math.PI;
+        if (nm === 'e') return Math.E;
+        if (nm === 'ans') return C2.ans;
+        if (nm === 'mem') return C2.mem;
+        var v = c2EvalArr(n.a.ch);
         if (nm === 'sqrt') return Math.sqrt(v);
         if (nm === 'cbrt') return Math.cbrt(v);
         if (nm === 'log') return Math.log(v) / Math.LN10;
