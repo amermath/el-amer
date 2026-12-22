@@ -611,3 +611,5 @@ h1,h2,h3,p{margin:0}
 .wb__tip{font-size:12.5px;color:#5a6272;margin:0}
 .boards{display:flex;flex-direction:column;gap:8px}
 .boards img{width:100%;border-radius:12px;border:1px solid #E7E2D4;cursor:zoom-in}
+.psheet__page{page-break-after:always}
+.psheet__page img{width:100%;display:block}

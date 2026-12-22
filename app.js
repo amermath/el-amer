@@ -3123,13 +3123,25 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         wbDrawItems(x, pg.items);
         return c.toDataURL('image/jpeg', 0.85);
       });
-      var w2 = window.open('', '_blank');
-      if (!w2) { toast('المتصفح منع الفتح — اسمح بالنوافذ'); return; }
-      w2.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>شرح السبورة</title>' +
-        '<style>@page{size:A4;margin:8mm}body{margin:0;font-family:Cairo,Tahoma,sans-serif}img{width:100%;page-break-after:always;display:block}</style></head><body>' +
-        imgs.map(function (u) { return '<img src="' + u + '">'; }).join('') +
-        '<script>setTimeout(function(){window.print();},600)<\/script></body></html>');
-      w2.document.close();
+      var box = document.getElementById('printSheet');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'printSheet';
+        box.className = 'print-sheet';
+        document.body.appendChild(box);
+      }
+      box.innerHTML = imgs.map(function (u) { return '<div class="psheet__page"><img src="' + u + '" alt=""></div>'; }).join('');
+      document.body.classList.add('printing');
+      var done = false;
+      function cleanup() {
+        if (done) return; done = true;
+        document.body.classList.remove('printing');
+        if (box.parentNode) box.parentNode.removeChild(box);
+        window.removeEventListener('afterprint', cleanup);
+      }
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(function () { window.print(); }, 100);
+      setTimeout(cleanup, 120000);
     });
     var sel = document.getElementById('wbExam');
     if (sel) {
