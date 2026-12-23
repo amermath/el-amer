@@ -4566,7 +4566,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       };
     }
     var wbPtrDownAt = 0, wbPtrMoves = 0, wbTouchSeq = 0, wbPtrDown = false;
+    function wbTouchOnly() { return !!window.TouchEvent; }
     function wbDown(e) {
+      if (!e.__t && e.pointerType === 'touch' && wbTouchOnly()) return;
       e.preventDefault();
       wbSanitizeView();
       if (e.pointerType === 'touch' || e.pointerType === 'pen') { wbPtrDownAt = Date.now(); wbPtrMoves = 0; wbPtrDown = true; }
@@ -4617,10 +4619,11 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
 
     function wbMove(e) {
+      if (!e.__t && e.pointerType === 'touch' && wbTouchOnly()) return;
       if (!pointers[e.pointerId]) return;
       wbPtrMoves++;
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
-      if (WB.cursor && WB.cursor.on && mode && mode !== 'pan' && mode !== 'pinch') wbNib(e, true);
+      if (WB.cursor && WB.cursor.on && mode !== 'pan' && mode !== 'pinch') wbNib(e, true);
       if (mode === 'pinch' && pinch0) {
         var ids = Object.keys(pointers);
         if (ids.length < 2) return;
@@ -4690,6 +4693,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
 
     function endPointer(e) {
+      if (!e.__t && e.pointerType === 'touch' && wbTouchOnly()) return;
       wbPtrDown = false;
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
       delete pointers[e.pointerId];
@@ -4747,27 +4751,51 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         return { clientX: pt.clientX, clientY: pt.clientY, pointerId: (id || shimId), pointerType: 'touch', pressure: (pt.force || 0.5), timeStamp: ev.timeStamp, preventDefault: function () {}, getCoalescedEvents: null, __t: 1 };
       };
       cv.addEventListener('touchstart', wbSafe(function (ev) {
-        var pt = ev.touches && ev.touches[0];
+        var t = ev.touches;
+        var pt = t && t[0];
         if (!pt) return;
-        if (wbPtrDown || Object.keys(pointers).length) { wbTouchSeq = 2; return; }
+        if (t.length >= 2) {
+          try { ev.preventDefault(); } catch (x) {}
+          pointers[1] = { x: t[0].clientX, y: t[0].clientY };
+          pointers[2] = { x: t[1].clientX, y: t[1].clientY };
+          pinch0 = { d: Math.hypot(t[1].clientX - t[0].clientX, t[1].clientY - t[0].clientY), s: WB.view.s,
+            cx: (t[0].clientX + t[1].clientX) / 2, cy: (t[0].clientY + t[1].clientY) / 2, vx: WB.view.x, vy: WB.view.y };
+          mode = 'pinch'; cur = null; WBSTROKE = null; wbTouchSeq = 3;
+          return;
+        }
         shimId = 1;
         try { ev.preventDefault(); } catch (x) {}
         wbTouchSeq = 1;
         wbDown(shim(pt, ev));
       }), { passive: false });
       cv.addEventListener('touchmove', wbSafe(function (ev) {
-        var pt = ev.touches && ev.touches[0];
+        var t2 = ev.touches;
+        var pt = t2 && t2[0];
         if (!pt) return;
-        if (wbTouchSeq === 2) {
-          var ids = Object.keys(pointers);
-          if (wbPtrMoves === 0 && ids.length) { wbTouchSeq = 1; shimId = +ids[0]; }
-          else return;
+        if (wbTouchSeq === 3) {
+          if (!t2 || t2.length < 2 || !pinch0) return;
+          try { ev.preventDefault(); } catch (x) {}
+          pointers[1] = { x: t2[0].clientX, y: t2[0].clientY };
+          pointers[2] = { x: t2[1].clientX, y: t2[1].clientY };
+          var dd = Math.hypot(t2[1].clientX - t2[0].clientX, t2[1].clientY - t2[0].clientY);
+          var ccx = (t2[0].clientX + t2[1].clientX) / 2, ccy = (t2[0].clientY + t2[1].clientY) / 2;
+          var nss = Math.max(0.4, Math.min(4, pinch0.s * (dd / (pinch0.d || 1))));
+          WB.view.s = nss;
+          WB.view.x = ccx - (pinch0.cx - pinch0.vx) * (nss / pinch0.s);
+          WB.view.y = ccy - (pinch0.cy - pinch0.vy) * (nss / pinch0.s);
+          wbPaint();
+          return;
         }
         if (wbTouchSeq !== 1) return;
         try { ev.preventDefault(); } catch (x) {}
         wbMove(shim(pt, ev));
       }), { passive: false });
       var tEnd = wbSafe(function (ev) {
+        if (wbTouchSeq === 3) {
+          var left = (ev.touches && ev.touches.length) || 0;
+          if (left < 2) { mode = null; pinch0 = null; delete pointers[1]; delete pointers[2]; wbTouchSeq = 0; wbPaint(); }
+          return;
+        }
         if (wbTouchSeq !== 1) { wbTouchSeq = 0; return; }
         var pt = (ev.changedTouches && ev.changedTouches[0]) || (ev.touches && ev.touches[0]);
         if (pt) endPointer(shim(pt, ev));
@@ -4776,6 +4804,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       });
       cv.addEventListener('touchend', tEnd, { passive: false });
       cv.addEventListener('touchcancel', tEnd, { passive: false });
+      window.addEventListener('touchend', wbSafe(function (ev) {
+        if (wbTouchSeq !== 1) return;
+        var pt = ev.changedTouches && ev.changedTouches[0];
+        if (pt) endPointer(shim(pt, ev));
+        wbTouchSeq = 0;
+      }), { passive: true });
     })();
     if (!window.PointerEvent) {
       var wbTS = function (fn, isEnd) {
