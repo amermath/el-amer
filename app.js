@@ -710,6 +710,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '<button class="btn btn--block" id="xPrint" type="button">اطبع الامتحان ورقة</button>' +
         renderBoardsBlock(ex) +
       '<a class="btn btn--block" target="_blank" rel="noopener" href="' + esc(ytUrl((ex.title || '').replace(/^امتحان (درس|مفهوم): /, ''))) + '">شوف شرح الدرس على يوتيوب</a>' +
+      askTeacherBtn('درس «' + (ex.title || '').replace(/^امتحان (درس|مفهوم): /, '') + '»', ((gradeById[ex.grade] || {}).name || ''), 'btn--block') +
+      '<a class="btn btn--block" href="#/solve">جرّب «حل أي مسألة» خطوة بخطوة</a>' +
       '</div>' +
       '<div class="note">كل سؤال بتختار إجابته، وهتعرف صح ولا غلط على طول مع السبب. في الآخر درجة ومراجعة لكل الأسئلة.</div>';
     document.title = ex.title + ' · مستر عامر';
@@ -1355,6 +1357,254 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     bindChrome();
   }
 
+
+
+  /* ---------------- اسأل المستر + حل أي مسألة ---------------- */
+  var TEACHER_WA = '201100245303';
+  function askTeacherLink(what, gradeName) {
+    var txt = 'السلام عليكم مستر عامر،\nعندي سؤال في ' + (what || 'الرياضيات') + (gradeName ? ' — ' + gradeName : '') + '\n';
+    return 'https://wa.me/' + TEACHER_WA + '?text=' + encodeURIComponent(txt);
+  }
+  function askTeacherBtn(what, gradeName, cls) {
+    return '<a class="btn btn--wa ' + (cls || 'btn--block') + '" target="_blank" rel="noopener" href="' + esc(askTeacherLink(what, gradeName)) + '">💬 اسأل المستر على واتساب</a>';
+  }
+
+  /* ---- كسور دقيقة ---- */
+  function rgcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  var RA = {
+    mk: function (n, d) {
+      if (d == null) d = 1;
+      if (d === 0) throw new Error('قسمة على صفر');
+      if (!isFinite(n) || !isFinite(d)) throw new Error('رقم كبير أوي');
+      if (d < 0) { n = -n; d = -d; }
+      var g = rgcd(Math.round(n * 1e6), Math.round(d * 1e6));
+      n = n * 1e6 / g; d = d * 1e6 / g;
+      return { n: Math.round(n), d: Math.round(d) };
+    },
+    add: function (a, b) { return RA.mk(a.n * b.d + b.n * a.d, a.d * b.d); },
+    sub: function (a, b) { return RA.mk(a.n * b.d - b.n * a.d, a.d * b.d); },
+    mul: function (a, b) { return RA.mk(a.n * b.n, a.d * b.d); },
+    div: function (a, b) { if (!b.n) throw new Error('قسمة على صفر'); return RA.mk(a.n * b.d, a.d * b.n); },
+    neg: function (a) { return { n: -a.n, d: a.d }; },
+    zero: function () { return { n: 0, d: 1 }; },
+    isZero: function (a) { return a.n === 0; },
+    num: function (a) { return a.n / a.d; },
+    txt: function (a) { return a.d === 1 ? String(a.n) : (a.n + '/' + a.d); }
+  };
+
+  /* ---- تحليل التعبير إلى كثيرة حدود في x و y (لحد درجة ٢ في x) ---- */
+  function polyZero() { return { k: RA.zero(), x: RA.zero(), y: RA.zero(), x2: RA.zero() }; }
+  function polyConst(r) { var p = polyZero(); p.k = r; return p; }
+  function polyAdd(a, b) { return { k: RA.add(a.k, b.k), x: RA.add(a.x, b.x), y: RA.add(a.y, b.y), x2: RA.add(a.x2, b.x2) }; }
+  function polySub(a, b) { return { k: RA.sub(a.k, b.k), x: RA.sub(a.x, b.x), y: RA.sub(a.y, b.y), x2: RA.sub(a.x2, b.x2) }; }
+  function polyMul(a, b) {
+    var hasXY = (!RA.isZero(a.x) && !RA.isZero(b.y)) || (!RA.isZero(a.y) && !RA.isZero(b.x)) ||
+                (!RA.isZero(a.x) && !RA.isZero(b.x2)) || (!RA.isZero(a.x2) && !RA.isZero(b.x));
+    if (hasXY) throw new Error('النوع ده لسه مش مدعوم');
+    return {
+      k: RA.mul(a.k, b.k),
+      x: RA.add(RA.mul(a.k, b.x), RA.mul(a.x, b.k)),
+      y: RA.add(RA.mul(a.k, b.y), RA.mul(a.y, b.k)),
+      x2: RA.add(RA.add(RA.mul(a.k, b.x2), RA.mul(a.x2, b.k)), RA.mul(a.x, b.x))
+    };
+  }
+  function polyIsConst(p) { return RA.isZero(p.x) && RA.isZero(p.y) && RA.isZero(p.x2); }
+
+  function solveParse(src) {
+    var s = String(src)
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/–/g, '-')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/²/g, '^2').replace(/³/g, '^3')
+      .replace(/\s+/g, ' ');
+    var i = 0;
+    function ws() { while (i < s.length && s[i] === ' ') i++; }
+    function peek() { ws(); return s[i]; }
+    function eat(ch) { ws(); if (s[i] === ch) { i++; return true; } return false; }
+    function num() {
+      ws(); var st = i;
+      while (i < s.length && /[0-9.]/.test(s[i])) i++;
+      if (st === i) return null;
+      var v = parseFloat(s.slice(st, i));
+      if (!isFinite(v)) throw new Error('رقم غير مفهوم');
+      return RA.mk(v, 1);
+    }
+    function atom() {
+      ws();
+      var n = num();
+      if (n) return polyConst(n);
+      if (eat('(')) { var e = expr(); if (!eat(')')) throw new Error('قوس ناقص'); return e; }
+      var c = s[i];
+      if (c === 'x' || c === 'X') { i++; var p = polyZero(); p.x = RA.mk(1, 1); return p; }
+      if (c === 'y' || c === 'Y') { i++; var q = polyZero(); q.y = RA.mk(1, 1); return q; }
+      var m = /^(sqrt|جذر|gcd|lcm|م\.م\.أ|م\.م\.ب)/.exec(s.slice(i));
+      if (m) {
+        i += m[0].length;
+        if (!eat('(')) throw new Error('لازم قوس بعد ' + m[0]);
+        var a1 = expr();
+        var a2 = null;
+        if (eat(',')) a2 = expr();
+        if (!eat(')')) throw new Error('قوس ناقص');
+        var nm = m[0];
+        if (nm === 'sqrt' || nm === 'جذر') {
+          if (!polyIsConst(a1) || a1.k.d !== 1) throw new Error('الجذر هنا لازم يكون لعدد صحيح');
+          var v = a1.k.n;
+          if (v < 0) throw new Error('جذر عدد سالب مش عدد حقيقي');
+          var r = Math.sqrt(v);
+          if (Math.round(r) !== r) throw new Error('الجذر مش عدد صحيح — ده مش من الأنواع المدعومة');
+          return polyConst(RA.mk(r, 1));
+        }
+        if (!polyIsConst(a1) || !a2 || !polyIsConst(a2)) throw new Error('gcd/lcm بياخدوا رقمين');
+        var A = a1.k.n, B = a2.k.n;
+        if (A <= 0 || B <= 0) throw new Error('gcd/lcm لأعداد موجبة بس');
+        var g = rgcd(A, B);
+        return polyConst(RA.mk(nm.indexOf('gcd') === 0 || nm === 'م.م.أ' ? g : (A * B / g), 1));
+      }
+      throw new Error('مش فاهم الجزء ده: ' + (s.slice(i, i + 8) || '?'));
+    }
+    function power() {
+      var b = atom();
+      ws();
+      if (s[i] === '^') {
+        i++;
+        var e2 = atom();
+        if (!polyIsConst(e2) || e2.k.d !== 1) throw new Error('الأس لازم يكون عدد صحيح');
+        var k = e2.k.n;
+        if (polyIsConst(b) && b.k.d === 1) {
+          if (k < 0 || k > 12) throw new Error('الأس المدعوم للعدد من ٠ لـ١٢');
+          return polyConst(RA.mk(Math.pow(b.k.n, k), 1));
+        }
+        if (k < 0 || k > 2) throw new Error('أس الـx المدعوم من ٠ لـ٢ بس');
+        var out = polyConst(RA.mk(1, 1));
+        for (var t = 0; t < k; t++) out = polyMul(out, b);
+        return out;
+      }
+      return b;
+    }
+    function term() {
+      var v = power();
+      for (;;) {
+        ws();
+        if (s[i] === '*') { i++; v = polyMul(v, power()); continue; }
+        if (s[i] === '/') {
+          i++; var d = power();
+          if (!polyIsConst(d)) throw new Error('القسمة على مقدار فيه x أو y مش مدعومة');
+          v = { k: RA.div(v.k, d.k), x: RA.div(v.x, d.k), y: RA.div(v.y, d.k), x2: RA.div(v.x2, d.k) };
+          continue;
+        }
+        if (/[0-9xXyY(]/.test(s[i] || '')) { v = polyMul(v, power()); continue; }
+        return v;
+      }
+    }
+    function expr() {
+      var v = term();
+      for (;;) {
+        ws();
+        if (s[i] === '+') { i++; v = polyAdd(v, term()); continue; }
+        if (s[i] === '-') { i++; v = polySub(v, term()); continue; }
+        return v;
+      }
+    }
+    var left = expr();
+    ws();
+    var right = null;
+    if (s[i] === '=') { i++; right = expr(); ws(); }
+    if (i < s.length) throw new Error('فيه حاجة زيادة في آخر المسألة');
+    return { left: left, right: right };
+  }
+
+  function solveSteps(src) {
+    var parsed = solveParse(src);
+    var p = parsed.right ? polySub(parsed.left, parsed.right) : parsed.left;
+    var steps = [];
+    var hasX = !RA.isZero(p.x);
+    var hasY = !RA.isZero(p.y);
+    var hasX2 = !RA.isZero(p.x2);
+    function eqText(pp) {
+      var parts = [];
+      if (!RA.isZero(pp.x2)) parts.push(RA.txt(pp.x2) + 'x²');
+      if (!RA.isZero(pp.x)) parts.push(RA.txt(pp.x) + 'x');
+      if (!RA.isZero(pp.y)) parts.push(RA.txt(pp.y) + 'y');
+      if (!RA.isZero(pp.k) || !parts.length) parts.push(RA.txt(pp.k));
+      return parts.join(' + ').replace(/\+ -/g, '− ');
+    }
+    if (!parsed.right && (hasX || hasX2)) {
+      return { ok: true, title: 'تبسيط التعبير', result: eqText(p), steps: ['ده تعبير مش معادلة (مفيش =)، فبنبسّطه بس', eqText(p)] };
+    }
+    if (!parsed.right && !hasY && !hasX2) {
+      var v = p.k;
+      return { ok: true, title: 'الناتج', result: RA.txt(v), steps: ['التعبير ده مفيهوش مجهول، فبنحسبه على طول', eqText(p) + ' = ' + RA.txt(v)] };
+    }
+    if (hasY) return { ok: false, msg: 'المعادلات اللي فيها y اتنين معادلتين — اكتب النظام في سطرين أو استخدم «نظام معادلتين».' };
+    if (hasX2) {
+      var a = RA.num(p.x2), b = RA.num(p.x), c = RA.num(p.k);
+      steps.push('نرتب المعادلة على الصورة: ax² + bx + c = 0');
+      steps.push(eqText(p) + ' = 0');
+      var D = b * b - 4 * a * c;
+      steps.push('نحسب المميز: Δ = b² − 4ac = (' + b + ')² − 4×(' + a + ')×(' + c + ') = ' + D);
+      if (D < 0) {
+        steps.push('المميز سالب → مفيش حلول حقيقية');
+        return { ok: true, title: 'النتيجة', result: 'مفيش حلول حقيقية', steps: steps };
+      }
+      var r1 = (-b + Math.sqrt(D)) / (2 * a), r2 = (-b - Math.sqrt(D)) / (2 * a);
+      steps.push('x = (−b ± √Δ) ÷ 2a');
+      steps.push('x = (' + (-b) + ' ± ' + Math.sqrt(D) + ') ÷ ' + (2 * a));
+      var fmt = function (v) { var f = RA.mk(v, 1); return RA.txt(f); };
+      var uniq = Math.abs(r1 - r2) < 1e-12;
+      var out = uniq ? 'x = ' + fmt(r1) : 'x = ' + fmt(Math.min(r1, r2)) + ' أو x = ' + fmt(Math.max(r1, r2));
+      steps.push(out);
+      return { ok: true, title: 'حل المعادلة', result: out, steps: steps };
+    }
+    var bb = RA.num(p.x), cc = RA.num(p.k);
+    if (bb === 0 && cc === 0) {
+      return { ok: true, title: 'حل المعادلة', result: 'أي قيمة لـx بتحققها (حلول لا نهائية)', steps: ['بعد الترتيب الطرفين اتساووا خالص: 0 = 0', 'يعني المعادلة صحيحة لأي قيمة لـx'] };
+    }
+    if (bb === 0) {
+      return { ok: true, title: 'حل المعادلة', result: 'مفيش حل', steps: ['بعد الترتيب بقى عندنا: ' + RA.txt(p.k) + ' = 0', 'وده مستحيل، فالمعادلة ملهاش حل'] };
+    }
+    steps.push('ننقل كل حاجة في ناحية واحدة:');
+    steps.push(eqText(p) + ' = 0');
+    steps.push('ننقل الحد الثابت: ' + RA.txt(p.x) + 'x = ' + RA.txt(RA.neg(p.k)));
+    var x = RA.div(RA.neg(p.k), p.x);
+    steps.push('نقسم الطرفين على ' + RA.txt(p.x) + ': x = ' + RA.txt(x));
+    return { ok: true, title: 'حل المعادلة', result: 'x = ' + RA.txt(x), steps: steps };
+  }
+
+  function renderSolve() {
+    digitHindi = isHiGradeId(toolGrade());
+    var html = subbar('حل أي مسألة', 'اكتب المسألة وهيطلعلك الحل خطوة بخطوة', '#/');
+    html += '<div class="study-panel">' +
+      '<label class="minres__lbl">اكتب المسألة (استخدم x للمجهول، / للكسر، ^ للأس)</label>' +
+      '<textarea id="solveIn" class="solve__in" rows="3" placeholder="مثال: 3(x-2)=x+8"></textarea>' +
+      '<button class="btn btn--gold btn--block" id="solveGo" type="button">احسب الحل</button>' +
+      '<div class="solve__examples">' +
+      ['2x+3=11', 'x^2-5x+6=0', '3(x-2)=x+8', '1/2+1/3', 'sqrt(144)+2^3', 'gcd(12,18)'].map(function (e) {
+        return '<button class="solve__ex" type="button" data-ex="' + esc(e) + '">' + esc(e) + '</button>';
+      }).join('') + '</div>' +
+      '<div id="solveOut"></div>' +
+      '</div>' +
+      '<div class="note">الأنواع المدعومة دلوقتي: معادلة من الدرجة الأولى، معادلة من الدرجة التانية، حسابات وكسور، الجذر التربيعي للأعداد المربعة، القاسم والمضاعف المشترك، وتبسيط التعبيرات. أي نوع تاني التطبيق بيقول إنه مش قادر عليه بدل ما يخترع حل.</div>' +
+      '<div class="solve__photo">صوّر المسألة؟ ابعت الصورة للمستر على واتساب وهو يرد عليك.</div>' + askTeacherBtn('مسألة من صورة', '', '') + footer();
+    app.innerHTML = html;
+    document.title = 'حل أي مسألة · مستر عامر';
+    var go = function () {
+      var src = (document.getElementById('solveIn').value || '').trim();
+      var out = document.getElementById('solveOut');
+      if (!src) { out.innerHTML = ''; return; }
+      var r;
+      try { r = solveSteps(src); }
+      catch (e) { out.innerHTML = '<div class="solve__bad"><b>مش قادر أحل النوع ده:</b> ' + esc(e.message || '') + '</div>' + askTeacherBtn('مسألة: ' + src, '', ''); return; }
+      if (!r.ok) { out.innerHTML = '<div class="solve__bad">' + esc(r.msg) + '</div>' + askTeacherBtn('مسألة: ' + src, '', ''); return; }
+      out.innerHTML = '<div class="solve__ok"><div class="solve__title">' + esc(r.title) + '</div>' +
+        '<div class="solve__res" dir="ltr">' + esc(ar(r.result)) + '</div>' +
+        '<ol class="solve__steps">' + r.steps.map(function (st) { return '<li>' + esc(ar(st)) + '</li>'; }).join('') + '</ol></div>';
+    };
+    document.getElementById('solveGo').addEventListener('click', go);
+    app.querySelectorAll('[data-ex]').forEach(function (b) {
+      b.addEventListener('click', function () { document.getElementById('solveIn').value = b.getAttribute('data-ex'); go(); });
+    });
+    bindChrome();
+  }
 
   /* ---------------- آلة حاسبة علمية ---------------- */
   var CALC = { expr: '', res: 0, mem: 0, deg: true, hist: [], err: '' };
@@ -2072,6 +2322,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<button class="btn" id="installBtn2" type="button">تثبيت التطبيق على الشاشة الرئيسية</button>' +
       '</div>';
     html += group('أدوات سريعة', [
+      ['حل أي مسألة خطوة بخطوة', '#/solve'],
       ['آلة حاسبة علمية', '#/calc'],
       ['السبورة', '#/wb']
     ]);
@@ -6992,6 +7243,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (h === '/classan') { renderClassAnalysis(); window.scrollTo(0, 0); return; }
     if (h === '/wb') { renderWb(); window.scrollTo(0, 0); return; }
     if (h === '/calc') { renderCalc2(); window.scrollTo(0, 0); return; }
+    if (h === '/solve') { renderSolve(); window.scrollTo(0, 0); return; }
     if (h === '/calc2') { renderCalc2(); window.scrollTo(0, 0); return; }
     if (h === '/lessons') { renderLessons(); window.scrollTo(0, 0); return; }
     if (h === '/docs') { renderDocs(); window.scrollTo(0, 0); return; }
