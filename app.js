@@ -4929,13 +4929,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           moved = true;
         }
         if (!moved) return;
-        var scr = e.clientY - cv.getBoundingClientRect().top;
-        if (scr > cv.clientHeight * 0.82) {
-          WB.view.y -= (scr - cv.clientHeight * 0.82);
-          wbPaint(cur);
-        } else {
-          segDraw();
-        }
+        segDraw();
         return;
       }
       if (mode === 'shape' && startW) {
@@ -4959,9 +4953,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         var dur = (e.timeStamp || Date.now()) - (cur.t0 || 0);
         var dy = Math.abs((cur.p[cur.p.length - 1] || {}).y - (cur.p[0] || {}).y);
         var dx = Math.abs((cur.p[cur.p.length - 1] || {}).x - (cur.p[0] || {}).x);
-        if (cur.p.length <= 3 && dur < 320 && dy > 60 && dy > dx * 1.6) {
-          toast('فعّل وضع التصفح ✋ للنزول بين الصفحات');
-          cur = null; mode = null; wbPaint(); return;
+        if (cur.p.length <= 3 && dur < 320 && dy > 140 && dy > dx * 2.2) {
+          toast('للنزول بين الصفحات استخدم وضع التصفح ✋');
         }
         if (cur.page != null) WB.cur = cur.page;
         WBSTROKE = null;
