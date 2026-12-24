@@ -1535,7 +1535,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var v = p.k;
       return { ok: true, title: 'الناتج', result: RA.txt(v), steps: ['التعبير ده مفيهوش مجهول، فبنحسبه على طول', eqText(p) + ' = ' + RA.txt(v)] };
     }
-    if (hasY) return { ok: false, msg: 'المعادلات اللي فيها y اتنين معادلتين — اكتب النظام في سطرين أو استخدم «نظام معادلتين».' };
+    if (hasY) return { ok: false, msg: 'المسألة فيها x و y مع بعض، ودي محتاجة معادلتين (نظام) — وده لسه مش مدعوم هنا. ابعت المسألة للمستر وهو يحلها لك.' };
     if (hasX2) {
       var a = RA.num(p.x2), b = RA.num(p.x), c = RA.num(p.k);
       steps.push('نرتب المعادلة على الصورة: ax² + bx + c = 0');
@@ -1593,7 +1593,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       if (!src) { out.innerHTML = ''; return; }
       var r;
       try { r = solveSteps(src); }
-      catch (e) { out.innerHTML = '<div class="solve__bad"><b>مش قادر أحل النوع ده:</b> ' + esc(e.message || '') + '</div>' + askTeacherBtn('مسألة: ' + src, '', ''); return; }
+      catch (e) {
+        var msg = (e && e.message) || '';
+        var friendly = /مش فاهم الجزء/.test(msg) ? 'الجزء ده مش من الأنواع اللي التطبيق بيحلها دلوقتي (معادلة من الأولى أو التانية، حسابات وكسور، جذر، gcd/lcm).' : msg;
+        out.innerHTML = '<div class="solve__bad"><b>مش قادر أحل النوع ده دلوقتي:</b> ' + esc(friendly) + '</div>' + askTeacherBtn('مسألة: ' + src, '', '');
+        return;
+      }
       if (!r.ok) { out.innerHTML = '<div class="solve__bad">' + esc(r.msg) + '</div>' + askTeacherBtn('مسألة: ' + src, '', ''); return; }
       out.innerHTML = '<div class="solve__ok"><div class="solve__title">' + esc(r.title) + '</div>' +
         '<div class="solve__res" dir="ltr">' + esc(ar(r.result)) + '</div>' +
