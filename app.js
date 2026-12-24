@@ -5027,7 +5027,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       var el = document.getElementById('wbDbg');
       if (!el || el.hidden) return;
       var r = cv.getBoundingClientRect();
-      el.textContent = 'down ' + WBD.down + ' · move ' + WBD.move + ' · up ' + WBD.up +
+      var vsrc = '';
+      try { var sc = document.querySelector('script[src*="app.js?v="]'); vsrc = sc ? (String(sc.src).match(/v=(\d+)/) || [])[1] || '' : ''; } catch (x) {}
+      el.textContent = 'app v' + (vsrc || '?') +
+        '\ndown ' + WBD.down + ' · move ' + WBD.move + ' · up ' + WBD.up +
         '\ntouch ' + WBD.lx + ',' + WBD.ly + '  cv ' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) +
         '\nworld ' + WBD.wx + ',' + WBD.wy + '  page ' + WBD.pg + '  s ' + (WB.view && WB.view.s ? WB.view.s.toFixed(2) : '1') +
         '\nptr ' + WBD.pt + '  path ' + WBD.path + '  started ' + WBD.started +
@@ -7575,7 +7578,17 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   /* service worker */
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        /* v371: بنسأل عن تحديث كل مرة، عشان التليفون مايفضلش شغال على نسخة قديمة من الكاش */
+        try { reg.update(); } catch (e) {}
+        setInterval(function () { try { reg.update(); } catch (e) {} }, 3600000);
+      }).catch(function () {});
+    });
+    var wbHadCtrl = !!navigator.serviceWorker.controller, wbReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!wbHadCtrl || wbReloaded) return;
+      wbReloaded = true;
+      try { location.reload(); } catch (e) {}
     });
   }
 
