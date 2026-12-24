@@ -4843,6 +4843,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     function wbDown(e) {
       if (!e.__t && e.pointerType === 'touch' && wbTouchOnly()) return;
       e.preventDefault();
+      if (!e.__t) WBD.path = 'pointer-' + (e.pointerType || '?');
       wbDbgHit('down', e);
       wbSanitizeView();
       if (e.pointerType === 'touch' || e.pointerType === 'pen') { wbPtrDownAt = Date.now(); wbPtrMoves = 0; wbPtrDown = true; }
@@ -5045,7 +5046,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     cv.addEventListener('pointerdown', wbSafe(wbDown), { passive: false });
     cv.addEventListener('pointermove', wbSafe(wbMove), { passive: false });
     cv.addEventListener('pointerup', wbSafe(endPointer));
-    cv.addEventListener('pointercancel', wbSafe(endPointer));
+    cv.addEventListener('pointercancel', wbSafe(function (e) { if (!e.__t && e.pointerType === 'touch' && wbTouchOnly()) return; WBD.cancel = 'pointercancel'; WBD.cc++; endPointer(e); }));
     window.addEventListener('pointerup', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
     window.addEventListener('pointercancel', wbSafe(function (e) { if (pointers[e.pointerId]) endPointer(e); }));
     (function () {
@@ -5069,6 +5070,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         shimId = 1;
         try { ev.preventDefault(); } catch (x) {}
         wbTouchSeq = 1;
+        WBD.path = 'canvas-touch';
         wbDown(shim(pt, ev));
       }), { passive: false });
       cv.addEventListener('touchmove', wbSafe(function (ev) {
@@ -5106,7 +5108,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         wbTouchSeq = 0;
       });
       cv.addEventListener('touchend', tEnd, { passive: false });
-      cv.addEventListener('touchcancel', tEnd, { passive: false });
+      cv.addEventListener('touchcancel', wbSafe(function (ev) { WBD.cancel = 'touchcancel'; WBD.cc++; tEnd(ev); }), { passive: false });
       window.addEventListener('touchend', wbSafe(function (ev) {
         if (wbTouchSeq !== 1) return;
         var pt = ev.changedTouches && ev.changedTouches[0];
@@ -5159,6 +5161,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         if (!mine(ev)) return;
         try { ev.preventDefault(); } catch (x) {}
         routed = true;
+        WBD.path = 'doc-router';
         var ts = ev.touches;
         for (var i = 0; i < ts.length && i < 2; i++) wbDown(mk(ts[i], ev, i + 1));
       }, { passive: false, capture: true });
@@ -5177,7 +5180,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         if (!ts || !ts.length) endPointer(mk({ clientX: 0, clientY: 0 }, ev, 1));
       };
       document.addEventListener('touchend', rEnd, { passive: false, capture: true });
-      document.addEventListener('touchcancel', rEnd, { passive: false, capture: true });
+      document.addEventListener('touchcancel', function (ev) { if (routed) { WBD.cancel = 'router-touchcancel'; WBD.cc++; } rEnd(ev); }, { passive: false, capture: true });
     })();
     if (!window.__wbErrHook) {
       window.__wbErrHook = 1;
