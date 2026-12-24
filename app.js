@@ -4269,10 +4269,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     WB = WB ? WB : wbLoad();
     WB.tool = WB.tool || 'pen';
     WB.color = WB.color || WBPAL[0];
-    WB.size = WB.size || 2.5;
+    WB.size = WB.size || 1.8;
     /* v366: سُمك الخط بيتحفظ، والافتراضي بقى رفيع (٢٫٥) */
     var szv0 = store.get('elamer.wb.sizev', 0);
-    if (szv0 < 1) { WB.size = 2.5; store.set('elamer.wb.size', 2.5); store.set('elamer.wb.sizev', 1); }
+    if (szv0 < 2) { WB.size = 1.8; store.set('elamer.wb.size', 1.8); store.set('elamer.wb.sizev', 2); }
     else { var szs1 = +store.get('elamer.wb.size', 0); if (szs1 > 0) WB.size = szs1; }
     WB.view = WB.view || { s: 1, x: 0, y: 0 };
     WB.sel = null;
@@ -4308,6 +4308,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<button class="wbx__b wbx__pgb" id="wbNextPage" title="الصفحة التالية">▶</button>' +
           '<button class="wbx__b wbx__fileb" id="wbClearPdf" title="ارجع للسبورة العادية" hidden>✕ الملف</button>' +
           '<span class="wbx__sep"></span>' +
+          '<button class="wbx__b" data-wbsize="1.4" title="خط رفيع جدًا">·</button>' +
           '<button class="wbx__b" data-wbsize="1.8" title="خط رفيع">•</button>' +
           '<button class="wbx__b" data-wbsize="3.2" title="خط وسط">●●</button>' +
           '<button class="wbx__b" data-wbsize="6.5" title="خط عريض">●●●</button>' +
@@ -4941,7 +4942,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           cur.t = now;
           var v = dist / dt, target;
           if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure < 1) target = 0.4 + ev.pressure * 1.2;
-          else target = Math.max(0.45, Math.min(1.45, 1.5 - v * 0.85));
+          else target = Math.max(0.8, Math.min(1.2, 1.25 - v * 0.45));
           cur.wv = cur.wv == null ? target : cur.wv * 0.7 + target * 0.3;
           cur.p.push({ x: w.x, y: w.y, w: cur.wv });
           moved = true;
@@ -5008,7 +5009,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       wbPaint();
     }
     /* v366: قراءة تشخيص مخفية — تتفعّل بـ٣ ضغطات على رقم الصفحة (أو #dbg=1) */
-    var WBD = { on: false, down: 0, move: 0, up: 0, lx: 0, ly: 0, wx: 0, wy: 0, pg: 0, pts: 0, md: '-', err: '' };
+    var WBD = { on: false, down: 0, move: 0, up: 0, lx: 0, ly: 0, wx: 0, wy: 0, pg: 0, pts: 0, md: '-', err: '', pt: '-', path: '-', cancel: '-', cc: 0, started: 0 };
     function wbDbgHit(kind, e) {
       if (!WBD.on) return;
       if (kind === 'down') WBD.down++;
@@ -5018,15 +5019,19 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         WBD.lx = Math.round(e.clientX); WBD.ly = Math.round(e.clientY);
         try { var dw = toWorld(e); WBD.wx = Math.round(dw.x); WBD.wy = Math.round(dw.y); WBD.pg = WB.cur + 1; } catch (x) {}
       }
+      if (e && e.pointerType && kind === 'down') WBD.pt = e.pointerType + (e.__t ? '/touch-ev' : '');
       WBD.md = mode || '-';
       WBD.pts = (cur && cur.p) ? cur.p.length : 0;
+      if (cur && cur.p && cur.p.length > 1) WBD.started = 1;
       var el = document.getElementById('wbDbg');
       if (!el || el.hidden) return;
       var r = cv.getBoundingClientRect();
       el.textContent = 'down ' + WBD.down + ' · move ' + WBD.move + ' · up ' + WBD.up +
         '\ntouch ' + WBD.lx + ',' + WBD.ly + '  cv ' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) +
         '\nworld ' + WBD.wx + ',' + WBD.wy + '  page ' + WBD.pg + '  s ' + (WB.view && WB.view.s ? WB.view.s.toFixed(2) : '1') +
+        '\nptr ' + WBD.pt + '  path ' + WBD.path + '  started ' + WBD.started +
         '\nmode ' + WBD.md + '  pts ' + WBD.pts + '  size ' + WB.size + '  off ' + ((WB.cursor && WB.cursor.on) ? WB.cursor.y : 0) +
+        '\ncancel ' + WBD.cancel + ' x' + WBD.cc +
         (WBD.err ? '\nerr ' + WBD.err : '');
     }
     function wbDbgToggle() {
@@ -5380,7 +5385,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       store.set('elamer.wb.size', WB.size);
       store.set('elamer.wb.sizev', 1);
       wbSyncSize();
-      toast('سُمك الخط: ' + (WB.size < 2.5 ? 'رفيع' : WB.size < 5 ? 'وسط' : 'عريض'));
+      toast('سُمك الخط: ' + (WB.size < 2.4 ? 'رفيع' : WB.size < 5 ? 'وسط' : 'عريض'));
       wbPaint();
     });
     wbSyncSize();
