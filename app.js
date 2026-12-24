@@ -4289,6 +4289,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         WB.cursor = (savedCur && typeof savedCur === 'object') ? { on: !!savedCur.on, y: (+savedCur.y >= 0 ? +savedCur.y : 20) } : { on: true, y: 20 };
       }
     }
+    /* v372: إزاحة الحبر بتترجع صفر مرة واحدة على كل جهاز، مهما كان المحفوظ القديم (كان ممكن يفضل ٢٠) */
+    if (store.get('elamer.wb.curv2', 0) < 1) {
+      WB.cursor = { on: true, y: 0 };
+      store.set('elamer.wb.cursor', WB.cursor);
+      store.set('elamer.wb.curv2', 1);
+    }
     document.body.classList.add('wb-open');
     app.innerHTML =
       '<div class="wbx" id="wbx">' +
