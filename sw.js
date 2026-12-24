@@ -1,5 +1,5 @@
 /* El amer · service worker */
-const CACHE = 'elamer-v368';
+const CACHE = 'elamer-v369';
 const SHELL = [
   './',
   './index.html',

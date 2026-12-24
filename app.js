@@ -5036,6 +5036,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     function wbDbgToggle() {
       WBD.on = !WBD.on;
+      try { store.set('elamer.wb.dbg', WBD.on ? 1 : 0); } catch (x) {}
       var el = document.getElementById('wbDbg');
       if (el) el.hidden = !WBD.on;
       toast(WBD.on ? 'وضع التشخيص شغال — اكتب على المذكرة' : 'وضع التشخيص اتقفل');
@@ -5331,7 +5332,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       wire(pg);
       wire(document.getElementById('wbPageNo'));
       var db = document.getElementById('wbDbg');
-      try { if (/(\?|&|#)dbg=1/.test(location.href)) WBD.on = true; } catch (x) {}
+      try {
+        if (/[?&#](dbg|debug)=1/.test(location.href)) { WBD.on = true; store.set('elamer.wb.dbg', 1); }
+        else if (store.get('elamer.wb.dbg', 0)) WBD.on = true;
+      } catch (x) {}
       if (db) db.hidden = !WBD.on;
     })();
     var fitB = document.getElementById('wbFit');
