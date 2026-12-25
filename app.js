@@ -2769,7 +2769,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       a.href = d.file;
       a.target = '_blank';
       a.rel = 'noopener';
-      a.textContent = 'الملف كبير؟ افتحه في تاب جديد';
+      a.textContent = 'الملف بطيء في الفتح؟ افتحه في تاب جديد';
       spin.appendChild(a);
     }, 7000);
 
@@ -2815,16 +2815,14 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       /* الملفات الكبيرة: نجيب أول صفحة بس ونكمل باقي الصفحات وقت الحاجة
          (النت على الموبايل بيبقى بطيء، والملف 60 ميجا كان بيخلي الشاشة فاضية دقايق) */
       V.ready.then(function () {
-      var bigOnline = (d.size || 0) > 15 * 1024 * 1024 && navigator.onLine !== false;
-      var task;
-      if (V.saved) {
-        /* الملف محفوظ: نقراه من الكاش على طول، وده اللي بيخليه يفتح من غير نت */
-        task = V.lib.getDocument({ url: fileUrl(d) });
-      } else if (bigOnline) {
-        task = V.lib.getDocument({ url: fileUrl(d), disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 });
-      } else {
-        task = V.lib.getDocument({ url: fileUrl(d), disableAutoFetch: false });
+      /* v377: بنقرا الملف على أجزاء (range) لكل الملفات مش الكبيرة بس —
+         كده أول صفحة بتظهر بعد أول جزء (~١٣٠ كيلو) بدل ما نستنى الملف كله ٣ ميجا. */
+      function openTask(streaming) {
+        if (V.saved) return V.lib.getDocument({ url: fileUrl(d) });
+        if (streaming) return V.lib.getDocument({ url: fileUrl(d), disableAutoFetch: true, disableStream: false, rangeChunkSize: 131072 });
+        return V.lib.getDocument({ url: fileUrl(d), disableAutoFetch: false });
       }
+      var task = openTask(true);
       V.task = task;
       task.onProgress = function (p) {
         var spin = document.getElementById('vSpin');
@@ -2832,10 +2830,32 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         var txt = spin.querySelector('span');
         if (txt) txt.textContent = 'بيحمّل الملف… ' + ar(Math.min(100, Math.round(p.loaded / p.total * 100))) + '%';
       };
+      var slowHint = setTimeout(function () {
+        var spin = document.getElementById('vSpin');
+        if (!spin || spin.hidden) return;
+        var txt = spin.querySelector('span');
+        if (txt && !/بطيء/.test(txt.textContent)) txt.textContent = txt.textContent + ' · النت بطيء، بيكمّل…';
+      }, 9000);
+      var retried = false;
+      var watchdog = setTimeout(function () {
+        if (V.pdf || retried) return;
+        retried = true;
+        try { V.task.cancel(); } catch (e) {}
+        var t2 = openTask(false);
+        V.task = t2;
+        t2.promise.then(function (pdf) {
+          clearTimeout(slowHint); clearTimeout(watchdog);
+          V.pdf = pdf; V.total = pdf.numPages;
+          document.getElementById('vTotal').textContent = 'من ' + ar(V.total);
+          V.page = Math.min(Math.max(1, saved || 1), V.total);
+          draw();
+        }).catch(function () { fail('الملف مش عارف يكمل تحميل'); });
+      }, 25000);
       task.promise.then(function (pdf) {
+        clearTimeout(slowHint); clearTimeout(watchdog);
         V.pdf = pdf; V.total = pdf.numPages;
         /* الملفات الصغيرة بتتحفظ لوحدها أول ما تفتح (من غير ما نزعّج الطالب) */
-        if (!V.saved && (d.size || 0) > 0 && d.size <= 20 * 1024 * 1024 && navigator.onLine !== false) {
+        if (!V.saved && (d.size || 0) > 0 && d.size <= 2 * 1024 * 1024 && navigator.onLine !== false) {
           saveForOffline(d).then(function () { V.saved = true; updateBar(true); }).catch(function () {});
         }
         document.getElementById('vTotal').textContent = 'من ' + ar(V.total);
