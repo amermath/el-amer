@@ -1204,20 +1204,38 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
   function renderHome() {
     digitHindi = false;
-    var totalDocs = D.docs.filter(Boolean).length;
-    var localDocs = D.docs.filter(function (d) { return !!d.file && d.section === 'sharh'; }).length;
     var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
+    var POP = window.ELAMER_POPULAR || { latest: [], top: [] };
+    var gName = function (id) { var gg = D.grades.filter(function (x) { return x.id === id; })[0]; return gg ? gg.name : id; };
+    var startG = store.get('elamer.startGrade', POP.startGrade || 'p3');
+    var startLs = (window.ELAMER_LESSONS || []).filter(function (l) { return l.grade === startG; });
+    var startFirst = startLs[0];
 
     var html = topbar();
-    html += '<div class="hero">' +
-      '<h1>مكتبة الرياضيات كاملة</h1>' +
-      '<p>شرح مستر عامر، كتب الوزارة، وكتب التقييمات، كلها في مكان واحد.</p>' +
-      '<div class="stats">' +
-        '<div class="stat"><b>' + ar(D.grades.length) + '</b><span>صفوف</span></div>' +
-        '<div class="stat"><b>' + ar(totalDocs) + '</b><span>ملف</span></div>' +
-        '<div class="stat"><b>' + ar(localDocs) + '</b><span>شرح</span></div>' +
+    /* v376: مدخل مباشر للمحتوى بدل الكلام التعريفي */
+    html += '<div class="homeStart">' +
+      '<a class="startbtn" id="startBtn" href="' + (startFirst ? esc('.' + startFirst.path) : '#/g/' + esc(startG)) + '">' +
+        '<span class="startbtn__ico">▶</span>' +
+        '<span class="startbtn__txt"><b>ابدأ</b><small id="startSub">أول درس في ' + esc(gName(startG)) + (startFirst ? ' — ' + esc(startFirst.title) : '') + '</small></span>' +
+      '</a>' +
+      '<div class="gchips" id="gChips">' +
+        D.grades.map(function (g) {
+          return '<button class="gchip' + (g.id === startG ? ' is-on' : '') + '" data-g="' + esc(g.id) + '" type="button">' + esc(g.name) + '</button>';
+        }).join('') +
       '</div>' +
+      '<div class="lbox" id="startLessons"></div>' +
     '</div>';
+
+    if (POP.latest && POP.latest.length) {
+      html += '<div class="grouphead">أحدث الدروس المضافة</div><div class="list">' +
+        POP.latest.map(function (l) {
+          return '<a class="lrow" href="' + esc('.' + l.path) + '"><span class="lrow__t"><b>' + esc(l.title) + '</b><small>' + esc(gName(l.grade)) + '</small></span><span class="chev">' + ICONS.chev + '</span></a>';
+        }).join('') + '</div>';
+    }
+    if (POP.top && POP.top.length) {
+      var topRows = POP.top.map(function (t) { var dd = docById[t.id]; return dd ? docRow(dd, 'اتفتح ' + ar(t.n) + ' مرة') : ''; }).join('');
+      if (topRows) html += '<div class="grouphead">الأكثر فتحاً</div><div class="list">' + topRows + '</div>';
+    }
 
     html += '<div class="searchwrap"><div class="search">' + ICONS.search +
       '<input id="q" type="search" placeholder="دوّر على شرح أو كتاب…" autocomplete="off" enterkeyhint="search">' +
@@ -1263,6 +1281,31 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
     html += footer();
     app.innerHTML = html;
+    (function () {
+      var G = startG;
+      function paint() {
+        var ls = (window.ELAMER_LESSONS || []).filter(function (l) { return l.grade === G; });
+        var first = ls[0];
+        var btn = document.getElementById('startBtn'), sub = document.getElementById('startSub');
+        if (btn && first) btn.setAttribute('href', '.' + first.path);
+        if (sub && first) sub.textContent = 'أول درس في ' + gName(G) + ' — ' + first.title;
+        var chips = document.querySelectorAll('.gchip');
+        for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('is-on', chips[i].getAttribute('data-g') === G);
+        var box = document.getElementById('startLessons');
+        if (box) {
+          box.innerHTML = ls.slice(0, 5).map(function (l) {
+            return '<a class="lrow" href="' + esc('.' + l.path) + '"><span class="lrow__t"><b>' + esc(l.title) + '</b><small>' + esc(l.unit) + '</small></span><span class="chev">' + ICONS.chev + '</span></a>';
+          }).join('') + (ls.length > 5 ? '<a class="lmore" href="#/g/' + esc(G) + '">كل دروس ' + esc(gName(G)) + ' (' + ar(ls.length) + ')</a>' : '');
+        }
+      }
+      var chips = document.querySelectorAll('.gchip');
+      for (var i = 0; i < chips.length; i++) chips[i].addEventListener('click', function () {
+        G = this.getAttribute('data-g');
+        store.set('elamer.startGrade', G);
+        paint();
+      });
+      paint();
+    })();
     document.title = 'مستر عامر · رياضيات · مذكرات وامتحانات من الرابع الابتدائي للثالث الثانوي';
     wireHome();
     DROP.paint();

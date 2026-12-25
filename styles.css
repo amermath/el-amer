@@ -802,3 +802,21 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .solve__steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.7;color:#22314F}
 .solve__steps li{direction:rtl}
 .solve__photo{margin:14px 0 6px;font-size:13px;color:#7A7566;text-align:center}
+
+/* v376: مدخل الرئيسية المباشر */
+.homeStart{margin:10px 0 6px}
+.startbtn{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0E1E3A,#173A66);color:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;box-shadow:0 6px 18px rgba(14,30,58,.18)}
+.startbtn__ico{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#F0D17B;color:#0E1E3A;display:grid;place-items:center;font-size:17px;font-weight:900}
+.startbtn__txt{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.startbtn__txt b{font-size:19px;font-weight:900}
+.startbtn__txt small{font-size:12.5px;color:#D9E2F0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gchips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.gchips::-webkit-scrollbar{display:none}
+.gchip{flex:0 0 auto;border:1.5px solid #E6E1D2;background:#fff;color:#14213d;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700}
+.gchip.is-on{background:#0E1E3A;border-color:#0E1E3A;color:#fff}
+.lbox{margin-top:2px}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #EFEADA;border-radius:12px;background:#fff;margin-bottom:7px;text-decoration:none;color:#14213d}
+.lrow__t{display:flex;flex-direction:column;line-height:1.35;min-width:0;flex:1 1 auto}
+.lrow__t b{font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow__t small{font-size:11.5px;color:#6B7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmore{display:block;text-align:center;padding:9px;border-radius:12px;background:#F5F1E4;color:#0E1E3A;font-weight:800;font-size:13px;text-decoration:none;margin-bottom:6px}
