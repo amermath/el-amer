@@ -652,6 +652,9 @@ ${lessonsBlock(g.id)}
 });
 
 /* ---------- صفحة مستقلة لكل ملف ---------- */
+/* نفس الملف بيظهر في أكتر من قسم (زي المراجعات والتلخيصات) — بنميّز العنوان باسم القسم */
+const DOC_TITLE_COUNT = {};
+docs.forEach(d => { const k = d.grade + '|' + TXT(d.title); DOC_TITLE_COUNT[k] = (DOC_TITLE_COUNT[k] || 0) + 1; });
 docs.forEach(d => {
   const g = D.grades.find(x => x.id === d.grade) || { id: d.grade, name: d.grade };
   const sec = SEC[d.section] || { id: d.section, title: d.section, lead: '' };
@@ -686,11 +689,11 @@ docs.forEach(d => {
 
   writePage(`${d.grade}/${d.section}/${docSlug(d)}`, page({
     grade: d.grade, section: d.section, digits: docHi ? 'hi' : 'we',
-    title: `${TXT(d.title)} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? ' ' + yearTxt() : ' الترم الأول ' + yearTxt()}`,
+    title: `${TXT(d.title)}${DOC_TITLE_COUNT[d.grade + '|' + TXT(d.title)] > 1 ? ' — ' + sec.title : ''} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? ' ' + yearTxt() : ' الترم الأول ' + yearTxt()}`,
     desc,
     path: p,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: sec.title, href: `/el-amer/${g.id}/${sec.id}/` }, { label: TXT(d.title) }]),
-    h1: TXT(d.title),
+    h1: TXT(d.title) + (DOC_TITLE_COUNT[d.grade + '|' + TXT(d.title)] > 1 ? ' — ' + sec.title : ''),
     lead: `رياضيات ${g.name} · الترم الأول · ${sec.title}`,
     body: `<div class="card"><p style="margin:0">${facts.map(f => f.indexOf('<span') !== -1 ? f : esc(f)).join(' · ')}</p></div>
 <h2>إيه اللي في الملف</h2>
