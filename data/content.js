@@ -1,8 +1,7 @@
-/* El amer · محتوى المكتبة (كتب الوزارة والتقييمات بتتفتح من موقع الوزارة الرسمي + مذكرات مستر عامر محلية) */
 window.ELAMER_CONTENT = {
-  version: '3.6.7',
-  updated: '2026-12-16',
-  grades: [
+  "version": "3.6.8",
+  "updated": "2026-12-25",
+  "grades": [
     {
       "id": "p4",
       "name": "الرابع الابتدائي",
@@ -58,7 +57,7 @@ window.ELAMER_CONTENT = {
       "note": "المحتوى للترم الأول بس، ومفيش تقييمات للصف ده."
     }
   ],
-  docs: [
+  "docs": [
     {
       "id": "p4-ministry-math-ar-prim4-t1",
       "grade": "p4",
@@ -242,6 +241,21 @@ window.ELAMER_CONTENT = {
       "week": null,
       "src": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory2/Term1/StudentBook/Math_Ar_prep2_t1.pdf",
       "localMirror": "content/p2/ministry/Math_Ar_prep2_t1.pdf"
+    },
+    {
+      "id": "p1-review-night-t1-2027",
+      "grade": "p1",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة ليلة الامتحان — الصف الأول الإعدادي — الفصل الدراسي الأول (نمط العامر)",
+      "file": "content/p1/reviews/night-review-p1-t1-2027.pdf",
+      "size": 3424763,
+      "pages": 24,
+      "added": "2026-12-25",
+      "stream": null,
+      "week": null,
+      "v": 1
     },
     {
       "id": "p1-reviews-final-1",
@@ -435,7 +449,7 @@ window.ELAMER_CONTENT = {
       "pages": 63,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-1",
@@ -449,7 +463,7 @@ window.ELAMER_CONTENT = {
       "pages": 6,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-2",
@@ -463,7 +477,7 @@ window.ELAMER_CONTENT = {
       "pages": 6,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-3",
@@ -477,7 +491,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-4",
@@ -491,7 +505,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-5",
@@ -505,7 +519,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-6",
@@ -519,7 +533,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-7",
@@ -533,7 +547,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-8",
@@ -547,7 +561,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-9",
@@ -561,7 +575,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-10",
@@ -575,7 +589,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-11",
@@ -589,7 +603,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-estishadiya-12",
@@ -603,7 +617,7 @@ window.ELAMER_CONTENT = {
       "pages": 5,
       "added": "2026-12-18",
       "stream": null,
-      "week": null,
+      "week": null
     },
     {
       "id": "p3-models-adarat-1",
