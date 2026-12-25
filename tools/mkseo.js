@@ -474,11 +474,14 @@ function orgLd() {
 }
 
 const written = [];
+const PAGE_META = {};
 function writePage(p, html) {
   if (ONLY && !ONLY_PATHS.has(p)) return;   // وضع --only: اكتب صفحات الامتحانات المطلوبة بس
   const dir = path.join(ROOT, p);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
+  const mh = /<h1>([^<]*)<\/h1>/.exec(html);
+  PAGE_META[p] = { h1: mh ? mh[1] : p };
   written.push(p);
 }
 
@@ -896,13 +899,19 @@ EX.exams.forEach(e => {
   CHAP[key].exams.push(e);
 });
 const chapterLinksByGrade = {};
+const chapLabelCount = {};
+Object.keys(CHAP).forEach(k => { const c0 = CHAP[k]; const kk = c0.grade + '|' + c0.label; chapLabelCount[kk] = (chapLabelCount[kk] || 0) + 1; });
 Object.keys(CHAP).forEach(k => {
   const ch = CHAP[k];
   const g = D.grades.find(x => x.id === ch.grade) || { id: ch.grade, name: ch.grade };
   const hiDigits = isHiGrade(g) || /bac|بكالوريا/i.test(ch.label);
   HI = hiDigits;
   const n2 = n => hiDigits ? toHindi(n) : String(n);
-  const label = String(ch.label).replace(/^البكالوريا\s*·\s*/, '');
+  let label = String(ch.label).replace(/^البكالوريا\s*·\s*/, '');
+  if (chapLabelCount[ch.grade + '|' + ch.label] > 1) {
+    const mu = String(ch.slug).match(/u(\d+)$/);
+    if (mu) label += ' — الوحدة ' + (hiDigits ? toHindi(+mu[1]) : String(+mu[1]));
+  }
   const total = ch.exams.reduce((s, e) => s + (e.count || 0), 0);
   const rows = ch.exams.map(e => {
     const name = String(e.title).replace(/^امتحان درس:\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '');
@@ -973,16 +982,105 @@ writePage('about', page({
 
 /* ---------- sitemap + robots ---------- */
 const today = new Date().toISOString().slice(0, 10);
+/* lastmod حقيقي: تاريخ آخر كوميت لكل صفحة (مش تاريخ البناء) */
+const GIT_DATES = (() => {
+  const map = {};
+  try {
+    const out = require('child_process').execSync('git log --format=@%cs --name-only', { cwd: ROOT, maxBuffer: 128 * 1024 * 1024 }).toString();
+    let cur = null;
+    out.split('\n').forEach(line => {
+      const t = line.trim();
+      if (!t) return;
+      if (t.charAt(0) === '@') { cur = t.slice(1); return; }
+      if (cur && !map[t]) map[t] = cur;
+    });
+  } catch (e) {}
+  return map;
+})();
+const lastmodOf = p => {
+  const rel = String(p).replace(/^\//, '');
+  return GIT_DATES[(rel ? rel + '/' : '') + 'index.html'] || GIT_DATES[rel] || today;
+};
+/* ---------- صفحة الفهرس الكامل /all/ : لينكات مباشرة لكل صفحة على الموقع ---------- */
+(function buildAllIndex() {
+  const perGrade = {};
+  D.grades.forEach(g => { perGrade[g.id] = { grade: g, pages: [], lessons: [] }; });
+  written.forEach(p => {
+    const parts = p.split('/').filter(Boolean);
+    if (parts.length >= 1 && perGrade[parts[0]]) perGrade[parts[0]].pages.push(p);
+  });
+  Object.keys(LESSONS).forEach(gid => {
+    if (perGrade[gid]) perGrade[gid].lessons = (LESSONS[gid] || []).slice();
+  });
+  let total = 3; /* الرئيسية + كل الصفوف + عن المستر */
+  const blocks = [];
+  const nav = [];
+  D.grades.forEach(g => {
+    const b = perGrade[g.id];
+    const groups = {};
+    b.pages.forEach(p => {
+      const parts = p.split('/').filter(Boolean);
+      const key = parts.length > 1 ? parts[1] : '_grade';
+      (groups[key] = groups[key] || []).push(p);
+    });
+    total += b.pages.length + b.lessons.length;
+    nav.push(`<a href="#g-${g.id}">${esc(g.name)}</a>`);
+    let h = `<section id="g-${g.id}"><h2>رياضيات ${esc(g.name)} — الترم الأول</h2>`;
+    h += `<p class="lead">${esc(g.name)}: ${num(b.pages.length)} صفحة ملفات وامتحانات، ${num(b.lessons.length)} صفحة شرح درس.</p>`;
+    const order = ['_grade'].concat(SECTIONS.map(x => x.id)).concat(Object.keys(groups).filter(k => k !== '_grade' && !SEC[k]));
+    order.forEach(key => {
+      const list = groups[key];
+      if (!list || !list.length) return;
+      const sec = SEC[key];
+      const head = key === '_grade' ? `كل ملفات ${g.name}` : (sec ? `${sec.title} · ${g.name}` : key);
+      h += `<h3>${esc(head)} (${num(list.length)})</h3>`;
+      if (sec && sec.lead) h += `<p class="note">${esc(sec.lead)}</p>`;
+      h += '<ul class="files">' + list.sort().map(p => {
+        const meta = PAGE_META[p] || { h1: p };
+        return `<li><a href="/el-amer/${p}/">${esc(meta.h1)}</a><em>${esc(g.name)}${sec ? ' · ' + esc(sec.title) : ''}</em></li>`;
+      }).join('') + '</ul>';
+    });
+    if (b.lessons.length) {
+      h += `<h3>شرح الدروس · ${esc(g.name)} (${num(b.lessons.length)})</h3><ul class="files">` +
+        b.lessons.map(l => `<li><a href="/el-amer${esc(l.path)}">شرح درس ${esc(l.title)}</a><em>${esc(l.unit || 'شرح خطوة بخطوة')}</em></li>`).join('') + '</ul>';
+    }
+    h += '</section>';
+    blocks.push(h);
+  });
+  const body = `<nav class="tags" style="margin:0 0 18px">${nav.join(' · ')}</nav>` +
+    `<p class="note">${num(total)} صفحة على الموقع: كل صف وفيه أقسامه (مراجعات، شرح، أسئلة، امتحانات، مفاتيح إجابات، نماذج، كتب الوزارة، تقييمات)، وصفحة لكل ملف، وصفحة لكل درس شرح، وصفحة لكل امتحان تفاعلي. كل اللينكات دي صفحات حقيقية بتفتح على طول من غير جافاسكريبت.</p>` +
+    blocks.join('\n');
+  writePage('all', page({
+    grade: '', section: '', digits: 'we',
+    title: 'فهرس كل صفحات سلسلة العامر · رياضيات من رابع ابتدائي لتالتة ثانوي',
+    desc: `فهرس كامل لكل صفحات موقع سلسلة العامر (${num(total)} صفحة): كل صفوف الرياضيات من رابع ابتدائي لتالتة ثانوي، مع المراجعات والشرح والأسئلة والامتحانات التفاعلية ومفاتيح الإجابات ونماذج الامتحانات وكتب الوزارة والتقييمات. إعداد مستر عامر عبدالناصر.`,
+    path: '/all/',
+    crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفحات' }]),
+    h1: 'فهرس كل صفحات سلسلة العامر',
+    lead: `كل صفحة على الموقع في مكان واحد — ${num(total)} صفحة، مرتبة بالصف وبالقسم.`,
+    body,
+    cta: `<a class="btn" href="/el-amer/">افتح تطبيق سلسلة العامر</a>
+<a class="btn ghost" href="/el-amer/grades/">كل الصفوف</a>`,
+    footLinks: '<a href="/el-amer/grades/">صفحات كل الصفوف</a> · <a href="/el-amer/about/">عن المستر</a>',
+    jsonld: { '@context': 'https://schema.org', '@graph': [
+      orgLd(),
+      { '@type': 'CollectionPage', name: 'فهرس كل صفحات سلسلة العامر', url: url('/all/'), inLanguage: 'ar',
+        isPartOf: { '@type': 'WebSite', name: 'سلسلة العامر', url: BASE + '/' },
+        hasPart: D.grades.map(g => ({ '@type': 'WebPage', name: 'رياضيات ' + g.name, url: url('/' + g.id + '/') })) }
+    ] }
+  }));
+  console.log('all/ index links:', total);
+})();
 if (ONLY) { console.log('pages:', written.length); console.log(written.join('\n')); process.exit(0); }
 const sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
-sm.push(`  <url><loc>${BASE}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`);
+sm.push(`  <url><loc>${BASE}/</loc><lastmod>${lastmodOf('')}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`);
 written.forEach(p => {
   const pr = p.split('/').filter(Boolean).length === 1 ? '0.9' : '0.8';
-  sm.push(`  <url><loc>${url('/' + p + '/')}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${pr}</priority></url>`);
+  sm.push(`  <url><loc>${url('/' + p + '/')}</loc><lastmod>${lastmodOf(p)}</lastmod><changefreq>weekly</changefreq><priority>${pr}</priority></url>`);
 });
 Object.keys(LESSONS).forEach(g => {
   (LESSONS[g] || []).forEach(l => {
-    sm.push(`  <url><loc>${url(l.path)}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
+    sm.push(`  <url><loc>${url(l.path)}</loc><lastmod>${lastmodOf(l.path)}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
   });
 });
 sm.push('</urlset>');
