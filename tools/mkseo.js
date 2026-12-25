@@ -970,7 +970,7 @@ writePage('about', page({
 <div style="flex:1 1 220px"><h2 style="margin:0 0 4px">عن المستر</h2><p style="margin:0">${esc(personBio)}</p></div></div>`,
   cta: `<a class="btn" href="/el-amer/">افتح تطبيق سلسلة العامر</a>
 <a class="btn ghost" href="${esc(youtube)}">قناة مستر عامر للرياضيات على يوتيوب</a>`,
-  footLinks: '<a href="/el-amer/grades/">صفحات كل الصفوف</a>',
+  footLinks: '<a href="/el-amer/grades/">صفحات كل الصفوف</a> · <a href="/el-amer/all/">فهرس كل الصفحات</a>',
   noContact: true,
   jsonld: { '@context': 'https://schema.org', '@graph': [
     { '@type': 'ProfilePage', '@id': profileURL + '#profile', url: profileURL, inLanguage: 'ar', mainEntity: { '@id': personId }, isPartOf: { '@id': siteId } },
