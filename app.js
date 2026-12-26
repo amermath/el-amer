@@ -1232,7 +1232,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         return '<a class="gcard" href="#/g/' + esc(g.id) + '"><b>' + esc(SHORT[g.id] || g.name) + '</b><small>' + (nn ? ar(nn) + ' ملف' : 'لسه فاضي') + '</small></a>';
       }).join('') + '</div>' +
       (newest ? '<a class="bigcard bigcard--file" href="#/v/' + esc(newest.id) + '"><span class="bigcard__tag">آخر ملف نزل</span><b>' + esc(newest.title) + '</b><small>' + esc(gName(newest.grade)) + (newest.pages ? ' · ' + ar(newest.pages) + ' صفحة' : '') + '</small></a>' : '') +
-      (todayExam ? '<a class="bigcard bigcard--exam" href="#/x/' + esc(todayExam.id) + '"><span class="bigcard__tag">امتحان النهاردة</span><b>' + esc(String(todayExam.title).replace(/^امتحان (درس|مفهوم):\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '')) + '</b><small>' + esc(gName(todayExam.grade)) + ' · ' + ar(todayExam.count || 0) + ' سؤال · تصحيح فوري</small></a>' : '') +
+      (todayExam ? '<a class="bigcard bigcard--exam" href="#/x/' + esc(todayExam.id) + '"><span class="bigcard__tag">امتحان النهاردة</span><b>' + esc(String(todayExam.title).replace(/^امتحان (درس|مفهوم):\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '')) + '</b><small>' + esc(gName(todayExam.grade)) + (todayExam.groupLabel ? ' · ' + esc(String(todayExam.groupLabel).replace(/^البكالوريا\s*·\s*/, '')) : '') + ' · ' + ar(todayExam.count || 0) + ' سؤال</small></a>' : '') +
     '</div>';
 
     if (POP.latest && POP.latest.length) {
