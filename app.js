@@ -2426,6 +2426,21 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!g) { location.hash = '#/'; return; }
     digitHindi = isHiGradeId(g.id);
     var html = subbar(g.name, 'اختار القسم', '#/');
+    /* v381: بطاقة عدّاد امتحان الرياضيات — تالتة إعدادي (الأربعاء ٢٠ يناير ٢٠٢٧) */
+    if (g.id === 'p3') {
+      var exDay = new Date(2027, 0, 20);
+      var nowMs = Date.now();
+      var endMs = new Date(2027, 0, 20, 23, 59, 59).getTime();
+      if (nowMs <= endMs) {
+        var left = Math.ceil((new Date(2027, 0, 20).getTime() - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime()) / 86400000);
+        var leftTxt = left > 1 ? ('فاضل ' + ar(left) + ' يوم') : (left === 1 ? 'فاضل يوم واحد' : 'الامتحان النهاردة');
+        html += '<div class="examcount">' +
+          '<span class="examcount__tag">امتحان الرياضيات</span>' +
+          '<b class="examcount__day">الأربعاء ٢٠ يناير ٢٠٢٧</b>' +
+          '<span class="examcount__left">' + leftTxt + '</span>' +
+        '</div>';
+      }
+    }
     if (g.note) html += '<div class="note note--tight">' + esc(g.note) + '</div>';
     html += '<div class="list" style="padding-top:' + (g.note ? '10px' : '14px') + '">';
     EXAMS.loadIndex();
