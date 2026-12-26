@@ -1,6 +1,6 @@
 window.ELAMER_CONTENT = {
-  "version": "3.6.8",
-  "updated": "2026-12-25",
+  "version": "3.6.9",
+  "updated": "2026-12-26",
   "grades": [
     {
       "id": "p4",
@@ -463,6 +463,20 @@ window.ELAMER_CONTENT = {
       "size": 2899991,
       "pages": 63,
       "added": "2026-12-18",
+      "stream": null,
+      "week": null
+    },
+    {
+      "id": "p3-models-official-16",
+      "grade": "p3",
+      "section": "models",
+      "group": "estishadiya-official",
+      "groupLabel": "النماذج الاسترشادية الرسمية",
+      "title": "النماذج الاسترشادية الرسمية — ١٦ نموذجًا — رياضيات ٣ إعدادي — ترم أول ٢٠٢٦/٢٠٢٧",
+      "file": "content/p3/models/al-amer-p3-models-official-16.pdf",
+      "size": 9808970,
+      "pages": 139,
+      "added": "2026-12-26",
       "stream": null,
       "week": null
     },
