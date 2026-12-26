@@ -243,6 +243,21 @@ window.ELAMER_CONTENT = {
       "localMirror": "content/p2/ministry/Math_Ar_prep2_t1.pdf"
     },
     {
+      "id": "p2-review-night-t1-2027",
+      "grade": "p2",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة ليلة الامتحان — الصف الثاني الإعدادي — الفصل الدراسي الأول (نمط العامر)",
+      "file": "content/p2/reviews/night-review-p2-t1-2027.pdf",
+      "size": 3848269,
+      "pages": 27,
+      "added": "2026-12-26",
+      "stream": null,
+      "week": null,
+      "v": 12
+    },
+    {
       "id": "p1-review-night-t1-2027",
       "grade": "p1",
       "section": "reviews",
