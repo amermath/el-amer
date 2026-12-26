@@ -6344,7 +6344,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     if (!rows.length) {
       html += '<div class="note">لسه مفيش نتايج متسجلة في الفصل ده. الزق أكواد الطلاب في لوحة الفصل، وبعدها التحليل هيظهر هنا.</div>' +
-        '<a class="btn btn--gold btn--block" href="#/c/' + esc(code) + '">لوحة الفصل</a></div>' + footer();
+        '<a class="btn btn--gold btn--block" href="#/m/' + esc(code) + '">لوحة الفصل</a></div>' + footer();
       app.innerHTML = html; document.title = 'تحليل الفصل · مستر عامر'; bindChrome(); return;
     }
     var byStudent = {}, byExam = {}, sum = 0, nAll = 0;
