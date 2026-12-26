@@ -1212,18 +1212,27 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var startFirst = startLs[0];
 
     var html = topbar();
-    /* v376: مدخل مباشر للمحتوى بدل الكلام التعريفي */
+    /* v381: أول حاجة الطالب بيشوفها: اختار صفك + آخر ملف نزل + امتحان النهاردة */
+    var SHORT = { p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي', p1: 'أولى إعدادي', p2: 'تانية إعدادي', p3: 'تالتة إعدادي', s1: 'أولى ثانوي', s2: 'تانية ثانوي', s3: 'تالتة ثانوي' };
+    var newest = D.docs.filter(function (x) { return x.added; }).sort(function (a, b) { return String(b.added).localeCompare(String(a.added)); })[0];
+    var todayExam = null;
+    try {
+      if (EXAMS && EXAMS.list && EXAMS.list.length) {
+        var exG = store.get('elamer.startGrade', 'p3');
+        var pool = EXAMS.list.filter(function (x) { return x.grade === exG; });
+        if (!pool.length) pool = EXAMS.list;
+        var dayNo = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+        todayExam = pool[dayNo % pool.length];
+      }
+    } catch (e) {}
     html += '<div class="homeStart">' +
-      '<a class="startbtn" id="startBtn" href="' + (startFirst ? esc('.' + startFirst.path) : '#/g/' + esc(startG)) + '">' +
-        '<span class="startbtn__ico">▶</span>' +
-        '<span class="startbtn__txt"><b>ابدأ</b><small id="startSub">أول درس في ' + esc(gName(startG)) + (startFirst ? ' — ' + esc(startFirst.title) : '') + '</small></span>' +
-      '</a>' +
-      '<div class="gchips" id="gChips">' +
-        D.grades.map(function (g) {
-          return '<button class="gchip' + (g.id === startG ? ' is-on' : '') + '" data-g="' + esc(g.id) + '" type="button">' + esc(g.name) + '</button>';
-        }).join('') +
-      '</div>' +
-      '<div class="lbox" id="startLessons"></div>' +
+      '<div class="pickhead">اختار صفك<small>دوس على صفك وهتلاقي المذكرات والشرح والامتحانات</small></div>' +
+      '<div class="ggrid">' + D.grades.map(function (g) {
+        var nn = docsIn(g.id).length;
+        return '<a class="gcard" href="#/g/' + esc(g.id) + '"><b>' + esc(SHORT[g.id] || g.name) + '</b><small>' + (nn ? ar(nn) + ' ملف' : 'لسه فاضي') + '</small></a>';
+      }).join('') + '</div>' +
+      (newest ? '<a class="bigcard bigcard--file" href="#/v/' + esc(newest.id) + '"><span class="bigcard__tag">آخر ملف نزل</span><b>' + esc(newest.title) + '</b><small>' + esc(gName(newest.grade)) + (newest.pages ? ' · ' + ar(newest.pages) + ' صفحة' : '') + '</small></a>' : '') +
+      (todayExam ? '<a class="bigcard bigcard--exam" href="#/x/' + esc(todayExam.id) + '"><span class="bigcard__tag">امتحان النهاردة</span><b>' + esc(String(todayExam.title).replace(/^امتحان (درس|مفهوم):\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '')) + '</b><small>' + esc(gName(todayExam.grade)) + ' · ' + ar(todayExam.count || 0) + ' سؤال · تصحيح فوري</small></a>' : '') +
     '</div>';
 
     if (POP.latest && POP.latest.length) {
@@ -1281,31 +1290,6 @@ if (typeof window !== 'undefined') window.mathify = mathify;
 
     html += footer();
     app.innerHTML = html;
-    (function () {
-      var G = startG;
-      function paint() {
-        var ls = (window.ELAMER_LESSONS || []).filter(function (l) { return l.grade === G; });
-        var first = ls[0];
-        var btn = document.getElementById('startBtn'), sub = document.getElementById('startSub');
-        if (btn && first) btn.setAttribute('href', '.' + first.path);
-        if (sub && first) sub.textContent = 'أول درس في ' + gName(G) + ' — ' + first.title;
-        var chips = document.querySelectorAll('.gchip');
-        for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('is-on', chips[i].getAttribute('data-g') === G);
-        var box = document.getElementById('startLessons');
-        if (box) {
-          box.innerHTML = ls.slice(0, 5).map(function (l) {
-            return '<a class="lrow" href="' + esc('.' + l.path) + '"><span class="lrow__t"><b>' + esc(l.title) + '</b><small>' + esc(l.unit) + '</small></span><span class="chev">' + ICONS.chev + '</span></a>';
-          }).join('') + (ls.length > 5 ? '<a class="lmore" href="#/g/' + esc(G) + '">كل دروس ' + esc(gName(G)) + ' (' + ar(ls.length) + ')</a>' : '');
-        }
-      }
-      var chips = document.querySelectorAll('.gchip');
-      for (var i = 0; i < chips.length; i++) chips[i].addEventListener('click', function () {
-        G = this.getAttribute('data-g');
-        store.set('elamer.startGrade', G);
-        paint();
-      });
-      paint();
-    })();
     document.title = 'مستر عامر · رياضيات · مذكرات وامتحانات من الرابع الابتدائي للثالث الثانوي';
     wireHome();
     DROP.paint();
