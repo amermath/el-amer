@@ -612,13 +612,16 @@ ${lessonsBlock(g.id)}
     } else {
       const rows = list.map(d => {
         const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
-        return `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? (HI ? ' · ملف' : ' · ملف PDF') : ' · بينفتح من موقع الوزارة'} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
+        return `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? (HI ? ' · ملف' : ' · ملف PDF') : ' · ' + esc(d.sourceLabel || 'بينفتح من موقع الوزارة')} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
       }).join('\n');
       body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
       if (s.id === 'sharh') body += lessonsBlock(g.id);
       if (s.id === 'models') {
         const hasAns = docs.some(x => x.grade === g.id && x.section === 'answers');
         body += `<p class="tags"><a href="/el-amer/${g.id}/adarat/">نماذج الإدارات${hasAns ? ' بالإجابات' : ''} في صفحة واحدة ←</a></p>`;
+      }
+      if (s.id === 'reviews' && list.length) {
+        body += `<p class="tags"><a href="/el-amer/${g.id}/reviews/night-review/">مراجعة ليلة الامتحان — ${esc(g.name)} في صفحة واحدة ←</a></p>`;
       }
     }
     const desc = s.id === 'exams'
@@ -649,6 +652,47 @@ ${lessonsBlock(g.id)}
       }
     }));
   });
+
+  /* ---------- صفحة تجميع: مراجعة ليلة الامتحان (لكل صف عنده ملفات في قسم المراجعات) ---------- */
+  const revDocs = gd.filter(x => x.section === 'reviews');
+  if (revDocs.length) {
+    const rows = revDocs.map(d => {
+      const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
+      return `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${d.file ? 'ملف PDF' : esc(d.sourceLabel || 'بينفتح من الموقع الرسمي')} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
+    }).join('\n');
+    const totPages = revDocs.reduce((a, d) => a + (+d.pages || 0), 0);
+    const nrBody = `<h2>ملفات المراجعة (${num(revDocs.length)})</h2><ul class="files">${rows}</ul>` +
+      (totPages ? `<p class="note">${num(revDocs.length)} ملف · ${num(totPages)} صفحة في المجموع — من إعداد مستر عامر عبدالناصر، ومتاحة كمان جوه التطبيق.</p>` : '') +
+      `<p class="tags"><a href="/el-amer/${g.id}/reviews/">كل المراجعات · ${esc(g.name)} ←</a> · <a href="/el-amer/${g.id}/models/">نماذج امتحانات · ${esc(g.name)} ←</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)} ←</a></p>`;
+    const nrDesc = `مراجعة ليلة الامتحان رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()}: ${num(revDocs.length)} ملف مراجعة (${num(totPages)} صفحة) — مراجعة نهائية وتلخيصات، إعداد مستر عامر عبدالناصر.`;
+    writePage(`${g.id}/reviews/night-review`, page({
+      grade: g.id, section: 'reviews',
+      title: `مراجعة ليلة الامتحان · رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()} · مستر عامر`,
+      desc: nrDesc,
+      path: `/${g.id}/reviews/night-review/`,
+      crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'المراجعات', href: `/el-amer/${g.id}/reviews/` }, { label: 'مراجعة ليلة الامتحان' }]),
+      h1: `مراجعة ليلة الامتحان — ${g.name} — الترم الأول`,
+      lead: `كل ملفات المراجعة المتاحة لرياضيات ${aliasOf(g)} في صفحة واحدة، جاهزة تفتح على الموبايل قبل الامتحان.`,
+      body: nrBody,
+      cta: `<a class="btn" href="/el-amer/#/g/${g.id}/reviews">افتح المراجعات في التطبيق</a>
+<a class="btn ghost" href="/el-amer/${g.id}/reviews/">كل المراجعات · ${esc(g.name)}</a>`,
+      footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a> · ${otherGrades}`,
+      jsonld: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          orgLd(),
+          { '@type': 'CollectionPage', name: `مراجعة ليلة الامتحان · ${g.name}`, url: url(`/${g.id}/reviews/night-review/`), inLanguage: 'ar', description: TXT(nrDesc),
+            isPartOf: { '@type': 'WebSite', name: 'مستر عامر · سلسلة العامر', url: BASE + '/' },
+            hasPart: revDocs.map(d => ({ '@type': 'WebPage', name: TXT(d.title), url: url(docHref(d).replace('/el-amer', '')) })) },
+          { '@type': 'BreadcrumbList', itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: BASE + '/' },
+            { '@type': 'ListItem', position: 2, name: g.name, item: url(`/${g.id}/`) },
+            { '@type': 'ListItem', position: 3, name: 'المراجعات', item: url(`/${g.id}/reviews/`) },
+            { '@type': 'ListItem', position: 4, name: 'مراجعة ليلة الامتحان', item: url(`/${g.id}/reviews/night-review/`) }] }
+        ]
+      }
+    }));
+  }
 });
 
 /* ---------- صفحة مستقلة لكل ملف ---------- */

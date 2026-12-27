@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://amermath.github.io/el-amer/p6/reviews/reviews-1/</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://amermath.github.io/el-amer/p5/reviews/summaries-1/</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://amermath.github.io/el-amer/p4/reviews/reviews-1/</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://amermath.github.io/el-amer/p5/reviews/reviews-1/</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://amermath.github.io/el-amer/p4/questions/questions-1/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://amermath.github.io/el-amer/p5/questions/questions-1/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p6/questions/questions-1/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p1/questions/questions-1/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p2/questions/questions-1/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -20,7 +26,7 @@
   <url><loc>https://amermath.github.io/el-amer/p6/adarat/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p1/adarat/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p2/adarat/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p3/adarat/</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://amermath.github.io/el-amer/p3/adarat/</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/s1/adarat/</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/s3/adarat/</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p4/curriculum/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -194,10 +200,4 @@
   <url><loc>https://amermath.github.io/el-amer/p2/exams/u2-l3/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p2/exams/u2-l4/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p2/exams/u3-l1/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p2/exams/u3-l2/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p2/exams/u3-l3/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p2/exams/u3-l4/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p2/exams/u3-l5/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p2/exams/u3-l6/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p2/exams/u4-l1/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
