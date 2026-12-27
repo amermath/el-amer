@@ -2426,18 +2426,25 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     if (!g) { location.hash = '#/'; return; }
     digitHindi = isHiGradeId(g.id);
     var html = subbar(g.name, 'اختار القسم', '#/');
-    /* v381: بطاقة عدّاد امتحان الرياضيات — تالتة إعدادي (الأربعاء ٢٠ يناير ٢٠٢٧) */
-    if (g.id === 'p3') {
-      var exDay = new Date(2027, 0, 20);
+    /* v385: عدّاد امتحانات نصف العام — يوم الرياضيات لكل صف على الجدول الرسمي (٢٠٢٧).
+       تالتة ثانوي ملهاش امتحان نصف عام، فمفيش عدّاد ليها. */
+    var EXAM_CAL = {
+      p3: { math: [2027, 0, 20], day: 'الأربعاء ٢٠ يناير ٢٠٢٧', note: '' },
+      s1: { math: [2027, 0, 13], day: 'الأربعاء ١٣ يناير ٢٠٢٧', note: 'امتحانات نصف العام بتبدأ السبت ٩ يناير · الرياضيات (تعليم عام)' },
+      s2: { math: [2027, 0, 10], day: 'الأحد ١٠ يناير ٢٠٢٧', note: 'امتحانات نصف العام بتبدأ السبت ٩ يناير · تعليم عام: التطبيقية للعلمي والعامة للأدبي · البكالوريا ليها جدول مختلف' }
+    };
+    if (EXAM_CAL[g.id]) {
+      var ec = EXAM_CAL[g.id];
       var nowMs = Date.now();
-      var endMs = new Date(2027, 0, 20, 23, 59, 59).getTime();
+      var endMs = new Date(ec.math[0], ec.math[1], ec.math[2], 23, 59, 59).getTime();
       if (nowMs <= endMs) {
-        var left = Math.ceil((new Date(2027, 0, 20).getTime() - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime()) / 86400000);
+        var left = Math.ceil((new Date(ec.math[0], ec.math[1], ec.math[2]).getTime() - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime()) / 86400000);
         var leftTxt = left > 1 ? ('فاضل ' + ar(left) + ' يوم') : (left === 1 ? 'فاضل يوم واحد' : 'الامتحان النهاردة');
         html += '<div class="examcount">' +
           '<span class="examcount__tag">امتحان الرياضيات</span>' +
-          '<b class="examcount__day">الأربعاء ٢٠ يناير ٢٠٢٧</b>' +
+          '<b class="examcount__day">' + ec.day + '</b>' +
           '<span class="examcount__left">' + leftTxt + '</span>' +
+          (ec.note ? '<span class="examcount__note">' + ec.note + '</span>' : '') +
         '</div>';
       }
     }

@@ -841,3 +841,4 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .examcount__tag{font-size:11px;font-weight:800;color:#F0D17B}
 .examcount__day{font-size:16px;font-weight:900}
 .examcount__left{font-size:12.5px;color:#D9E2F0}
+.examcount__note{font-size:11.5px;color:#B9C6DA;line-height:1.6;border-top:1px solid rgba(255,255,255,.14);padding-top:5px;margin-top:2px}
