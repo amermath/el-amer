@@ -109,7 +109,7 @@ Object.keys(specs).forEach(grade => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>امتحان على درس ${esc(title)} وشرحه · رياضيات ${esc(aliasOf(g))} الترم الأول ${esc(YEAR)} · مستر عامر</title>
+<title>امتحان ${esc(title)} وشرحه · رياضيات ${esc(aliasOf(g))} ترم اول 2026</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${pageUrl}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -117,7 +117,7 @@ Object.keys(specs).forEach(grade => {
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="مستر عامر · سلسلة العامر">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="${esc('امتحان على درس ' + title + ' وشرحه · رياضيات ' + aliasOf(g) + ' الترم الأول ' + YEAR)}">
+<meta property="og:title" content="${esc('امتحان ' + title + ' وشرحه · رياضيات ' + aliasOf(g) + ' ترم اول 2026')}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${pageUrl}">
 <meta property="og:image" content="${BASE}/icons/og-1200x630.png">
