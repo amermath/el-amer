@@ -2417,7 +2417,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '<span class="doc__icon">PDF</span>' +
       '<span class="doc__text"><strong>' + esc(d.title) + '</strong>' +
       '<small>' + esc(meta.join(' · ') || g.name || '') + '</small></span>' +
-      (!d.file && d.src ? '<span class="pill">موقع الوزارة</span>' : d.demo ? '<span class="pill">نموذج</span>' : '<span class="chev">' + ICONS.chev + '</span>') +
+      (!d.file && d.src ? '<span class="pill">' + esc(d.sourceShort || 'موقع الوزارة') + '</span>' : d.demo ? '<span class="pill">نموذج</span>' : '<span class="chev">' + ICONS.chev + '</span>') +
       '</a>';
   }
 
@@ -2682,10 +2682,13 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         '</div>' +
         '<div class="extcard">' +
           '<span class="doc__icon">PDF</span>' +
-          '<h2>الكتاب ده على موقع الوزارة</h2>' +
-          '<p>وزارة التربية والتعليم منزّلة الكتاب على موقعها الرسمي، والتطبيق بيفتحه من هناك على طول عشان يفضل محدّث. هيتفتح في تاب جديد.</p>' +
+          (d.sourceShort
+            ? '<h2>الملف ده على ' + esc(d.sourceShort) + '</h2>' +
+              '<p>الرابط ده بيوديك على الصفحة الرسمية للجهة اللي منزّلة الملف، والتطبيق بيفتحه من هناك على طول. هيتفتح في تاب جديد.</p>'
+            : '<h2>الكتاب ده على موقع الوزارة</h2>' +
+              '<p>وزارة التربية والتعليم منزّلة الكتاب على موقعها الرسمي، والتطبيق بيفتحه من هناك على طول عشان يفضل محدّث. هيتفتح في تاب جديد.</p>') +
           (d.pages ? '<p class="extmeta">' + ar(d.pages) + ' صفحة' + (d.size ? ' · ' + fmtSize(d.size) : '') + '</p>' : '') +
-          '<a class="btn btn--gold btn--block" href="' + esc(d.src) + '" target="_blank" rel="noopener">افتح الكتاب من موقع الوزارة</a>' +
+          '<a class="btn btn--gold btn--block" href="' + esc(d.src) + '" target="_blank" rel="noopener">افتح الملف من ' + esc(d.sourceShort || 'موقع الوزارة') + '</a>' +
         '</div>' +
       '</div>';
     document.getElementById('vBack').addEventListener('click', function () {

@@ -612,7 +612,8 @@ ${lessonsBlock(g.id)}
     } else {
       const rows = list.map(d => {
         const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
-        return `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة' : ''}${d.file ? (HI ? ' · ملف' : ' · ملف PDF') : ' · ' + esc(d.sourceLabel || 'بينفتح من موقع الوزارة')} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
+        const rowMeta = [d.pages ? num(d.pages) + ' صفحة' : '', d.file ? (HI ? 'ملف' : 'ملف PDF') : (d.sourceLabel || 'بينفتح من موقع الوزارة')].filter(Boolean).join(' · ');
+        return `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${esc(rowMeta)} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
       }).join('\n');
       body = `<h2>الملفات (${num(list.length)})</h2><ul class="files">${rows}</ul>`;
       if (s.id === 'sharh') body += lessonsBlock(g.id);
@@ -711,7 +712,7 @@ docs.forEach(d => {
   const facts = [];
   if (d.pages) facts.push(dnum(d.pages) + ' صفحة');
   if (d.size) facts.push(sizeLbl(d.size));
-  facts.push(isLocal ? (HI ? 'ملف محفوظ في التطبيق وبيفتح من غير نت' : 'ملف PDF محفوظ في التطبيق وبيفتح من غير نت') : 'بينفتح من موقع الوزارة الرسمي');
+  facts.push(isLocal ? (HI ? 'ملف محفوظ في التطبيق وبيفتح من غير نت' : 'ملف PDF محفوظ في التطبيق وبيفتح من غير نت') : (d.sourceShort ? 'بينفتح من ' + d.sourceShort : 'بينفتح من موقع الوزارة الرسمي'));
   if (d.notice) facts.push(docHi ? toHindi(d.notice) : d.notice);
   if (d.added) facts.push('أضيف في <span style="white-space:nowrap">' + esc(docHi ? toHindi(d.added) : d.added) + '</span>');
   const siblings = docs.filter(x => x.grade === d.grade && x.section === d.section && x.id !== d.id).slice(0, 10);
@@ -741,10 +742,12 @@ docs.forEach(d => {
     lead: `رياضيات ${g.name} · الترم الأول · ${sec.title}`,
     body: `<div class="card"><p style="margin:0">${facts.map(f => f.indexOf('<span') !== -1 ? f : esc(f)).join(' · ')}</p></div>
 <h2>إيه اللي في الملف</h2>
-<p>${esc(sec.lead)} الملف ده ${esc(TXT(d.title))} لمادة الرياضيات للصف ${esc(g.name)} الترم الأول، ${d.author ? 'من إعداد ' + esc(d.author) + ' — مرجع خارجي، مش ضمن سلسلة العامر.' : 'من إعداد مستر عامر عبدالناصر.'}</p>
+<p>${d.sourceShort
+  ? esc('رابط رسمي على ' + d.sourceShort + ' لصفحة ' + TXT(d.title) + '. بيتفتح في تاب جديد، ومش ملف محفوظ في التطبيق.')
+  : esc(sec.lead) + ' الملف ده ' + esc(TXT(d.title)) + ' لمادة الرياضيات للصف ' + esc(g.name) + ' الترم الأول، ' + (d.author ? 'من إعداد ' + esc(d.author) + ' — مرجع خارجي، مش ضمن سلسلة العامر.' : 'من إعداد مستر عامر عبدالناصر.')}</p>
 ${sibBlock}`,
     cta: `<a class="btn" href="/el-amer/#/v/${esc(d.id)}">افتح الملف في التطبيق</a>
-<a class="btn ghost" href="${esc(direct)}" rel="noopener">${isLocal ? (HI ? 'حمّل الملف' : 'حمّل PDF') : 'افتح من موقع الوزارة'}</a>`,
+<a class="btn ghost" href="${esc(direct)}" rel="noopener">${isLocal ? (HI ? 'حمّل الملف' : 'حمّل PDF') : (d.sourceShort ? 'افتح من ' + esc(d.sourceShort) : 'افتح من موقع الوزارة')}</a>`,
     footLinks: `<a href="/el-amer/${g.id}/${sec.id}/">كل ${esc(sec.title)} · ${esc(g.name)}</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a>`,
     jsonld: {
       '@context': 'https://schema.org',
