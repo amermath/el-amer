@@ -1604,6 +1604,19 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     return { ok: true, title: 'حل المعادلة', result: 'x = ' + RA.txt(x), steps: steps };
   }
 
+  /* v391: عزل أي مقطع رياضيات (أرقام/حروف لاتينية/رموز) جوه جملة عربية،
+     عشان علامة السالب أو يساوي ما تتقلبش مع اتجاه السطر (كانت بتطلع «x = 6-») */
+  function isolateMath(str) {
+    return String(str == null ? '' : str).replace(/[0-9\u0660-\u0669A-Za-z+\-\u2212\u00d7\u00f7=<>\u00b1\u221a\u00b2\u00b3^\/\\()[\]. ]+/g, function (m) {
+      if (!/[0-9\u0660-\u0669A-Za-z]/.test(m)) return m;
+      var lead = (m.match(/^\s*/) || [''])[0];
+      var trail = (m.match(/\s*$/) || [''])[0];
+      var core = m.slice(lead.length, m.length - trail.length);
+      if (!core) return m;
+      return lead + '\u2066' + core + '\u2069' + trail;
+    });
+  }
+
   function renderSolve() {
     digitHindi = isHiGradeId(toolGrade());
     var html = subbar('حل أي مسألة', 'اكتب المسألة وهيطلعلك الحل خطوة بخطوة', '#/');
@@ -1639,7 +1652,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
           '<div class="solve__res" dir="ltr">' + esc(ar(r.result)) + '</div></div>' +
         '<div class="solve__steps">' + r.steps.map(function (st, i) {
           return '<div class="solve__step"><span class="solve__n" dir="ltr">' + (i + 1) + '</span>' +
-            '<span class="solve__st" dir="auto">' + esc(ar(st)) + '</span></div>';
+            '<span class="solve__st" dir="auto">' + esc(isolateMath(ar(st))) + '</span></div>';
         }).join('') + '</div></div>';
     };
     document.getElementById('solveGo').addEventListener('click', go);
