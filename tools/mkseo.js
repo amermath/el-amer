@@ -668,11 +668,11 @@ ${lessonsBlock(g.id)}
     const nrDesc = `مراجعة ليلة الامتحان رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()}: ${num(revDocs.length)} ملف مراجعة (${num(totPages)} صفحة) — مراجعة نهائية وتلخيصات، إعداد مستر عامر عبدالناصر.`;
     writePage(`${g.id}/reviews/night-review`, page({
       grade: g.id, section: 'reviews',
-      title: `مراجعة ليلة الامتحان · رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()} · مستر عامر`,
+      title: `مراجعة ليلة الامتحان رياضيات ${aliasOf(g)} ترم أول 2027`,
       desc: nrDesc,
       path: `/${g.id}/reviews/night-review/`,
       crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'المراجعات', href: `/el-amer/${g.id}/reviews/` }, { label: 'مراجعة ليلة الامتحان' }]),
-      h1: `مراجعة ليلة الامتحان — ${g.name} — الترم الأول`,
+      h1: `مراجعة ليلة الامتحان رياضيات ${aliasOf(g)} ترم أول 2027`,
       lead: `كل ملفات المراجعة المتاحة لرياضيات ${aliasOf(g)} في صفحة واحدة، جاهزة تفتح على الموبايل قبل الامتحان.`,
       body: nrBody,
       cta: `<a class="btn" href="/el-amer/#/g/${g.id}/reviews">افتح المراجعات في التطبيق</a>
