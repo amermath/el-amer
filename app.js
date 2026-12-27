@@ -1547,11 +1547,17 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     var hasX = !RA.isZero(p.x);
     var hasY = !RA.isZero(p.y);
     var hasX2 = !RA.isZero(p.x2);
+    function coefText(c, v) {
+      var t = RA.txt(c);
+      if (t === '1') return v;
+      if (t === '-1') return '−' + v;
+      return t + v;
+    }
     function eqText(pp) {
       var parts = [];
-      if (!RA.isZero(pp.x2)) parts.push(RA.txt(pp.x2) + 'x²');
-      if (!RA.isZero(pp.x)) parts.push(RA.txt(pp.x) + 'x');
-      if (!RA.isZero(pp.y)) parts.push(RA.txt(pp.y) + 'y');
+      if (!RA.isZero(pp.x2)) parts.push(coefText(pp.x2, 'x²'));
+      if (!RA.isZero(pp.x)) parts.push(coefText(pp.x, 'x'));
+      if (!RA.isZero(pp.y)) parts.push(coefText(pp.y, 'y'));
       if (!RA.isZero(pp.k) || !parts.length) parts.push(RA.txt(pp.k));
       return parts.join(' + ').replace(/\+ -/g, '− ');
     }
@@ -1573,6 +1579,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         steps.push('المميز سالب → مفيش حلول حقيقية');
         return { ok: true, title: 'النتيجة', result: 'مفيش حلول حقيقية', steps: steps };
       }
+      if (D === 0) steps.push('المميز = 0 → جذر واحد مكرر (نفس الحل مرتين)');
       var r1 = (-b + Math.sqrt(D)) / (2 * a), r2 = (-b - Math.sqrt(D)) / (2 * a);
       steps.push('x = (−b ± √Δ) ÷ 2a');
       steps.push('x = (' + (-b) + ' ± ' + Math.sqrt(D) + ') ÷ ' + (2 * a));
@@ -1591,7 +1598,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     steps.push('ننقل كل حاجة في ناحية واحدة:');
     steps.push(eqText(p) + ' = 0');
-    steps.push('ننقل الحد الثابت: ' + RA.txt(p.x) + 'x = ' + RA.txt(RA.neg(p.k)));
+    steps.push('ننقل الحد الثابت: ' + coefText(p.x, 'x') + ' = ' + RA.txt(RA.neg(p.k)));
     var x = RA.div(RA.neg(p.k), p.x);
     steps.push('نقسم الطرفين على ' + RA.txt(p.x) + ': x = ' + RA.txt(x));
     return { ok: true, title: 'حل المعادلة', result: 'x = ' + RA.txt(x), steps: steps };
