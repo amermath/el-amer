@@ -679,7 +679,9 @@ ${lessonsBlock(g.id)}
       return `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${d.file ? 'ملف PDF' : esc(d.sourceLabel || 'بينفتح من الموقع الرسمي')} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
     }).join('\n');
     const totPages = revDocs.reduce((a, d) => a + (+d.pages || 0), 0);
-    const mainRev = revDocs.slice().sort((a, b) => (+b.pages || 0) - (+a.pages || 0))[0];
+    /* v396: نفضّل ملف اسمه «مراجعة» على «تلخيصات» في زرار التحميل، وبعدها الأكبر */
+    const revRank = d => (/مراجعة/.test(TXT(d.title)) ? 1e6 : 0) + (+d.pages || 0);
+    const mainRev = revDocs.slice().sort((a, b) => revRank(b) - revRank(a))[0];
     const nrDl = mainRev && mainRev.file
       ? `<div class="cta"><a class="btn" href="${BASE}/${esc(mainRev.file)}">تحميل مراجعة ${esc(aliasOf(g))} PDF${mainRev.pages ? ' · ' + num(mainRev.pages) + ' صفحة' : ''}</a></div><p class="note">الملف الكبير من مراجعة ليلة الامتحان — نزّله واطبعه، وباقي ملفات المراجعة والشرح التفاعلي تحت.</p>`
       : '';
