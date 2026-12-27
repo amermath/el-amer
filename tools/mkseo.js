@@ -646,13 +646,16 @@ ${lessonsBlock(g.id)}
       grade: g.id, section: s.id,
       title: s.id === 'exams'
         ? (g.stage === 'primary' ? `امتحانات رياضيات للصف ${gradeLong(g)} الترم الاول ${titleYear()} بالإجابات` : `امتحان رياضيات ${aliasOf(g)} ترم اول ${titleYear()}`)
-        : (s.id === 'reviews' ? `مراجعات رياضيات ${aliasOf(g)} الترم الاول ${titleYear()}` : `${s.title} · رياضيات ${aliasOf(g)} الترم الأول ${titleYear()}`),
+        : (s.id === 'reviews' ? `مراجعات رياضيات ${aliasOf(g)} الترم الاول ${titleYear()}`
+          : (s.id === 'sharh' && g.id === 's2' ? `مذكرات رياضيات تانية ثانوي بكالوريا الترم الاول ${titleYear()}`
+            : `${s.title} · رياضيات ${aliasOf(g)} الترم الأول ${titleYear()}`)),
       desc,
       path: `/${g.id}/${s.id}/`,
       crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: s.title }]),
       h1: s.id === 'exams'
         ? (g.stage === 'primary' ? `امتحانات رياضيات للصف ${g.name} الترم الأول ${titleYear()} بالإجابات` : `امتحان رياضيات ${aliasOf(g)} ترم أول ${titleYear()}`)
-        : `${s.title} · رياضيات ${g.name} · الترم الأول`,
+        : (s.id === 'sharh' && g.id === 's2' ? `مذكرات رياضيات تانية ثانوي بكالوريا — الترم الأول ${titleYear()}`
+          : `${s.title} · رياضيات ${g.name} · الترم الأول`),
       lead: s.lead,
       body,
       footLinks: `<a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)}</a> · ${otherGrades}`,
@@ -742,7 +745,7 @@ docs.forEach(d => {
   const sibBlock = siblings.length
     ? `<h2>ملفات تانية من ${esc(sec.title)} · ${esc(g.name)}</h2><ul class="files">${siblings.map(x => `<li><a href="${esc(docHref(x))}">${esc(TXT(x.title))}</a><em>${x.pages ? dnum(x.pages) + ' صفحة' : ''}${x.file ? (HI ? ' · ملف' : ' · ملف PDF') : ' · موقع الوزارة'}</em></li>`).join('')}</ul>`
     : '';
-  const desc = `${TXT(d.title)} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + dnum(d.pages) + ' صفحة' : ''}. ${sec.hint} — ${d.author ? 'إعداد ' + d.author + ' · مرجع خارجي.' : 'إعداد مستر عامر عبدالناصر.'}`;
+  const desc = d.seoDesc ? String(d.seoDesc) : `${TXT(d.title)} · رياضيات ${aliasOf(g)} (${g.name})${d.pages ? ' · ' + dnum(d.pages) + ' صفحة' : ''}. ${sec.hint} — ${d.author ? 'إعداد ' + d.author + ' · مرجع خارجي.' : 'إعداد مستر عامر عبدالناصر.'}`;
   const ldDoc = {
     '@type': isLocal ? 'DigitalDocument' : 'WebPage',
     name: TXT(d.title),
@@ -757,7 +760,7 @@ docs.forEach(d => {
 
   writePage(`${d.grade}/${d.section}/${docSlug(d)}`, page({
     grade: d.grade, section: d.section, digits: docHi ? 'hi' : 'we',
-    title: `${TXT(d.title)}${DOC_TITLE_COUNT[d.grade + '|' + TXT(d.title)] > 1 ? ' — ' + sec.title : ''} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? ' ' + titleYear() : ' الترم الأول ' + titleYear()}`,
+    title: d.seoTitle ? String(d.seoTitle) : `${TXT(d.title)}${DOC_TITLE_COUNT[d.grade + '|' + TXT(d.title)] > 1 ? ' — ' + sec.title : ''} — رياضيات ${aliasOf(g)}${/الترم الأول/.test(d.title) ? ' ' + titleYear() : ' الترم الأول ' + titleYear()}`,
     desc,
     path: p,
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: sec.title, href: `/el-amer/${g.id}/${sec.id}/` }, { label: TXT(d.title) }]),
