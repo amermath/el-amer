@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://amermath.github.io/el-amer/s2/exams/bac-ch6-l10/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://amermath.github.io/el-amer/s2/exams/bac-ch6-l11/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/s2/exams/bac-ch6-l12/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/s2/exams/bac-ch6-l13/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://amermath.github.io/el-amer/s2/exams/bac-ch6-l14/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -198,6 +200,4 @@
   <url><loc>https://amermath.github.io/el-amer/p3/l/p3-u1-l2/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p3/l/p3-u2-l1/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://amermath.github.io/el-amer/p3/l/p3-u2-l2/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p3/l/p3-u2-l3/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://amermath.github.io/el-amer/p3/l/p3-u2-l4/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

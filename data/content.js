@@ -739,6 +739,23 @@ window.ELAMER_CONTENT = {
       "localMirror": "content/p3/assessments/Math_ar_prep3_t1_Assmt.pdf"
     },
     {
+      "id": "s1-reviews-al-amer-final-algebra-trig",
+      "grade": "s1",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة العامر النهائية — رياضيات أولى ثانوي (الجبر وحساب المثلثات) — ترم أول",
+      "seoTitle": "مراجعة رياضيات اولى ثانوي الترم الاول 2026 — جبر وحساب مثلثات",
+      "seoDesc": "مراجعة رياضيات اولى ثانوي الترم الاول 2026 — جبر وحساب مثلثات: ٢٥ صفحة و١٩٣ سؤال محلول، ومعاها ورقة مفاهيم وقوانين. تحميل PDF من إعداد مستر عامر عبدالناصر.",
+      "notice": "مراجعة نهائية شاملة — ١٩٣ سؤال محلول + ورقة مفاهيم وقوانين.",
+      "file": "content/s1/reviews/s1-review-final-t1.pdf",
+      "size": 1041443,
+      "pages": 25,
+      "added": "2026-12-28",
+      "stream": null,
+      "week": null
+    },
+    {
       "id": "s1-notes-term1",
       "grade": "s1",
       "section": "sharh",

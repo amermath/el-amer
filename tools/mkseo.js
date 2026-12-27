@@ -57,6 +57,8 @@ SECTIONS.forEach(s => SEC[s.id] = s);
 const STAGE = { primary: 'المرحلة الابتدائية', prep: 'المرحلة الإعدادية', secondary: 'المرحلة الثانوية' };
 const ALIAS = { p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي', p1: 'أولى إعدادي', p2: 'تانية إعدادي', p3: 'تالتة إعدادي', s1: 'أولى ثانوي', s2: 'تانية ثانوي', s3: 'تالتة ثانوي' };
 const aliasOf = g => ALIAS[g.id] || g.name;
+/* v398: صفحات تجميع «مراجعة ليلة الامتحان» للثانوي ممنوعة من غير موافقة المستر */
+const NR_OK = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 /* v396: عنوان الصف بصيغة الطالب «الثالث الاعدادي» (من غير همزات) */
 const gradeLong = g => String(g.name).replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي');
 /* v396: السنة في العناوين «2026» لوحدها، مش «2026 / 2027» */
@@ -634,7 +636,7 @@ ${lessonsBlock(g.id)}
         const hasAns = docs.some(x => x.grade === g.id && x.section === 'answers');
         body += `<p class="tags"><a href="/el-amer/${g.id}/adarat/">نماذج الإدارات${hasAns ? ' بالإجابات' : ''} في صفحة واحدة ←</a></p>`;
       }
-      if (s.id === 'reviews' && list.length) {
+      if (s.id === 'reviews' && list.length && NR_OK.includes(g.id)) {
         body += `<p class="tags"><a href="/el-amer/${g.id}/reviews/night-review/">مراجعة ليلة الامتحان — ${esc(g.name)} في صفحة واحدة ←</a></p>`;
       }
     }
@@ -676,7 +678,7 @@ ${lessonsBlock(g.id)}
 
   /* ---------- صفحة تجميع: مراجعة ليلة الامتحان (لكل صف عنده ملفات في قسم المراجعات) ---------- */
   const revDocs = gd.filter(x => x.section === 'reviews');
-  if (revDocs.length) {
+  if (revDocs.length && NR_OK.includes(g.id)) {
     const rows = revDocs.map(d => {
       const direct = d.file ? `${BASE}/${d.file}` : (d.src || '#');
       return `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${d.file ? 'ملف PDF' : esc(d.sourceLabel || 'بينفتح من الموقع الرسمي')} · <a href="${esc(direct)}" rel="noopener">فتح مباشر</a></em></li>`;
