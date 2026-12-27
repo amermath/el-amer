@@ -576,7 +576,7 @@ D.grades.forEach(g => {
     crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name }]),
     h1: HUB_SEO[g.id] ? `رياضيات ${aliasOf(g)} ترم أول` : `رياضيات ${g.name} · الترم الأول`,
     lead: `${num(gd.length)} ملف${exs.length ? ` و${num(exs.length)} امتحان تفاعلي (${num(qTotal)} سؤال)` : ''} في الرياضيات للصف ${g.name} الترم الأول، إعداد مستر عامر عبدالناصر.`,
-    body: `${g.id === 's1' ? '<h2>مذكرة رياضة أولى ثانوي الترم الأول 2026</h2><p class="note">اللي بيدوّر على «رياضة» أو «رياضيات» هيلاقي نفس المنهج هنا — شرح وملفات ومراجعات وامتحانات تفاعلية أولى ثانوي ترم أول 2026.</p>' : ''}<h2>الأقسام</h2><div class="grid">${secCards}</div>
+    body: `${g.id === 's1' ? '<h2>مذكرة رياضة أولى ثانوي الترم الأول 2026</h2>' : ''}<h2>الأقسام</h2><div class="grid">${secCards}</div>
 ${((LESSONS[g.id] || []).length || secUnits(g.id).length) ? `<p class="tags"><a href="/el-amer/${g.id}/curriculum/">منهج ${esc(g.name)} بالترتيب — الدروس والوحدات ←</a></p>` : ''}
 <h2>الملفات</h2><ul class="files">${fileRows}</ul>
 ${lessonsBlock(g.id)}
@@ -646,7 +646,7 @@ ${lessonsBlock(g.id)}
       grade: g.id, section: s.id,
       title: s.id === 'exams'
         ? (g.stage === 'primary' ? `امتحانات رياضيات للصف ${gradeLong(g)} الترم الاول ${titleYear()} بالإجابات` : `امتحان رياضيات ${aliasOf(g)} ترم اول ${titleYear()}`)
-        : (s.id === 'reviews' ? `مراجعات رياضيات ${aliasOf(g)} الترم الاول ${titleYear()} بالإجابات` : `${s.title} · رياضيات ${aliasOf(g)} الترم الأول ${titleYear()}`),
+        : (s.id === 'reviews' ? `مراجعات رياضيات ${aliasOf(g)} الترم الاول ${titleYear()}` : `${s.title} · رياضيات ${aliasOf(g)} الترم الأول ${titleYear()}`),
       desc,
       path: `/${g.id}/${s.id}/`,
       crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: s.title }]),
@@ -688,14 +688,14 @@ ${lessonsBlock(g.id)}
     const nrBody = nrDl + `<h2>ملفات المراجعة (${num(revDocs.length)})</h2><ul class="files">${rows}</ul>` +
       (totPages ? `<p class="note">${num(revDocs.length)} ملف · ${num(totPages)} صفحة في المجموع — من إعداد مستر عامر عبدالناصر، ومتاحة كمان جوه التطبيق.</p>` : '') +
       `<p class="tags"><a href="/el-amer/${g.id}/reviews/">كل المراجعات · ${esc(g.name)} ←</a> · <a href="/el-amer/${g.id}/models/">نماذج امتحانات · ${esc(g.name)} ←</a> · <a href="/el-amer/${g.id}/">كل ملفات ${esc(g.name)} ←</a></p>`;
-    const nrDesc = `مراجعة رياضيات الصف ${gradeLong(g)} الترم الاول ${titleYear()} بالإجابات: ${num(revDocs.length)} ملف مراجعة (${num(totPages)} صفحة) — مراجعة ليلة الامتحان وتلخيصات نهائية، إعداد مستر عامر عبدالناصر.`;
+    const nrDesc = `مراجعة رياضيات الصف ${gradeLong(g)} الترم الاول ${titleYear()}: ${num(revDocs.length)} ملف مراجعة (${num(totPages)} صفحة) — مراجعة ليلة الامتحان وتلخيصات نهائية، إعداد مستر عامر عبدالناصر.`;
     writePage(`${g.id}/reviews/night-review`, page({
       grade: g.id, section: 'reviews',
-      title: `مراجعة رياضيات الصف ${gradeLong(g)} الترم الاول ${titleYear()} بالإجابات`,
+      title: `مراجعة رياضيات الصف ${gradeLong(g)} الترم الاول ${titleYear()}`,
       desc: nrDesc,
       path: `/${g.id}/reviews/night-review/`,
       crumbs: breadcrumbs([{ label: 'الرئيسية', href: '/el-amer/' }, { label: 'كل الصفوف', href: '/el-amer/grades/' }, { label: g.name, href: `/el-amer/${g.id}/` }, { label: 'المراجعات', href: `/el-amer/${g.id}/reviews/` }, { label: 'مراجعة ليلة الامتحان' }]),
-      h1: `مراجعة رياضيات الصف ${gradeLong(g)} الترم الاول ${titleYear()} بالإجابات`,
+      h1: `مراجعة رياضيات الصف ${gradeLong(g)} الترم الاول ${titleYear()}`,
       lead: `مراجعة ليلة الامتحان رياضيات ${aliasOf(g)} الترم الأول ${titleYear()} — كل ملفات المراجعة في صفحة واحدة، جاهزة تفتح على الموبايل قبل الامتحان.`,
       body: nrBody,
       cta: `<a class="btn" href="/el-amer/#/g/${g.id}/reviews">افتح المراجعات في التطبيق</a>
@@ -800,6 +800,11 @@ D.grades.forEach(g => {
   const p = `/${g.id}/adarat/`;
   const modelRows = models.map(d => `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${sizeLbl(d.size)}${d.file ? (HI ? ' · ملف' : ' · ملف PDF') : ' · موقع الوزارة'}</em></li>`).join('');
   const ansRows = ans.map(d => `<li><a href="${esc(docHref(d))}">${esc(TXT(d.title))}</a><em>${d.pages ? num(d.pages) + ' صفحة · ' : ''}${sizeLabel(d.size)} · إجابة كل سؤال مع سبب الحل</em></li>`).join('');
+  /* v397: «بالإجابات» في العنوان لازم يقابلها ملف إجابات بيتحمّل من نفس الصفحة */
+  const ansFile = ans.filter(d => d.file)[0];
+  const adaratDl = ansFile
+    ? `<div class="cta"><a class="btn" href="${BASE}/${esc(ansFile.file)}">تحميل مفتاح الإجابة PDF${ansFile.pages ? ' · ' + num(ansFile.pages) + ' صفحة' : ''}</a></div><p class="note">مفتاح إجابة كل سؤال مع سبب الحل — حل النموذج الأول في وقت محدد، وبعدين صحّح من المفتاح.</p>`
+    : '';
   const desc = ans.length
     ? `نماذج امتحانات الإدارات والاسترشادية في رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()} بالإجابات: ${num(models.length)} ${models.length === 1 ? 'نموذج' : 'نماذج'} ومفتاح إجابة كامل، وإزاي تحلها صح قبل الامتحان.`
     : `نماذج امتحانات الإدارات في رياضيات ${aliasOf(g)} الترم الأول ${yearTxt()}: ${num(models.length)} ${models.length === 1 ? 'نموذج' : 'نماذج'}، وإزاي تحلها صح قبل الامتحان.`;
@@ -813,7 +818,7 @@ D.grades.forEach(g => {
     lead: ans.length
       ? `${num(models.length)} ${models.length === 1 ? 'نموذج امتحان' : 'نماذج امتحان'} بالإجابات — حل الأول، وبعدين صحّح من مفتاح الإجابة.`
       : `${num(models.length)} ${models.length === 1 ? 'نموذج امتحان' : 'نماذج امتحان'} — حل كل نموذج في وقت محدد، وصحّح مع مدرسك.`,
-    body: `<div class="card"><p style="margin:0 0 8px;font-weight:800">إزاي تستخدم النماذج صح؟</p>
+    body: adaratDl + `<div class="card"><p style="margin:0 0 8px;font-weight:800">إزاي تستخدم النماذج صح؟</p>
 <p style="margin:0">${num(1)}) حل النموذج كامل في وقت محدد من غير ما تبص على الإجابة.<br>
 ${ans.length ? num(2) + ') صحّح من مفتاح الإجابة وعلّم كل غلطة بسببها.<br>' : num(2) + ') صحّح مع مدرسك، وعلّم كل غلطة بسببها.<br>'}
 ${exs.length ? num(3) + ') ارجع لشرح الدرس اللي غلطت فيه، وبعدها حل امتحان الدرس التفاعلي عشان تتأكد إنك فهمت.' : num(3) + ') ارجع لشرح الدرس اللي غلطت فيه من صفحة الصف، وحل تاني بعد ما تراجع.'}</p></div>
@@ -928,7 +933,7 @@ ${(q.options || []).length ? `<ul class="opts">${q.options.map((o, k) => `<li>${
   const chapShort = String(chapLabel).replace(/^البكالوريا\s*·\s*/, '').trim();
   const chapSlug = String(e.group || '').replace(/^.*-c/, 'c');
   const chapHref = e.group ? `/el-amer/${e.grade}/ch/${chapSlug}/` : '';
-  const desc = `امتحان ${lessonName}${chapShort ? ' — ' + chapShort : ''} في رياضيات ${aliasOf(g)} الترم الأول ${titleYear()} بالإجابات: ${qnum(qs.length || e.count)} سؤال اختيار من متعدد بدرجة فورية وحل كل سؤال مع السبب. تحله أونلاين على سلسلة العامر من غير تحميل.`;
+  const desc = `امتحان ${lessonName}${chapShort ? ' — ' + chapShort : ''} في رياضيات ${aliasOf(g)} الترم الأول ${titleYear()}: ${qnum(qs.length || e.count)} سؤال اختيار من متعدد بدرجة فورية وحل كل سؤال مع السبب. تحله أونلاين على سلسلة العامر من غير تحميل.`;
   writePage(`${e.grade}/exams/${examSlug(e)}`, page({
     grade: e.grade, section: 'exams', math, digits: hiDigits ? 'hi' : 'we',
     title: `امتحان ${lessonName} · رياضيات ${aliasOf(g)} ترم اول ${titleYear()}`,
