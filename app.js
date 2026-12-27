@@ -1579,7 +1579,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
         steps.push('المميز سالب → مفيش حلول حقيقية');
         return { ok: true, title: 'النتيجة', result: 'مفيش حلول حقيقية', steps: steps };
       }
-      if (D === 0) steps.push('المميز = 0 → جذر واحد مكرر (نفس الحل مرتين)');
+      if (D === 0) steps.push('المميز = 0 → جذر مكرر');
       var r1 = (-b + Math.sqrt(D)) / (2 * a), r2 = (-b - Math.sqrt(D)) / (2 * a);
       steps.push('x = (−b ± √Δ) ÷ 2a');
       steps.push('x = (' + (-b) + ' ± ' + Math.sqrt(D) + ') ÷ ' + (2 * a));
