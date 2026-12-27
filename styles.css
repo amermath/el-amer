@@ -804,7 +804,7 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .solve__steps{margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.75;color:#22314F}
 .solve__step{display:flex;align-items:flex-start;gap:8px}
 .solve__n{flex:0 0 21px;width:21px;height:21px;border-radius:50%;background:#14213d;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;direction:ltr;unicode-bidi:isolate;margin-top:3px}
-.solve__st{flex:1;min-width:0;unicode-bidi:isolate}
+.solve__st{flex:1;min-width:0;unicode-bidi:isolate;text-align:right;white-space:pre-line}
 .solve__photo{margin:14px 0 6px;font-size:13px;color:#7A7566;text-align:center}
 
 /* v376: مدخل الرئيسية المباشر */

@@ -1574,7 +1574,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       steps.push('نرتب المعادلة على الصورة: ax² + bx + c = 0');
       steps.push(eqText(p) + ' = 0');
       var D = b * b - 4 * a * c;
-      steps.push('نحسب المميز: Δ = b² − 4ac = (' + b + ')² − 4×(' + a + ')×(' + c + ') = ' + D);
+      steps.push('نحسب المميز:\nΔ = b² − 4ac = (' + b + ')² − 4×(' + a + ')×(' + c + ') = ' + D);
       if (D < 0) {
         steps.push('المميز سالب → مفيش حلول حقيقية');
         return { ok: true, title: 'النتيجة', result: 'مفيش حلول حقيقية', steps: steps };
@@ -1598,9 +1598,9 @@ if (typeof window !== 'undefined') window.mathify = mathify;
     }
     steps.push('ننقل كل حاجة في ناحية واحدة:');
     steps.push(eqText(p) + ' = 0');
-    steps.push('ننقل الحد الثابت: ' + coefText(p.x, 'x') + ' = ' + RA.txt(RA.neg(p.k)));
+    steps.push('ننقل الحد الثابت:\n' + coefText(p.x, 'x') + ' = ' + RA.txt(RA.neg(p.k)));
     var x = RA.div(RA.neg(p.k), p.x);
-    steps.push('نقسم الطرفين على ' + RA.txt(p.x) + ': x = ' + RA.txt(x));
+    steps.push('نقسم الطرفين على ' + RA.txt(p.x) + ':\nx = ' + RA.txt(x));
     return { ok: true, title: 'حل المعادلة', result: 'x = ' + RA.txt(x), steps: steps };
   }
 
