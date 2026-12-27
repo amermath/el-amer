@@ -1607,10 +1607,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   /* v391: عزل أي مقطع رياضيات (أرقام/حروف لاتينية/رموز) جوه جملة عربية،
      عشان علامة السالب أو يساوي ما تتقلبش مع اتجاه السطر (كانت بتطلع «x = 6-») */
   function isolateMath(str) {
-    return String(str == null ? '' : str).replace(/[0-9\u0660-\u0669A-Za-z+\-\u2212\u00d7\u00f7=<>\u00b1\u221a\u00b2\u00b3^\/\\()[\]. ]+/g, function (m) {
-      if (!/[0-9\u0660-\u0669A-Za-z]/.test(m)) return m;
-      var lead = (m.match(/^\s*/) || [''])[0];
-      var trail = (m.match(/\s*$/) || [''])[0];
+    /* أي مقطع مش عربي وفيه رقم أو حرف لاتيني/يوناني → نعزله LTR
+       (بيغطي Δ و√ و− و× و÷ وغيرها من غير ما نعدّدهم واحد واحد) */
+    return String(str == null ? '' : str).replace(/[^\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g, function (m) {
+      if (!/[0-9\u0660-\u0669A-Za-z\u0370-\u03FF]/.test(m)) return m;
+      var lead = (m.match(/^\s+/) || [''])[0];
+      var trail = (m.match(/\s+$/) || [''])[0];
       var core = m.slice(lead.length, m.length - trail.length);
       if (!core) return m;
       return lead + '\u2066' + core + '\u2069' + trail;
