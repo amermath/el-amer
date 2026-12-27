@@ -1763,6 +1763,20 @@ window.ELAMER_CONTENT = {
       "week": null
     },
     {
+      "id": "s2-sharh-al-amer-bac-medical-memo-t1",
+      "grade": "s2",
+      "section": "sharh",
+      "group": null,
+      "groupLabel": null,
+      "title": "مذكرة العامر — رياضيات تانية ثانوي بكالوريا (الشعبة الطبية) — ترم أول",
+      "file": "content/s2/sharh/al-amer-s2-bac-medical-memo-t1.pdf",
+      "size": 25524489,
+      "pages": 208,
+      "added": "2026-12-27",
+      "stream": "مسار الطب وعلوم الحياة",
+      "week": null
+    },
+    {
       "id": "s3-ministry-pure-mathematics-arabic-sec3",
       "grade": "s3",
       "section": "ministry",
