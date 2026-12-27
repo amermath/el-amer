@@ -1608,14 +1608,18 @@ if (typeof window !== 'undefined') window.mathify = mathify;
      عشان علامة السالب أو يساوي ما تتقلبش مع اتجاه السطر (كانت بتطلع «x = 6-») */
   function isolateMath(str) {
     /* أي مقطع مش عربي وفيه رقم أو حرف لاتيني/يوناني → نعزله LTR
-       (بيغطي Δ و√ و− و× و÷ وغيرها من غير ما نعدّدهم واحد واحد) */
+       ونسيب علامات الترقيم (زي «:») بره العزل عشان تفضل لازقة في الكلمة العربية */
     return String(str == null ? '' : str).replace(/[^\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g, function (m) {
       if (!/[0-9\u0660-\u0669A-Za-z\u0370-\u03FF]/.test(m)) return m;
       var lead = (m.match(/^\s+/) || [''])[0];
       var trail = (m.match(/\s+$/) || [''])[0];
       var core = m.slice(lead.length, m.length - trail.length);
+      var pre = (core.match(/^[:\u060c\u061b.;!?\s]+/) || [''])[0];
+      core = core.slice(pre.length);
+      var post = (core.match(/[:\u060c\u061b.;!?\s]+$/) || [''])[0];
+      core = core.slice(0, core.length - post.length);
       if (!core) return m;
-      return lead + '\u2066' + core + '\u2069' + trail;
+      return lead + pre + '\u2066' + core + '\u2069' + post + trail;
     });
   }
 
