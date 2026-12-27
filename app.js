@@ -1635,8 +1635,12 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       }
       if (!r.ok) { out.innerHTML = '<div class="solve__bad">' + esc(r.msg) + '</div>' + askTeacherBtn('مسألة: ' + src, '', ''); return; }
       out.innerHTML = '<div class="solve__ok"><div class="solve__title">' + esc(r.title) + '</div>' +
-        '<div class="solve__res" dir="ltr">' + esc(ar(r.result)) + '</div>' +
-        '<ol class="solve__steps">' + r.steps.map(function (st) { return '<li>' + esc(ar(st)) + '</li>'; }).join('') + '</ol></div>';
+        '<div class="solve__reswrap"><span class="solve__reslbl">الإجابة</span>' +
+          '<div class="solve__res" dir="ltr">' + esc(ar(r.result)) + '</div></div>' +
+        '<div class="solve__steps">' + r.steps.map(function (st, i) {
+          return '<div class="solve__step"><span class="solve__n" dir="ltr">' + (i + 1) + '</span>' +
+            '<span class="solve__st" dir="auto">' + esc(ar(st)) + '</span></div>';
+        }).join('') + '</div></div>';
     };
     document.getElementById('solveGo').addEventListener('click', go);
     app.querySelectorAll('[data-ex]').forEach(function (b) {

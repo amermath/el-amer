@@ -798,9 +798,13 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .solve__ok{background:#F3FBF4;border-color:#BFE3C5}
 .solve__bad{background:#FDECEA;border-color:#F3C6C0;color:#8C2A1E;font-weight:700}
 .solve__title{font-size:12.5px;font-weight:800;color:#2E7D32;margin-bottom:4px}
-.solve__res{font-size:26px;font-weight:800;color:#14213d;margin-bottom:10px;direction:ltr;text-align:left}
-.solve__steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.7;color:#22314F}
-.solve__steps li{direction:rtl}
+.solve__res{font-size:26px;font-weight:800;color:#14213d;direction:ltr;text-align:left}
+.solve__reswrap{background:#fff;border:1.5px solid #BFE3C5;border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.solve__reslbl{display:block;font-size:11px;font-weight:800;color:#2E7D32;letter-spacing:.2px;margin-bottom:2px}
+.solve__steps{margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.75;color:#22314F}
+.solve__step{display:flex;align-items:flex-start;gap:8px}
+.solve__n{flex:0 0 21px;width:21px;height:21px;border-radius:50%;background:#14213d;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;direction:ltr;unicode-bidi:isolate;margin-top:3px}
+.solve__st{flex:1;min-width:0;unicode-bidi:isolate}
 .solve__photo{margin:14px 0 6px;font-size:13px;color:#7A7566;text-align:center}
 
 /* v376: مدخل الرئيسية المباشر */
