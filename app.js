@@ -1202,6 +1202,27 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       '</div>';
   }
 
+  /* v399: بانر «جديد على التطبيق» — مراجعة أولى ثانوي + مذكرة تانية ثانوي بكالوريا */
+  function promoNew(only) {
+    var items = [
+      { id: 's1', href: '#/v/s1-reviews-al-amer-final-algebra-trig', ico: '📘',
+        t: 'مراجعة العامر النهائية — أولى ثانوي',
+        s: 'جبر وحساب مثلثات · ٢٥ صفحة · ١٩٣ سؤال محلول' },
+      { id: 's2', href: '#/v/s2-sharh-al-amer-bac-medical-memo-t1', ico: '📗',
+        t: 'مذكرة العامر الكاملة — تانية ثانوي بكالوريا',
+        s: 'المنهج كله · ٢٠٨ صفحة · ٢٤ درس' }
+    ].filter(function (x) { return !only || x.id === only; });
+    if (!items.length) return '';
+    return '<div class="promo">' +
+      '<div class="promo__head"><span>جديد على التطبيق</span></div>' +
+      items.map(function (i) {
+        return '<a class="promo__item" href="' + i.href + '">' +
+          '<span class="promo__ico">' + i.ico + '</span>' +
+          '<span class="promo__txt"><b>' + i.t + '</b><small>' + i.s + '</small></span>' +
+          '<span class="chev">' + ICONS.chev + '</span></a>';
+      }).join('') + '</div>';
+  }
+
   function renderHome() {
     digitHindi = false;
     var recents = store.get('elamer.recent', []).filter(function (r) { return docById[r.id]; }).slice(0, 4);
@@ -1234,6 +1255,8 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       (newest ? '<a class="bigcard bigcard--file" href="#/v/' + esc(newest.id) + '"><span class="bigcard__tag">آخر ملف نزل</span><b>' + esc(newest.title) + '</b><small>' + esc(gName(newest.grade)) + (newest.pages ? ' · ' + ar(newest.pages) + ' صفحة' : '') + '</small></a>' : '') +
       (todayExam ? '<a class="bigcard bigcard--exam" href="#/x/' + esc(todayExam.id) + '"><span class="bigcard__tag">امتحان النهاردة</span><b>' + esc(String(todayExam.title).replace(/^امتحان (درس|مفهوم):\s*/, '').replace(/\s*·\s*الثاني بكالوريا$/, '')) + '</b><small>' + esc(gName(todayExam.grade)) + (todayExam.groupLabel ? ' · ' + esc(String(todayExam.groupLabel).replace(/^البكالوريا\s*·\s*/, '')) : '') + ' · ' + ar(todayExam.count || 0) + ' سؤال</small></a>' : '') +
     '</div>';
+
+    html += promoNew();
 
     if (POP.latest && POP.latest.length) {
       html += '<div class="grouphead">أحدث الدروس المضافة</div><div class="list">' +
@@ -2463,6 +2486,7 @@ if (typeof window !== 'undefined') window.mathify = mathify;
       s1: { math: [2027, 0, 13], day: 'الأربعاء ١٣ يناير ٢٠٢٧', note: 'امتحانات نصف العام بتبدأ السبت ٩ يناير · الرياضيات (تعليم عام)', azhar: 'الجبر وحساب المثلثات ٣١ ديسمبر · الهندسة ٦ يناير' },
       s2: { math: [2027, 0, 10], day: 'الأحد ١٠ يناير ٢٠٢٧', note: 'امتحانات نصف العام بتبدأ السبت ٩ يناير · تعليم عام: التطبيقية للعلمي والعامة للأدبي · البكالوريا: جدولها بيطلع من المدرسة', azhar: 'من ٣١ ديسمبر' }
     };
+    if (g.id === 's1' || g.id === 's2') html += promoNew(g.id);
     if (EXAM_CAL[g.id]) {
       var ec = EXAM_CAL[g.id];
       var nowMs = Date.now();
