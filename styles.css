@@ -852,7 +852,7 @@ body.wb-open{overflow:hidden;overscroll-behavior:none}
 .promo__head span{background:rgba(201,162,39,.18);border:1px solid rgba(229,199,107,.5);border-radius:999px;padding:2px 9px}
 .promo__item{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.07);border:1px solid rgba(229,199,107,.35);border-radius:12px;padding:9px 10px;text-decoration:none;color:#fff}
 .promo__item+.promo__item{margin-top:7px}
-.promo__ico{flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:rgba(201,162,39,.22);display:flex;align-items:center;justify-content:center;font-size:17px}
+.promo__ico{flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:rgba(201,162,39,.22);color:var(--gold-2);display:flex;align-items:center;justify-content:center}
 .promo__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .promo__txt b{font-size:13.5px;font-weight:800;line-height:1.35}
 .promo__txt small{font-size:11px;color:#C9D3E4;line-height:1.45}

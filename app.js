@@ -1205,10 +1205,10 @@ if (typeof window !== 'undefined') window.mathify = mathify;
   /* v399: بانر «جديد على التطبيق» — مراجعة أولى ثانوي + مذكرة تانية ثانوي بكالوريا */
   function promoNew(only) {
     var items = [
-      { id: 's1', href: '#/v/s1-reviews-al-amer-final-algebra-trig', ico: '📘',
+      { id: 's1', href: '#/v/s1-reviews-al-amer-final-algebra-trig', ico: ICONS.note,
         t: 'مراجعة العامر النهائية — أولى ثانوي',
         s: 'جبر وحساب مثلثات · ٢٥ صفحة · ١٩٣ سؤال محلول' },
-      { id: 's2', href: '#/v/s2-sharh-al-amer-bac-medical-memo-t1', ico: '📗',
+      { id: 's2', href: '#/v/s2-sharh-al-amer-bac-medical-memo-t1', ico: ICONS.book,
         t: 'مذكرة العامر الكاملة — تانية ثانوي بكالوريا',
         s: 'المنهج كله · ٢٠٨ صفحة · ٢٤ درس' }
     ].filter(function (x) { return !only || x.id === only; });
