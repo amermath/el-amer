@@ -2448,7 +2448,6 @@ window.ELAMER_CONTENT = {
       "pages": 21,
       "added": "2026-12-28",
       "v": 2,
-      "notice": "نسخة مصححة — اتصلحت ٤ أخطاء رياضية في ص٢ و١٧ و١٩.",
       "stream": null,
       "week": null
     }
