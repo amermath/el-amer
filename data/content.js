@@ -1,6 +1,6 @@
 window.ELAMER_CONTENT = {
   "version": "3.7.0",
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "grades": [
     {
       "id": "p4",
@@ -2428,6 +2428,23 @@ window.ELAMER_CONTENT = {
       "src": "https://mtrl.azhar.gov.eg/education/expexams/index.htm",
       "sourceLabel": "بينفتح من موقع الأزهر",
       "sourceShort": "موقع الأزهر"
+    },
+    {
+      "id": "s1-reviews-al-amer-final-geometry",
+      "grade": "s1",
+      "section": "reviews",
+      "group": null,
+      "groupLabel": null,
+      "title": "مراجعة العامر النهائية — رياضيات أولى ثانوي (الهندسة) — ترم أول",
+      "seoTitle": "مراجعة هندسة اولى ثانوي الترم الاول 2026 — ٧٦ سؤال محلول",
+      "seoDesc": "مراجعة نهائية في هندسة رياضيات أولى ثانوي للترم الأول ٢٠٢٦ / ٢٠٢٧: ٢١ صفحة و٧٦ سؤالًا محلولًا، منها ٤٤ اختيارياً و٣٢ مقالياً، مع ورقتي مفاهيم وقوانين. إعداد مستر عامر عبدالناصر.",
+      "notice": "مراجعة نهائية في الهندسة — ٧٦ سؤالًا محلولًا، ٤٤ اختيارياً و٣٢ مقالياً، مع ورقتي مفاهيم وقوانين.",
+      "file": "content/s1/reviews/s1-review-final-geometry-t1.pdf",
+      "size": 980490,
+      "pages": 21,
+      "added": "2026-12-28",
+      "stream": null,
+      "week": null
     }
   ]
 };
