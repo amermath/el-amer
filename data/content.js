@@ -982,6 +982,24 @@ window.ELAMER_CONTENT = {
       "src": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/Math_AR_Sec1_TR1_W12.pdf",
       "localMirror": "content/s1/assessments/Math_AR_Sec1_TR1_W12.pdf"
     },
+      {
+        "id": "s2-night-review-s2-t1-2027",
+        "grade": "s2",
+        "section": "reviews",
+        "group": null,
+        "groupLabel": null,
+        "title": "مراجعة رياضيات تانية ثانوي الترم الاول 2026 — ليلة الامتحان",
+        "seoTitle": "مراجعة رياضيات تانية ثانوي الترم الاول 2026 — ليلة الامتحان",
+        "seoDesc": "مراجعة ليلة الامتحان في الرياضيات — تانية ثانوي (بكالوريا) الترم الأول 2026: ١٦ صفحة تغطي المنهج، تحميل PDF مباشر من إعداد مستر عامر عبدالناصر.",
+        "notice": "مراجعة ليلة الامتحان — ١٦ صفحة تغطي منهج الترم الأول كله.",
+        "file": "content/s2/reviews/night-review-s2-t1-2027.pdf",
+        "size": 1461490,
+        "pages": 16,
+        "added": "2026-12-30",
+        "stream": null,
+        "week": null,
+        "v": 1
+      },
     {
       "id": "s2-ministry-pure-mathematics-arabic-sec2-tr1",
       "grade": "s2",
