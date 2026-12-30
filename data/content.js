@@ -1962,6 +1962,24 @@ window.ELAMER_CONTENT = {
       "stream": null,
       "week": null
     },
+      {
+        "id": "p3-night-review-final-t1",
+        "grade": "p3",
+        "section": "reviews",
+        "group": null,
+        "groupLabel": null,
+        "title": "مراجعة العامر النهائية — رياضيات تالتة إعدادي — الترم الأول (٢٤ صفحة)",
+        "seoTitle": "مراجعة رياضيات تالتة اعدادي الترم الاول 2026 — جبر وهندسة وإحصاء",
+        "seoDesc": "مراجعة رياضيات تالتة اعدادي الترم الاول 2026 — جبر وهندسة وإحصاء: ٢٤ صفحة و١٣٩ سؤال محلول خطوة بخطوة (٧٤ اختياري و٦٥ مقالي). تحميل PDF من إعداد مستر عامر عبدالناصر.",
+        "notice": "مراجعة نهائية شاملة — ١٣٩ سؤال محلول خطوة بخطوة (٧٤ اختياري + ٦٥ مقالي).",
+        "file": "content/p3/reviews/night-review-final-t1.pdf",
+        "size": 2343581,
+        "pages": 24,
+        "added": "2026-12-30",
+        "stream": null,
+        "week": null,
+        "v": 1
+      },
     {
       "id": "p3-summaries-1",
       "grade": "p3",
